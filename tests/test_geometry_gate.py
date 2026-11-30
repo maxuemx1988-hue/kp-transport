@@ -133,6 +133,12 @@ def test_g2_an_aspect_decision_exempts(tmp_path):
 # ---------------------------------------------------------------- G3: rungs
 def _rungs(case, rungs):
     (case / "spec" / "sizes.json").write_text(json.dumps({"rungs": rungs}), encoding="utf-8")
+    # The historical example contains inherited L24W16 metadata. Isolate the
+    # size-rung tests from that independently detected plateau mismatch.
+    p = case / "spec" / "plateau.json"
+    data = json.loads(p.read_text())
+    data["items"][0]["geometry"] = "L40W32"
+    p.write_text(json.dumps(data), encoding="utf-8")
 
 
 def test_g3_rungs_at_the_device_width_pass(tmp_path):

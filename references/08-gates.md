@@ -40,14 +40,14 @@ python3 scripts/next.py --root .                  # 只给下一条命令
 |---|---|---|---|
 | **P1** | spec | R1 | 没有 `spec/` 就是没有 CASE：不许用命令行参数临时定义物理 |
 | **P2** | spec | R5 | ledger 哈希链必须验证通过：历史被改写立即红 |
-| **P3** | clean | R4 | 锚点注册必须在第一个产物数字之前（`pilot` 不算产物） |
+| **P3** | clean | R4 | 锚点注册必须在第一个产物数字之前；注册后的 anchors/plateau 文件字节不得变动，尚未生产时也检查（`pilot` 不算产物） |
 | **P4** | register | R5 | `decisions.json` 注册后不可编辑（比对 sha；amend 会留一条 ledger 条目） |
 | **P5** | ensemble | R6 | 预算必须在开跑前注册（`budget.json` 早于 `ensemble` 条目） |
 | **P6** | clean | R7 | 物理代码 / `model.yaml` / `thresholds.json` 自上次登记后未变 |
 | **P7** | register | R6 | `thresholds.json` 是注册时的字节（改过必须有 amend 记录） |
 | **G1** | register | R5 | 器件几何就是 CASE 声称复现的论文几何：`extracted.json` 里的 width/length(nm) 必须对得上 `model.yaml` 的 `L/W`；对不上必须有 `decisions.json` 的豁免条目，否则 FAIL（宽度决定模式数，是答案的一部分） |
 | **G2** | register | R5 | L 和 W 必须同比：要么都取论文值，要么用同一个因子缩放。只改一边就换了 `L/W`、换了物理区间，即使 G1 被豁免也 FAIL（豁免需决策里有 aspect/ratio/比例 字样） |
-| **G3** | register | R5 | 有限尺寸 rung 必须是同一个器件：`spec/sizes.json` 的每个 rung 标号里的 W 必须等于 `targets.geometry.W`；否则尺寸扫描其实在扫另一个器件 |
+| **G3** | register | R5 | plateau.geometry（若声明）及可解析器件标签必须匹配实际 L/W，窗口点必须在扫描列表内；再检查 sizes 各 rung 的 W。即使没有 size rung 也检查 plateau。与 register.py 共用跨文件校验，防复制旧 CASE 元数据 |
 
 P7 防的是最便宜的对齐方式：把 `ucf_rel` 从 0.30 放到 0.99，任何结果都能"通过"。
 所以判据文件和锚点一起冻结。合法的调整走 `register.py --amend --reason '...'`

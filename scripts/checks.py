@@ -122,12 +122,14 @@ def p3(ctx):
             a = e
     if not a:
         return FAIL, "no anchors entry in the ledger before the first result: register.py was not run", {}
+    # Frozen window bytes matter even before production; a later edit must not
+    # silently change what T1 tests. This cannot detect metadata wrong at freeze
+    # time; the independent G3 cross-file check handles that case.
+    for name, key in (("anchors.json", "anchors_sha"), ("plateau.json", "plateau_sha")):
+        if not ctx.spec(name).is_file() or sha_file(ctx.spec(name)) != a.get(key):
+            return FAIL, f"spec/{name} changed or missing after registration; use a fresh CASE", {}
     if not res:
         return PASS, "registered, no production number yet", {"ledger_n": a["n"]}
-    now = sha_file(ctx.spec("anchors.json"))
-    if now != a.get("anchors_sha"):
-        return FAIL, ("spec/anchors.json changed after registration "
-                      f"({a['anchors_sha'][:12]} -> {now[:12]}): the anchor moved", {})
     return PASS, f"anchors n={a['n']} < first result n={res[0]['n']}", {"ledger_n": a["n"]}
 
 
@@ -378,20 +380,24 @@ def g2(ctx):
                   f"(device L/W={dev_l / dev_w:.3f} vs paper {paper_l / paper_w:.3f})"), {}
 
 
-@gate("G3", "the finite-size rungs are the same device (same W) as the CASE",
+@gate("G3", "plateau metadata and finite-size rungs match the active device",
       "register", "R5")
 def g3(ctx):
-    """A size scan that changes W is not a size scan; it is a different device.
+    """Check inherited plateau metadata as well as the fixed-width size protocol.
 
-    spec/sizes.json names rungs by label (e.g. L100W98).  If the label's W does not
-    match targets.geometry.W, ensemble.py silently builds the *other* width and the
-    L-trend mixes two devices.
+    Byte freezing cannot detect an initially wrong label. Plateau geometry must
+    describe the actual device; this check also runs when no size rungs exist.
+    Existing rung validation retains the current skill's fixed-width convention.
     """
+    from consistency import plateau_problems
+    spec = S.load(ctx.root)
+    problems = plateau_problems(spec, jload(ctx.spec("plateau.json"), {}) or {})
+    if problems:
+        return FAIL, "; ".join(problems), {"cross_file_problems": problems}
     sz = jload(ctx.spec("sizes.json"), {}) or {}
     rungs = sz.get("rungs") or []
     if not rungs:
-        return NA, "spec/sizes.json declares no rungs", {}
-    spec = S.load(ctx.root)
+        return PASS, "plateau metadata consistent; no size rungs declared", {}
     W = ((spec.get("targets") or {}).get("geometry") or {}).get("W")
     if W is None:
         return NA, "device has no W", {}

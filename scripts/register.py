@@ -33,6 +33,7 @@ from common import Ctx, FAIL, PASS, jdump, jload, sha_file
 # in anchors.json is caught at registration, not after the run
 from anchors_check import METRICS as _M           # noqa: E402
 from checks import PRODUCTION
+from consistency import plateau_problems
 METRICS = set(_M) | {"gap", "G_over_gN", "dos", "band_edge", "other"}
 EVIDENCE = ("quote", "page", "eq", "table", "locator")
 
@@ -155,14 +156,8 @@ def register(ctx, force=False):
     pl = plateau.get("items") or []
     if not pl:
         problems.append("plateau.json: no items")
-    wgrid = [float(x) for x in (sp["targets"].get("w_grid") or [])]
+    problems.extend(plateau_problems(sp, plateau))
     for it in pl:
-        if not it.get("w"):
-            problems.append(f"plateau {it.get('id')}: window is empty")
-            continue
-        missing = [w for w in it["w"] if not any(abs(float(w) - g) < 1e-9 for g in wgrid)]
-        if missing:
-            problems.append(f"plateau {it.get('id')}: window points {missing} are not on w_grid")
         if not it.get("basis"):
             problems.append(f"plateau {it.get('id')}: no basis (why this window?)")
 

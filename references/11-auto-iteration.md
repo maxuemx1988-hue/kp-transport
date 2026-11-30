@@ -15,8 +15,14 @@ subject to the original CASE rules and the user's explicit authorization.
 1. Retrieve relevant long-term memory (default `~/RSI/kp-transport/memory/INDEX.md`,
    if available). Verify applicability and paper evidence; memory is not authority.
 2. Run current `audit.py --json --no-write`; read relevant results/spec/ledger and
-   original paper. Classify each issue: software defect, configuration mismatch,
-   environment, missing evidence/budget, or possible physical disagreement.
+   original paper. Before freezing copied inputs, reconcile all dependent fields:
+   actual device L/W and label, plateau.geometry/window/basis/operation, size rungs,
+   source citations/units/g, and budget measurement geometry. A correct hash only
+   proves unchanged bytes, not correct initial metadata. `register.py` and G3 share
+   deterministic geometry/window checks, but source/operation/budget applicability
+   still require agent review. Do not inspect only the already-red gates.
+   Classify each issue: software defect, configuration mismatch, environment,
+   missing evidence/budget, or possible physical disagreement.
 3. Start an iteration session. Default limits: three proposed rounds, two
    consecutive no-progress/reverted rounds. Also obey the CASE compute budget.
 4. Before changing anything, archive a single testable hypothesis, expected
