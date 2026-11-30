@@ -1,7 +1,7 @@
 ---
 name: kp-transport
 description: 用 k·p / 紧束缚模型复现论文的量子输运数字（透射、电导、台阶、无序系综），并以门禁保证"这个数字是真的"。当任务涉及"复现某篇输运论文的图/电导/迁移率"、"写 RGF 或 Kwant 的干净极限与台阶"、"结果和论文对不上要归因"、"要给一个数值结论签收"时使用。入口 A（有 tb 模型）与入口 B（只有 k·p 多项式）都覆盖；不适用于纯解析推导或实验数据处理。
-version: 1.0.0
+version: 1.1.0
 ---
 
 # kp-transport
@@ -51,6 +51,25 @@ python3 $S/review_html.py --root .        # 可选：给专家的自包含 HTML�
 
 `python3 $S/next.py` 永远只给一条下一步（有红门先修红门）。
 `audit.py --json` 给机器可读状态；`audit.py --target clean|ensemble|stats|report` 做阶段准入。
+
+### 自动纠错与迭代（由当前 agent 执行）
+
+**调用本 skill 即执行有界的自主诊断/修复循环，不要在第一次 FAIL 报告处直接结束。**
+先读 `references/11-auto-iteration.md`，检索相关长期记忆，再按当前 audit 的证据提出
+单一可证伪假设，运行便宜判别实验，修复可逆的软件/工具/编排缺陷并验证。
+普通实现修复在用户任务授权内自行继续，不逐步请求确认；涉及科学裁决、改动注册承诺
+或超预算时才停止并解释。不要把每个物理 FAIL 都当作必须消除的 bug。
+
+修改前用 `scripts/iterate.py --root <CASE> begin --note proposal.json` 登记假设，修改后
+用 `end` 登记动作、归因、diff、验证日志与新 audit；会话先 `start`，默认至多三轮，
+连续两轮无进展即停止。以 `expected / within_tolerance / cannot_attribute / no_progress /
+budget_exhausted / needs_scientific_decision` 之一结束并归档结论。
+`report.py` 自动附上纠错档案（包含失败/回滚和未完成轮次），再运行 report 审计。
+
+**停止 ≠ 签收。** “可容忍偏差”只按事前注册容差或已有明确用户裁决判断，保留 FAIL/NA/
+INCOMPLETE；不能移动锚点、窗口、g 或阈值去消红。无法归因/纠错无果时报告已验证结果、
+已排除假设、剩余不确定性、停止原因和最便宜的后续实验。归档简明的假设、实验依据和结论，
+不记录冗长的内部思维过程。
 
 ## 2 · 三条铁律（红线）
 

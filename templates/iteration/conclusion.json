@@ -1,0 +1,6 @@
+{
+  "conclusion": "Verified outcome and why iteration stops",
+  "basis": "Evidence and preregistered acceptance criterion, if applicable",
+  "remaining": "Unresolved gates, alternative causes and uncertainty",
+  "next_action": "Cheapest useful follow-up, or none with reason"
+}

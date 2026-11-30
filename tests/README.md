@@ -20,5 +20,11 @@ cd ~/.pi/agent/skills/kp-transport && python3 -m pytest tests -q     # ~3 min
 `test_generality.py` and `test_previews.py` are the slow ones (~60 s each); they build
 L=8..200 devices in `tmp_path` and run the scripts as subprocesses, exactly as a user would.
 
+`test_iteration.py` covers the agent-driven correction archive: proposal-before-outcome pairing,
+round/no-progress limits, immutable evidence hashes, final-stop checks including report gates,
+paper comparison required for a tolerance stop, unfinished-session rendering, changed-file
+fingerprints, next-action routing, and report F1/F2 compatibility. The current authoritative
+suite count is the pytest result, not the historical table above.
+
 The rule they encode: a gate that cannot check something must say `INCOMPLETE`,
 never `PASS`. A helper that raises is a bug; a helper that silently returns True is worse.

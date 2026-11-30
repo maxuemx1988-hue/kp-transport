@@ -56,7 +56,15 @@ def next_action(ctx):
     from common import SKILL_DIR
     own = next((GATE_CMD[g["code"]] for g in red if g["code"] in GATE_CMD), None)
     cmd = (own or CMD.get(stage, "?")).format(s=SKILL_DIR)
-    return stage, red, cmd, HINT.get(stage, "")
+    hint = HINT.get(stage, "")
+    if red and stage == "report":
+        import iterate
+        st = iterate.state(ctx)
+        action = "status" if st else "start"
+        cmd = f'python3 {SKILL_DIR}/scripts/iterate.py --root . {action}'
+        hint = ("Read references/11-auto-iteration.md: diagnose and verify one hypothesis; "
+                "archive each round and the stop reason. A refused report is not completion.")
+    return stage, red, cmd, hint
 
 
 def main(argv=None):

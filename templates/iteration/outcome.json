@@ -1,0 +1,7 @@
+{
+  "action": "Actual diagnostic/repair, files changed and retained or reverted",
+  "observation": "Observed effect, compared to the prediction, with result pointers",
+  "verification": "Commands, exit codes, test/CASE checks and log location",
+  "attribution": "Supported/rejected/inconclusive cause with evidence",
+  "limitations": "Uncertainty, unrun checks and remaining scientific gaps"
+}

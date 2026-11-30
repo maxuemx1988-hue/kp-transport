@@ -15,6 +15,7 @@ SKILL.md 是流程；这里的文件是"为什么"和"细节"。不用一次读�
 | `08-gates.md` | 39 道门的完整表：每道门防什么、NA 什么时候合法 |
 | `09-ledger.md` | 哈希链、事件种类、R4–R8 的机械实现、reset 纪律 |
 | `10-faq-troubleshooting.md` | 症状 → 原因 → 怎么证实（先怀疑模型与自己） |
+| `11-auto-iteration.md` | agent 自动纠错循环、停止条件、CASE 迭代档案和报告接口 |
 
 ## 给专家看的页面
 

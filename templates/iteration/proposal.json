@@ -1,0 +1,9 @@
+{
+  "problem": "Describe the blocker and scope",
+  "hypothesis": "State one falsifiable cause",
+  "expected_effect": "State the expected observable effect before acting",
+  "discriminator": "Give the cheapest decisive command or experiment",
+  "scope": "List affected behavior/files and science inputs that remain fixed",
+  "rollback": "How to undo only this patch without deleting user work",
+  "evidence": ["results/file.json#pointer", "paper page/equation"]
+}

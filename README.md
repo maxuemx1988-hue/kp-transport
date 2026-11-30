@@ -59,6 +59,18 @@ python3 $S/review_html.py --root .        # 可选    : 给专家的自包含 HT
 `python3 $S/next.py` 永远只给一条下一步（有红门先修红门）。
 `audit.py --json` 给机器可读状态；`audit.py --target clean|ensemble|stats|report` 做阶段准入。
 
+## 自动纠错与报告档案
+
+运行 skill 的 agent 会按 `references/11-auto-iteration.md` 执行有界诊断/修复循环：
+先登记单一假设与判别实验，验证后保留或回滚，再决定继续或停止。
+`scripts/iterate.py` 将每轮前后 audit、动作、结果、diff 和日志追加到 CASE ledger，
+`report.py` 自动把这些档案和停止结论写入 REPORT.md。
+默认最多三轮，连续两轮无进展即止；还有注册的计算预算约束。
+
+符合预期或事前容差、无法归因、无进展、预算耗尽或需要科学裁决时汇报。
+停止不是放行：红门仍保持原状态。脚本不独立调用模型；推理和修复由活动 agent
+执行，档案接口负责取证和限界。普通可逆实现修复自主继续；不能修改科学承诺去消红。
+
 ## 八条红线
 
 | | 规则 |
