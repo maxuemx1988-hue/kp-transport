@@ -1,13 +1,13 @@
 ---
 name: kp-transport
 description: 用 k·p / 紧束缚模型复现论文的量子输运数字（透射、电导、台阶、无序系综），并以门禁保证"这个数字是真的"。当任务涉及"复现某篇输运论文的图/电导/迁移率"、"写 RGF 或 Kwant 的干净极限与台阶"、"结果和论文对不上要归因"、"要给一个数值结论签收"时使用。入口 A（有 tb 模型）与入口 B（只有 k·p 多项式）都覆盖；不适用于纯解析推导或实验数据处理。
-version: 1.1.1
+version: 1.2.0
 ---
 
 # kp-transport
 
 把一篇输运论文的模型变成一串**可核验**的数字：`spec/` 是唯一入口，
-`scripts/` 是流水线，`reports/ledger.jsonl` 是不可篡改的历史，46 道门禁是准入。
+`scripts/` 是流水线，`reports/ledger.jsonl` 是不可篡改的历史，47 道门禁是准入。
 
 核心主张只有一句：**任何写进报告的物理数字，都必须能回答"谁算的、用哪份代码、在哪个
 时刻、和哪个事前注册的期望比过"。** 回答不了的数字不写。
@@ -19,7 +19,7 @@ version: 1.1.1
 | 文件 | 作用 |
 |---|---|
 | `references/01-checklists.md` | **四张清单**：基矢 / H0(k) / 对称性破缺与外场 / 动量→格点与几何 |
-| `references/08-gates.md` | 46 道门禁的完整表，红了先查这里 |
+| `references/08-gates.md` | 47 道门禁的完整表，红了先查这里 |
 | `VERSION` | 与本文 frontmatter 的 `version` 必须一致（`scripts/facts.py` 会报） |
 
 ## 1 · 九阶段流水线
@@ -62,11 +62,15 @@ python3 $S/review_html.py --root .        # 可选：给专家的自包含 HTML�
 普通实现修复在用户任务授权内自行继续，不逐步请求确认；涉及科学裁决、改动注册承诺
 或超预算时才停止并解释。不要把每个物理 FAIL 都当作必须消除的 bug。
 
-修改前用 `scripts/iterate.py --root <CASE> begin --note proposal.json` 登记假设，修改后
-用 `end` 登记动作、归因、diff、验证日志与新 audit；会话先 `start`，默认至多三轮，
+任务入口/失败后先执行 `scripts/iterate.py --root <CASE> enter`；按当前状态自动开启或恢复诊断，
+已停止的会话不会静默重开。修改前用 `begin --note proposal.json` 登记假设，执行判别/测试用
+`run --timeout 60 -- executable args...` 捕获实际输出和退出码；修改后用 `end` 自动生成 diff、
+关联命令日志并登记归因与新 audit。禁止用改前测试为改后代码背书；默认至多三轮，
 连续两轮无进展即停止。以 `expected / within_tolerance / cannot_attribute / no_progress /
 budget_exhausted / needs_scientific_decision` 之一结束并归档结论。
 `report.py` 自动附上纠错档案（包含失败/回滚和未完成轮次），再运行 report 审计。
+F4 会阻断未关闭会话、证据丢失/改写及自动 diff/命令引用不一致。重复假设没有新证据则拒绝重试；
+每轮最多八个捕获命令、会话最多一小时捕获墙钟，计算仍受 CASE 注册预算约束。
 
 **停止 ≠ 签收。** “可容忍偏差”只按事前注册容差或已有明确用户裁决判断，保留 FAIL/NA/
 INCOMPLETE；不能移动锚点、窗口、g 或阈值去消红。无法归因/纠错无果时报告已验证结果、

@@ -25,7 +25,7 @@
 - 求解器能跑通，但器件根本不是一根量子线。
 
 `kp-transport` 的做法是把这些"事后自由"全部**在第一个结果数字之前冻结**（pre-registration），
-然后用 46 道门禁（gates）做阶段准入。红了不许往下走，`INCOMPLETE`（没查过）不等于通过。
+然后用 47 道门禁（gates）做阶段准入。红了不许往下走，`INCOMPLETE`（没查过）不等于通过。
 
 ## 核心主张
 
@@ -66,6 +66,9 @@ python3 $S/review_html.py --root .        # 可选    : 给专家的自包含 HT
 `scripts/iterate.py` 将每轮前后 audit、动作、结果、diff 和日志追加到 CASE ledger，
 `report.py` 自动把这些档案和停止结论写入 REPORT.md。
 默认最多三轮，连续两轮无进展即止；还有注册的计算预算约束。
+使用 `iterate.py enter` 触发入口，`run --timeout SECONDS -- executable args...` 自动捕获命令执行，
+`end` 自动生成前后源码 diff。F4 检查档案完整和会话关闭，阻止不完整报告准入。
+历史手工日志明确标注为自报证据，不能冒充机器执行结果。
 
 符合预期或事前容差、无法归因、无进展、预算耗尽或需要科学裁决时汇报。
 停止不是放行：红门仍保持原状态。脚本不独立调用模型；推理和修复由活动 agent

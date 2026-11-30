@@ -52,18 +52,23 @@ def next_action(ctx):
     stage = res["stage"]
     red = [g for g in res["gates"]
            if checks.STAGES.index(g["stage"]) <= checks.STAGES.index(stage)
-           and g["status"] in (FAIL, INCOMPLETE)]
+           and g["status"] in (FAIL, INCOMPLETE, BLOCKED)]
     from common import SKILL_DIR
     own = next((GATE_CMD[g["code"]] for g in red if g["code"] in GATE_CMD), None)
     cmd = (own or CMD.get(stage, "?")).format(s=SKILL_DIR)
     hint = HINT.get(stage, "")
-    if red and stage == "report":
+    if red and (stage == "report" or any(g["status"] in (FAIL, BLOCKED) for g in red)):
         import iterate
         st = iterate.state(ctx)
         action = "status" if st else "start"
         cmd = f'python3 {SKILL_DIR}/scripts/iterate.py --root . {action}'
-        hint = ("Read references/11-auto-iteration.md: diagnose and verify one hypothesis; "
-                "archive each round and the stop reason. A refused report is not completion.")
+        if st and st["stopped"]:
+            cmd = "cat reports/REPORT.md"
+            hint = ("Iteration stopped: " + st["stopped"]["reason"] +
+                    ". Report remaining evidence gaps; reopen only for a new authorized hypothesis/evidence.")
+        else:
+            hint = ("Read references/11-auto-iteration.md: diagnose and verify one hypothesis; "
+                    "archive each round and the stop reason. No automatic solver retry is implied.")
     return stage, red, cmd, hint
 
 

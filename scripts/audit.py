@@ -42,8 +42,12 @@ def table(res: dict) -> str:
                 "BLOCKED_ENV": "ENV!"}[g["status"]]
         lines.append(f"  [{mark}] {g['code']:<3} {g['title']:<{width}}  {g.get('detail','')[:90]}")
     c = res["counts"]
+    blocked = any(g["status"] in (FAIL, INCOMPLETE, BLOCKED) and
+                  checks.STAGES.index(g["stage"]) <= checks.STAGES.index(res["stage"])
+                  for g in res["gates"])
+    next_hint = "python3 scripts/next.py --root . (iteration diagnosis)" if blocked else NEXT.get(res["stage"], "?")
     lines += ["", "  " + ", ".join(f"{k}={v}" for k, v in sorted(c.items())),
-              f"  next: {NEXT.get(res['stage'], '?')}"]
+              f"  next: {next_hint}"]
     return "\n".join(lines)
 
 
@@ -54,7 +58,7 @@ def admit(res: dict, target: str) -> tuple[bool, list[str]]:
     bad = []
     for g in res["gates"]:
         gi = checks.STAGES.index(g["stage"])
-        if gi >= ti:
+        if gi >= ti and not (target == "report" and g["code"] == "F4"):
             continue
         if g["status"] in (PASS, NA):
             continue
@@ -80,7 +84,8 @@ def main(argv=None):
     if a.json:
         print(json.dumps(res, indent=2, ensure_ascii=False))
     elif a.next:
-        print(NEXT.get(res["stage"], "?"))
+        import next as next_script
+        print(next_script.next_action(ctx)[2])
     else:
         print(table(res))
     if a.target:

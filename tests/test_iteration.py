@@ -44,6 +44,7 @@ def outcome(ctx):
 
 
 def finish(ctx, value="no_progress"):
+    iterate.run_command(ctx, [sys.executable, "-c", "print('verification completed')"])
     diff = ctx.root / "patch.diff"
     log = ctx.root / "verify.log"
     diff.write_text("")
@@ -53,7 +54,7 @@ def finish(ctx, value="no_progress"):
 
 def test_round_pairing_limits_and_proposal_before_result(ctx):
     iterate.start(ctx, max_rounds=1)
-    with pytest.raises(ValueError, match="no pending"):
+    with pytest.raises(ValueError, match="begin a round"):
         finish(ctx)
     begin = iterate.begin(ctx, proposal(ctx))
     with pytest.raises(ValueError, match="pending"):

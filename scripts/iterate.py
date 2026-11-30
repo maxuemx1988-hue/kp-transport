@@ -1,19 +1,25 @@
 """Agent-driven correction archive: start -> begin -> end -> stop.
 
-The agent reasons and runs repairs; this module enforces bounded archival, takes
-fresh audit snapshots, and renders the history in REPORT.md. It never edits spec,
-executes supplied commands, or changes a gate's verdict.
+The agent reasons and chooses repairs; this module captures explicit command
+execution, snapshots/diffs, fresh audits and bounded archival for REPORT.md.
+It never chooses scientific changes or executes commands embedded in a note.
+The command runner is not a sandbox: callers remain responsible for authorization.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import shutil
+import difflib
+import os
+import signal
+import subprocess
+import time
 from pathlib import Path
 
 import checks
 import ledger
-from common import Ctx, PASS, NA, jload, sha_file
+from common import Ctx, PASS, NA, jload, sha_file, sha_obj
 
 REASONS = ("expected", "within_tolerance", "cannot_attribute", "no_progress",
            "budget_exhausted", "needs_scientific_decision")
@@ -73,6 +79,81 @@ def _load_note(path, fields):
     return note
 
 
+def _sources(ctx):
+    from common import SKILL_DIR
+    files = {"case/" + str(p.relative_to(ctx.root)): p.read_text(encoding="utf-8")
+             for p in ctx.spec_dir.rglob("*") if p.is_file()}
+    for folder in ("scripts", "tests", "references", "templates"):
+        for p in (SKILL_DIR / folder).rglob("*"):
+            if p.is_file() and p.suffix in (".py", ".md", ".json", ".yaml") and "__pycache__" not in p.parts:
+                files["skill/" + str(p.relative_to(SKILL_DIR))] = p.read_text(encoding="utf-8")
+    for name in ("SKILL.md", "VERSION"):
+        p = SKILL_DIR / name
+        if p.exists():
+            files["skill/" + name] = p.read_text(encoding="utf-8")
+    return files
+
+
+def _store(ctx, label, data):
+    path = ctx.reports_dir / "iterations" / f"event-{len(ledger.entries(ctx))}-{label}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as out:
+        json.dump(data, out, ensure_ascii=False, indent=2)
+    return {"path": str(path.relative_to(ctx.root)), "sha256": sha_file(path)}
+
+
+def run_command(ctx, argv, timeout=60):
+    st = _active(ctx)
+    if not st["pending"]:
+        raise ValueError("begin a round before running a command")
+    if not argv or timeout <= 0 or timeout > 3600:
+        raise ValueError("supply argv and timeout in (0, 3600] seconds")
+    executions = [e for e in events(ctx) if e["kind"] == "iteration_command"
+                  and e["begin_n"] == st["pending"]["n"]]
+    if len(executions) >= 8:
+        raise ValueError("command limit reached for this round")
+    used = sum(e.get("elapsed_s", 0) for e in events(ctx)
+               if e["kind"] == "iteration_command" and e["n"] > st["start"]["n"])
+    if used >= 3600:
+        raise ValueError("session command-time budget exhausted")
+    timeout = min(timeout, 3600 - used)
+    t0 = time.monotonic()
+    timed_out = False
+    try:
+        proc = subprocess.Popen(argv, cwd=ctx.root, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, start_new_session=True)
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            os.killpg(proc.pid, signal.SIGKILL)
+            stdout, stderr = proc.communicate()
+        code = proc.returncode
+    except OSError as exc:
+        stdout, stderr, code = b"", str(exc).encode(), 127
+    record = {"source_hash": sha_obj(_sources(ctx)),
+              "argv": argv, "cwd": str(ctx.root), "timeout_s": timeout,
+              "elapsed_s": time.monotonic() - t0, "returncode": code,
+              "timed_out": timed_out, "stdout": stdout.decode("utf-8", "replace"),
+              "stderr": stderr.decode("utf-8", "replace")}
+    ref = _store(ctx, "command", record)
+    return ledger.append(ctx, "iteration_command", {"begin_n": st["pending"]["n"],
+        "artifact": ref, **{k: record[k] for k in ("argv", "returncode", "timed_out", "elapsed_s", "source_hash")},
+
+        "audit": _audit(ctx)})
+
+
+def archive_status(ctx):
+    try:
+        verify(ctx)
+        st = state(ctx)
+        if st and not st["stopped"]:
+            return "INCOMPLETE", "iteration session or round still open", {}
+        return PASS, "iteration evidence verified; no open session", {}
+    except (ValueError, OSError, KeyError) as exc:
+        return "FAIL", str(exc), {}
+
+
 def start(ctx, max_rounds=3, no_progress_limit=2):
     if max_rounds < 1 or no_progress_limit < 1:
         raise ValueError("limits must be positive integers")
@@ -80,9 +161,33 @@ def start(ctx, max_rounds=3, no_progress_limit=2):
     st = state(ctx)
     if st and not st["stopped"]:
         raise ValueError("an iteration session is already active")
-    return ledger.append(ctx, "iteration_start", {"max_rounds": max_rounds,
+    return ledger.append(ctx, "iteration_start", {"schema": 2, "max_rounds": max_rounds,
         "no_progress_limit": no_progress_limit, "fingerprints": _fingerprints(ctx),
         "audit": _audit(ctx)})
+
+
+def enter(ctx):
+    """Task entry: inspect first, automatically start only on reached failures.
+
+    An explicitly stopped session is never silently reopened.
+    """
+    verify(ctx)
+    snapshot = _audit(ctx)
+    st = state(ctx)
+    if st and st["stopped"]:
+        return {"action": "report_stop", "reason": st["stopped"]["reason"]}
+    if st:
+        return {"action": "finish_round" if st["pending"] else "propose_or_stop"}
+    stage = snapshot["stage"]
+    reached = [g for g in snapshot["gates"] if g.get("stage") in checks.STAGES and
+               checks.STAGES.index(g["stage"]) <= checks.STAGES.index(stage)]
+    blockers = [g for g in reached if g["status"] in ("FAIL", "BLOCKED_ENV") or
+                (stage == "report" and g["status"] == "INCOMPLETE")]
+    if not blockers:
+        return {"action": "continue_pipeline"}
+    event = start(ctx)
+    return {"action": "propose_or_stop", "session_n": event["n"],
+            "blockers": [g["code"] for g in blockers]}
 
 
 def _active(ctx):
@@ -110,21 +215,57 @@ def begin(ctx, note_path):
     note = _load_note(note_path, ("problem", "hypothesis", "expected_effect", "discriminator", "scope", "rollback"))
     if not isinstance(note.get("evidence"), list) or not note["evidence"]:
         raise ValueError("proposal requires evidence references")
+    signature = sha_obj({k: note[k] for k in ("problem", "hypothesis", "discriminator", "evidence")})
+    evidence_hashes = {}
+    for ref in note["evidence"]:
+        if not isinstance(ref, str) or not ref.strip():
+            raise ValueError("each evidence reference must be nonempty text")
+        path = Path(ref.split("#", 1)[0]).expanduser()
+        path = path if path.is_absolute() else ctx.root / path
+        if path.is_file():
+            evidence_hashes[ref] = sha_file(path)
+    source_hash = sha_obj({"sources": _sources(ctx), "evidence": evidence_hashes})
+    for prior in events(ctx):
+        if prior["kind"] == "iteration_begin" and prior.get("signature") == signature and prior.get("source_hash") == source_hash:
+            raise ValueError("duplicate attempt: same hypothesis/evidence/source; add genuinely new evidence or stop")
+    baseline = _store(ctx, "baseline", _sources(ctx))
     return ledger.append(ctx, "iteration_begin", {"round": len(st["begins"]) + 1,
+        "signature": signature, "source_hash": source_hash, "baseline": baseline,
         "note": note, "artifact": _evidence(ctx, note_path, "proposal"),
         "fingerprints": _fingerprints(ctx), "audit": _audit(ctx)})
 
 
-def end(ctx, note_path, diff_path, log_path, outcome):
+def end(ctx, note_path, diff_path=None, log_path=None, outcome="no_progress"):
     st = _active(ctx)
     if not st["pending"]:
         raise ValueError("no pending round")
     if outcome not in ("improved", "no_progress", "reverted"):
         raise ValueError("outcome must be improved/no_progress/reverted")
     note = _load_note(note_path, ("action", "observation", "verification", "attribution", "limitations"))
-    for path in (diff_path, log_path):
-        if not Path(path).is_file():
-            raise ValueError(f"missing diff or verification log: {path}")
+    runs = [e for e in events(ctx) if e["kind"] == "iteration_command"
+            and e["begin_n"] == st["pending"]["n"]]
+    strict = st["start"].get("schema", 1) >= 2
+    if strict and not runs:
+        raise ValueError("run a machine-captured command before ending the round")
+    if strict and outcome == "improved" and not any(
+            e["returncode"] == 0 and e.get("source_hash") == sha_obj(_sources(ctx)) for e in runs):
+        raise ValueError("no successful captured check for current sources: cannot claim improved")
+    if not strict:
+        for path in (diff_path, log_path):
+            if not path or not Path(path).is_file():
+                raise ValueError(f"missing diff or verification log: {path}")
+    automatic = {}
+    if strict:
+        old = jload(ctx.root / st["pending"]["baseline"]["path"])
+        now = _sources(ctx)
+        patch = []
+        for name in sorted(set(old) | set(now)):
+            patch.extend(difflib.unified_diff(old.get(name, "").splitlines(True),
+                now.get(name, "").splitlines(True), fromfile="a/" + name, tofile="b/" + name))
+        automatic = {"diff": _store(ctx, "diff", {"format": "unified", "patch": "".join(patch)}),
+                     "log": _store(ctx, "verification", {"command_events": [e["n"] for e in runs]}),
+                     "sources_after": _store(ctx, "sources-after", now),
+                     "evidence_mode": "machine_captured"}
     before = st["pending"]["fingerprints"]
     after = _fingerprints(ctx)
     changed = {group: [name for name in sorted(set(before[group]) | set(after[group]))
@@ -134,7 +275,8 @@ def end(ctx, note_path, diff_path, log_path, outcome):
         "round": st["pending"]["round"], "outcome": outcome, "note": note,
         "changed_files": changed,
         "artifact": _evidence(ctx, note_path, "result"),
-        "diff": _evidence(ctx, diff_path, "diff"), "log": _evidence(ctx, log_path, "verification"),
+        **(automatic or {"diff": _evidence(ctx, diff_path, "diff"),
+                         "log": _evidence(ctx, log_path, "verification"), "evidence_mode": "legacy_supplied"}),
         "fingerprints": after, "audit": _audit(ctx)})
 
 
@@ -148,7 +290,9 @@ def stop(ctx, reason, note_path):
     snapshot = _audit(ctx)
     # Completion means all gates checked, including report-stage gates. Do not use
     # audit.admit(target=report), which intentionally skips the target-stage gates.
-    if reason in ("expected", "within_tolerance") and any(g["status"] not in (PASS, NA) for g in snapshot["gates"]):
+    if reason in ("expected", "within_tolerance") and any(
+        g["status"] not in (PASS, NA) and not (g["code"] == "F4" and g["status"] == "INCOMPLETE")
+        for g in snapshot["gates"]):
         raise ValueError("unresolved gates: cannot declare expected/within_tolerance; record the actual blocker")
     if reason == "within_tolerance":
         comparisons = jload(ctx.results_dir / "anchors.json", {}) or {}
@@ -164,14 +308,32 @@ def verify(ctx):
     ok, bad = ledger.verify(ctx)
     if not ok:
         raise ValueError("ledger broken: " + "; ".join(bad))
-    for e in events(ctx):
-        for key in ("artifact", "diff", "log"):
+    es = events(ctx)
+    by_n = {e["n"]: e for e in es}
+    for e in es:
+        for key in ("artifact", "diff", "log", "baseline", "sources_after"):
             ref = e.get(key)
             if not ref:
                 continue
             path = (ctx.root / ref["path"]).resolve()
             if ctx.root not in path.parents or not path.is_file() or sha_file(path) != ref["sha256"]:
                 raise ValueError(f"iteration evidence missing or changed: {ref['path']}")
+        if e["kind"] == "iteration_end" and e.get("evidence_mode") == "machine_captured":
+            begin = by_n.get(e["begin_n"])
+            if not begin or begin["kind"] != "iteration_begin":
+                raise ValueError("iteration result has no preceding proposal")
+            refs = jload(ctx.root / e["log"]["path"])["command_events"]
+            if not refs or any(n not in by_n or by_n[n]["kind"] != "iteration_command" or
+                    by_n[n]["begin_n"] != begin["n"] or not begin["n"] < n < e["n"] for n in refs):
+                raise ValueError("verification log references missing or unrelated command events")
+            old = jload(ctx.root / begin["baseline"]["path"])
+            now = jload(ctx.root / e["sources_after"]["path"])
+            expected = []
+            for name in sorted(set(old) | set(now)):
+                expected.extend(difflib.unified_diff(old.get(name, "").splitlines(True),
+                    now.get(name, "").splitlines(True), fromfile="a/" + name, tofile="b/" + name))
+            if jload(ctx.root / e["diff"]["path"])["patch"] != "".join(expected):
+                raise ValueError("archived diff does not match before/after sources")
     return True
 
 
@@ -188,7 +350,9 @@ def render(ctx, num):
         def process_text(text):
             return num.raw(text, src, ledger_n=e["n"])
         lines.append(process_text(f"### {e['kind']} — ledger n={e['n']} ({e['time']})"))
-        for key in ("reason", "outcome", "round", "max_rounds", "no_progress_limit"):
+        if e["kind"] == "iteration_end" and "evidence_mode" not in e:
+            lines.append(process_text("- evidence_mode: legacy supplied logs; execution was not machine captured"))
+        for key in ("reason", "outcome", "round", "max_rounds", "no_progress_limit", "evidence_mode", "argv", "returncode", "timed_out", "elapsed_s"):
             if key in e:
                 lines.append(process_text(f"- {key}: {e[key]}"))
         for key, value in e.get("note", {}).items():
@@ -197,7 +361,7 @@ def render(ctx, num):
             lines.append(process_text(f"- {key}: {value.replace(chr(10), ' ').replace('|', ' / ')}"))
         if "changed_files" in e:
             lines.append(process_text(f"- changed files: {json.dumps(e['changed_files'], sort_keys=True)}"))
-        for key in ("artifact", "diff", "log"):
+        for key in ("artifact", "diff", "log", "baseline", "sources_after"):
             if key in e:
                 ref = e[key]
                 lines.append(process_text(f"- {key}: [{ref['path']}]({ref['path'].removeprefix('reports/')}) sha256={ref['sha256']}"))
@@ -217,12 +381,16 @@ def main(argv=None):
     p.add_argument("--max-rounds", type=int, default=3)
     p.add_argument("--no-progress-limit", type=int, default=2)
     sub.add_parser("status")
+    sub.add_parser("enter")
+    p = sub.add_parser("run")
+    p.add_argument("--timeout", type=float, default=60)
+    p.add_argument("argv", nargs=argparse.REMAINDER)
     p = sub.add_parser("begin")
     p.add_argument("--note", required=True)
     p = sub.add_parser("end")
     p.add_argument("--note", required=True)
-    p.add_argument("--diff", required=True)
-    p.add_argument("--log", required=True)
+    p.add_argument("--diff", default=None, help="legacy sessions only")
+    p.add_argument("--log", default=None, help="legacy sessions only")
     p.add_argument("--outcome", required=True, choices=("improved", "no_progress", "reverted"))
     p = sub.add_parser("stop")
     p.add_argument("--note", required=True)
@@ -232,6 +400,13 @@ def main(argv=None):
     try:
         if a.cmd == "start":
             result = start(ctx, a.max_rounds, a.no_progress_limit)
+        elif a.cmd == "enter":
+            result = enter(ctx)
+        elif a.cmd == "run":
+            argv = a.argv[1:] if a.argv[:1] == ["--"] else a.argv
+            result = run_command(ctx, argv, a.timeout)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result["returncode"] == 0 else 1
         elif a.cmd == "begin":
             result = begin(ctx, a.note)
         elif a.cmd == "end":

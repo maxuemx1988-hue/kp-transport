@@ -745,6 +745,12 @@ def _s1(ctx):
 
 
 # ------------------------------------------------------------------ report
+@gate("F4", "iteration archive is complete and its evidence is intact", "report", "R7")
+def f4(ctx):
+    import iterate
+    return iterate.archive_status(ctx)
+
+
 @gate("F1", "every number in REPORT.md came from a results file (R7)", "report", "R7")
 def f1(ctx):
     nums = jload(ctx.reports_dir / "numbers.json")
