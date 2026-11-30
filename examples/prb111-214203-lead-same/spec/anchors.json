@@ -1,0 +1,57 @@
+{
+  "\\_comment": "Registered before the first production run (R4). The only anchor is the paper's own theory line 0.390 (Appendix A). The clean limit is not an anchor here either -- it is the gate K1, which holds exactly for this contact model.",
+  "items": [
+    {
+      "id": "fig3a_delta_G",
+      "metric": "delta_G",
+      "conditions": {
+        "W": "window",
+        "leads": "same"
+      },
+      "expect": 0.39,
+      "tolerance": {
+        "rel": 0.3
+      },
+      "source": "PRB 111, 214203 Fig. 3(a): theory line 0.390 = c_d~ k s^2/beta with k=s=beta=1, Mz/My=0.4, square Lx=1 central region (Appendix A). Paper's own numerics: 1200 configs, L=80..300 converge to this line."
+    },
+    {
+      "id": "fig3b_delta_G",
+      "metric": "delta_G",
+      "conditions": {
+        "W": "window",
+        "ratio": 1.0
+      },
+      "expect": 0.431,
+      "tolerance": {
+        "rel": 0.3
+      },
+      "source": "Fig. 3(b) theory line 0.431 (Mz/My = 1.0) -- only used when that case is run"
+    },
+    {
+      "id": "fig3c_delta_G",
+      "metric": "delta_G",
+      "conditions": {
+        "W": "window",
+        "ratio": 2.0
+      },
+      "expect": 0.481,
+      "tolerance": {
+        "rel": 0.3
+      },
+      "source": "Fig. 3(c) theory line 0.481 (Mz/My = 2.0)"
+    },
+    {
+      "id": "fig3d_delta_G",
+      "metric": "delta_G",
+      "conditions": {
+        "W": "window",
+        "ratio": 4.0
+      },
+      "expect": 0.547,
+      "tolerance": {
+        "rel": 0.3
+      },
+      "source": "Fig. 3(d) theory line 0.547 (Mz/My = 4.0)"
+    }
+  ]
+}

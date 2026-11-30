@@ -1,0 +1,52 @@
+{
+  "\\_comment": "Registered before the first production run, frozen afterwards (R4). Conditions name keys that exist in the CASE; an anchor whose conditions are not met is reported as not-applicable, never as agreement. Every anchor has a kind (R9): 'paper' is a claim of the source paper and must carry a verbatim quote + locator + from_claim pointing at spec/extracted.json; 'theory' and 'algorithmic' are controls and may not be presented as paper values. Every anchor also names the operation it is about (definition, R10); anchors_check reports NA on a mismatch. This template has no kind=paper anchor because spec/extracted.json is empty: add the paper's own anchors (with verbatim quotes) when you fill that in.",
+  "items": [
+    {
+      "id": "clean_modecount",
+      "metric": "T_over_gN",
+      "kind": "algorithmic",
+      "role": "prediction",
+      "definition": "clean_limit.T_over_gN",
+      "conditions": {
+        "W": 0.0,
+        "EF": 0.8
+      },
+      "expect": 1.0,
+      "tolerance": {
+        "rel": 0.002
+      },
+      "source": "Landauer: T = g*N_modes exactly in the clean limit (method identity, not a paper number)"
+    },
+    {
+      "id": "gap_at_gamma",
+      "metric": "gap_at_gamma",
+      "kind": "algorithmic",
+      "role": "prediction",
+      "definition": "band.gap_at_gamma",
+      "conditions": {
+        "W": 0.0
+      },
+      "expect": 0.4,
+      "tolerance": {
+        "rel": 0.02
+      },
+      "source": "model.yaml: M0=0.20, C0=0.00, vt=0 -> E_g(Gamma)=2*M0=0.40 (identity of the registered Hamiltonian)"
+    },
+    {
+      "id": "ucf_goe",
+      "metric": "delta_G",
+      "kind": "theory",
+      "role": "falsifier",
+      "definition": "delta_G.disorder_ensemble_fixed_EF",
+      "conditions": {
+        "W": "window",
+        "EF": 0.8
+      },
+      "expect": 0.3651,
+      "tolerance": {
+        "rel": 0.25
+      },
+      "source": "GOE UCF (Lee-Stone 1985): var(G)=2/(15*beta), beta=1 -> rms=0.3651 e^2/h. This is a THEORY prediction, not a value of the paper; role=falsifier because many papers set out to test it."
+    }
+  ]
+}

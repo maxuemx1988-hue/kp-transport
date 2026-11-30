@@ -1,0 +1,24 @@
+{
+  "beta_computed": 2,
+  "beta_declared": 2,
+  "inversion": [
+    {
+      "err": 5.551115123125783e-17,
+      "op": "sz"
+    }
+  ],
+  "inversion_computed": true,
+  "inversion_declared": false,
+  "kind": "symmetry",
+  "kramers": false,
+  "problems": [
+    "declared time_reversal broken=False, but the Hamiltonian has no time-reversal operator",
+    "declared inversion broken=True, but the Hamiltonian has inversion operator"
+  ],
+  "status": "FAIL",
+  "tolerance": 1e-08,
+  "trs": [],
+  "trs_computed": false,
+  "trs_declared": true,
+  "ucf_rms": 0.2581988897471611
+}

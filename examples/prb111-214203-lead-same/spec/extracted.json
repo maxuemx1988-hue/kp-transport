@@ -1,0 +1,71 @@
+{
+  "\\_comment": "R8: every fact used from the paper is quoted verbatim here, with its locator. verified=true in model.yaml points at this file.",
+  "items": [
+    {
+      "claim": "model",
+      "locator": "Sec. II, Eq. (2)",
+      "quote": "H0(k) = M0 + Mxk2 x + Myk2 y + Mzk2 z",
+      "used_by": "hamiltonian.terms[band]"
+    },
+    {
+      "claim": "lattice map",
+      "locator": "Sec. II, Eqs. (3)-(5)",
+      "quote": "V = M0 + 2Mx a2 + 2My b2 + 2Mz c2, Tx = Mx a2 , Ty = My b2 , Tz = Mz c2",
+      "used_by": "lattice.mapping (sine-cosine: k^2 -> 2-2cos, V = sum 2 M_alpha/a^2)"
+    },
+    {
+      "claim": "fixed parameters",
+      "locator": "Sec. II",
+      "quote": "Throughout this paper, we ﬁx Mz = 0.5 and a = b = c = 1 ... For simplicity, we neglect the spin degree of freedom.",
+      "used_by": "hamiltonian.params, basis.degeneracy.g=1"
+    },
+    {
+      "claim": "disorder",
+      "locator": "Sec. II",
+      "quote": "with ε(r) distributed uniformly within [ −W 2 , W 2 ], andW the strength of the disorder.",
+      "used_by": "targets.disorder"
+    },
+    {
+      "claim": "conductance formula",
+      "locator": "Sec. II, Eq. (6)",
+      "quote": "G = e2 h Tr[LGrRGa]",
+      "used_by": "rgf.transmission (Landauer, no spin factor)"
+    },
+    {
+      "claim": "UCF definition",
+      "locator": "Sec. II",
+      "quote": "The conductance ﬂuctuation G is the standard deviation of conductance G, deﬁned as G = ⟨(G −⟨G⟩)2⟩, calculated over an ensemble of more than 1200 disorder conﬁgurations.",
+      "used_by": "stats.plateau (delta_G = std), decisions D4 (we use 200)"
+    },
+    {
+      "claim": "Fig 3 geometry",
+      "locator": "Sec. III B",
+      "quote": "we ﬁrst consider a square central region with Ly = Lz = L, Lx = 1 to remove the spatial anisotropy. The Fermi energy in lead is Elead F = 0.6; in the central region, it is EF = 0.4.",
+      "used_by": "targets.geometry, decisions D3 (lead difference), decisions D1"
+    },
+    {
+      "claim": "Fig 3 parameters",
+      "locator": "Sec. III B",
+      "quote": "M0 = 0.0, Mx = 0.0, and Mz = 0.5 are ﬁxed in both the lead and central regions.",
+      "used_by": "hamiltonian.params"
+    },
+    {
+      "claim": "Fig 3 theory line (a)",
+      "locator": "Sec. III B + Fig. 3 caption",
+      "quote": "This value is close to the theoretical result of 0.390 (marked by the horizontal dashed line) ... The Horizontal dashed lines in (a)–(d) correspond to the theoretical values of 0.390, 0.431, 0.481, and 0.547",
+      "used_by": "spec/anchors.json fig3a_delta_G, spec/plateau.json expect"
+    },
+    {
+      "claim": "ensemble size / convergence",
+      "locator": "Sec. III B",
+      "quote": "We have tested several sizes of Ly = Lz = 40, 80, 120, 300 ... The UCF amplitude converges quickly to the theoretical value when the system size reaches 80 × 80.",
+      "used_by": "spec/sizes.json, decisions D4"
+    },
+    {
+      "claim": "symmetry indices",
+      "locator": "Sec. III B",
+      "quote": "we have used G = ˜cd ks2 β and the symmetry indices k = 1, β = 1, s = 1 for the orthogonal ensemble under consideration",
+      "used_by": "symmetry.predicted, spec/anchors.json"
+    }
+  ]
+}

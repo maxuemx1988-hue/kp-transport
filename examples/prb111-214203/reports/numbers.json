@@ -1,0 +1,1037 @@
+{
+  "generated": "2026-11-26T11:37:56",
+  "numbers": [
+    {
+      "ledger_n": null,
+      "source": "spec/model.yaml",
+      "text": "10.1103/PhysRevB.111.214203",
+      "value": null
+    },
+    {
+      "ledger_n": null,
+      "source": "spec/model.yaml",
+      "text": "0.400",
+      "value": 0.4
+    },
+    {
+      "ledger_n": null,
+      "source": "results/clean.json",
+      "text": "0.400",
+      "value": 0.4
+    },
+    {
+      "ledger_n": null,
+      "source": "results/clean.json",
+      "text": "6.395235",
+      "value": 6.395235239719131
+    },
+    {
+      "ledger_n": null,
+      "source": "results/clean.json",
+      "text": "15.0",
+      "value": 15.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/clean.json",
+      "text": "0.426349",
+      "value": 0.4263490159812754
+    },
+    {
+      "ledger_n": null,
+      "source": "results/clean.json",
+      "text": "8.58e-04",
+      "value": 0.0008580922182248596
+    },
+    {
+      "ledger_n": null,
+      "source": "results/clean.json",
+      "text": "0.086",
+      "value": 0.08639496575440986
+    },
+    {
+      "ledger_n": null,
+      "source": "results/clean.json",
+      "text": "0.600",
+      "value": 0.6
+    },
+    {
+      "ledger_n": null,
+      "source": "results/clean.json",
+      "text": "+0.200",
+      "value": 0.19999999999999996
+    },
+    {
+      "ledger_n": null,
+      "source": "results/clean.json",
+      "text": "0.600",
+      "value": 0.6
+    },
+    {
+      "ledger_n": null,
+      "source": "results/clean.json",
+      "text": "0.429",
+      "value": 0.42857142857142855
+    },
+    {
+      "ledger_n": null,
+      "source": "results/backend.json",
+      "text": "1.76e-06",
+      "value": 1.7557866697967757e-06
+    },
+    {
+      "ledger_n": null,
+      "source": "results/ensemble.json",
+      "text": "335.8",
+      "value": 335.8225769996643
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.00",
+      "value": 0.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "6.395",
+      "value": 6.39523523971913
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.000",
+      "value": 8.885487254988702e-16
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.000",
+      "value": 2.5650192292743577e-17
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.25",
+      "value": 0.25
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "5.640",
+      "value": 5.639869683612968
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.194",
+      "value": 0.19399389827618516
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.006",
+      "value": 0.005600121469545019
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.50",
+      "value": 0.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "4.484",
+      "value": 4.484351112469866
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.281",
+      "value": 0.2812923216022814
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.008",
+      "value": 0.008120209879902597
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.75",
+      "value": 0.75
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "3.408",
+      "value": 3.407680674007055
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.351",
+      "value": 0.3514727711570459
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.010",
+      "value": 0.010146144952017207
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "1.00",
+      "value": 1.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "2.459",
+      "value": 2.4593716315956655
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.379",
+      "value": 0.37942342441437316
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.011",
+      "value": 0.010953010811124398
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "1.25",
+      "value": 1.25
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "1.822",
+      "value": 1.8220626783362126
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.378",
+      "value": 0.3780209761221913
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.011",
+      "value": 0.010912525616173611
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "1.50",
+      "value": 1.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "1.397",
+      "value": 1.397294615534302
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.378",
+      "value": 0.3782240156964967
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.011",
+      "value": 0.01091838686381768
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "1.75",
+      "value": 1.75
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "1.055",
+      "value": 1.0551980984092741
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.362",
+      "value": 0.3619715451915164
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.010",
+      "value": 0.010449218452765339
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "2.00",
+      "value": 2.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.802",
+      "value": 0.8021250255919851
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.352",
+      "value": 0.3518244412189703
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.010",
+      "value": 0.010156296792263106
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "2.25",
+      "value": 2.25
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.618",
+      "value": 0.617542160942844
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.349",
+      "value": 0.34899681488137424
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.010",
+      "value": 0.01007467025090417
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "2.50",
+      "value": 2.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.495",
+      "value": 0.4948720801377118
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.327",
+      "value": 0.3265303695201632
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.009",
+      "value": 0.009426119837052709
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "3.00",
+      "value": 3.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.286",
+      "value": 0.286064320563501
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.282",
+      "value": 0.2816811589233742
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.008",
+      "value": 0.008131434646502792
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "3.50",
+      "value": 3.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.161",
+      "value": 0.16070257047935255
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.222",
+      "value": 0.22231641841420913
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.006",
+      "value": 0.006417722200835855
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "4.00",
+      "value": 4.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.092",
+      "value": 0.09225120874921386
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.179",
+      "value": 0.17868520837167148
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.005",
+      "value": 0.0051581976576794445
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "5.00",
+      "value": 5.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.022",
+      "value": 0.02190896376957376
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.082",
+      "value": 0.08184318390049927
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.002",
+      "value": 0.0023626092128144647
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "6.00",
+      "value": 6.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.003",
+      "value": 0.0029450571335892383
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.026",
+      "value": 0.026123181857756875
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.001",
+      "value": 0.0007541113038832739
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.3607",
+      "value": 0.3607130838635837
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.147",
+      "value": 0.14663470015468955
+    },
+    {
+      "ledger_n": null,
+      "source": "spec/thresholds.json",
+      "text": "0.250",
+      "value": 0.25
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.49",
+      "value": 0.4948720801377118
+    },
+    {
+      "ledger_n": null,
+      "source": "spec/plateau.json",
+      "text": "0.390",
+      "value": 0.39
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.075",
+      "value": 0.07509465676004184
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.30",
+      "value": 0.3
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "1200",
+      "value": 1200.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/stats.json",
+      "text": "0.020",
+      "value": 0.020420925015338272
+    },
+    {
+      "ledger_n": null,
+      "source": "spec/thresholds.json",
+      "text": "0.050",
+      "value": 0.05
+    },
+    {
+      "ledger_n": null,
+      "source": "spec/thresholds.json",
+      "text": "201",
+      "value": 201.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/predict.json",
+      "text": "0.3651",
+      "value": 0.3651483716701107
+    },
+    {
+      "ledger_n": null,
+      "source": "results/predict.json",
+      "text": "0.1333",
+      "value": 0.13333333333333333
+    },
+    {
+      "ledger_n": null,
+      "source": "results/predict.json",
+      "text": "0.3607",
+      "value": 0.3607130838635837
+    },
+    {
+      "ledger_n": null,
+      "source": "results/predict.json",
+      "text": "0.012",
+      "value": 0.012146535903312295
+    },
+    {
+      "ledger_n": null,
+      "source": "results/predict.json",
+      "text": "0.30",
+      "value": 0.3
+    },
+    {
+      "ledger_n": null,
+      "source": "results/wigner.json",
+      "text": "0.010",
+      "value": 0.009573793984070655
+    },
+    {
+      "ledger_n": null,
+      "source": "results/wigner.json",
+      "text": "0.074",
+      "value": 0.074322083772357
+    },
+    {
+      "ledger_n": null,
+      "source": "results/wigner.json",
+      "text": "0.151",
+      "value": 0.15100202934716334
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.000",
+      "value": 1.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.466",
+      "value": 2.46563901067729
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.380",
+      "value": 0.37950914043734496
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.250",
+      "value": 1.25
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.790",
+      "value": 1.7895267890561677
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.394",
+      "value": 0.3939240440889836
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.500",
+      "value": 1.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.363",
+      "value": 1.363376337422492
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.381",
+      "value": 0.38149601273452505
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.750",
+      "value": 1.75
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.048",
+      "value": 1.0482453994865524
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.359",
+      "value": 0.35947819078539
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.000",
+      "value": 2.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.831",
+      "value": 0.8307633216508676
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.373",
+      "value": 0.3733820509790839
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.250",
+      "value": 2.25
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.621",
+      "value": 0.6206000362310061
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.327",
+      "value": 0.3272036452470958
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.500",
+      "value": 2.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.466",
+      "value": 0.46602636398477804
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.318",
+      "value": 0.3184950908708597
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.000",
+      "value": 1.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "3.059",
+      "value": 3.058955659297496
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.389",
+      "value": 0.3893121646473562
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.250",
+      "value": 1.25
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.112",
+      "value": 2.11171102615346
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.385",
+      "value": 0.3849440000639874
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.500",
+      "value": 1.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.496",
+      "value": 1.4960266964505287
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.360",
+      "value": 0.35964724465917874
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.750",
+      "value": 1.75
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.090",
+      "value": 1.0899841887465584
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.358",
+      "value": 0.357720766298722
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.000",
+      "value": 2.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.780",
+      "value": 0.7804711482780659
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.356",
+      "value": 0.35598882652933045
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.250",
+      "value": 2.25
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.565",
+      "value": 0.564650008737155
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.324",
+      "value": 0.32389720608336076
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.500",
+      "value": 2.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.398",
+      "value": 0.39759521705089196
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.301",
+      "value": 0.3014610978099495
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.000",
+      "value": 1.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "3.317",
+      "value": 3.3171268582970272
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.383",
+      "value": 0.38330927043446683
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.250",
+      "value": 1.25
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.219",
+      "value": 2.2189240071794796
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.389",
+      "value": 0.3894497681179439
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.500",
+      "value": 1.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.519",
+      "value": 1.5185119354668584
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.373",
+      "value": 0.37322601428901664
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.750",
+      "value": 1.75
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.066",
+      "value": 1.0660169511762267
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.361",
+      "value": 0.36117174628170773
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.000",
+      "value": 2.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.730",
+      "value": 0.7302544650586741
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.345",
+      "value": 0.34518606264382773
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.250",
+      "value": 2.25
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.525",
+      "value": 0.5251431243388919
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.333",
+      "value": 0.332552417308438
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.500",
+      "value": 2.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.347",
+      "value": 0.3469933333259862
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.288",
+      "value": 0.28811389380610913
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "1.000",
+      "value": 1.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "2.500",
+      "value": 2.5
+    },
+    {
+      "ledger_n": null,
+      "source": "results/scaling.json",
+      "text": "0.10",
+      "value": 0.1
+    },
+    {
+      "ledger_n": null,
+      "source": "results/fermi.json",
+      "text": "0.399",
+      "value": 0.3988203785622933
+    },
+    {
+      "ledger_n": null,
+      "source": "results/fermi.json",
+      "text": "0.001",
+      "value": 0.0011796214377067238
+    },
+    {
+      "ledger_n": null,
+      "source": "results/fermi.json",
+      "text": "7.000",
+      "value": 7.0
+    },
+    {
+      "ledger_n": null,
+      "source": "results/fermi.json",
+      "text": "0.1045",
+      "value": 0.10448499295830264
+    },
+    {
+      "ledger_n": null,
+      "source": "results/fermi.json",
+      "text": "7.3",
+      "value": 7.292398614145164
+    },
+    {
+      "ledger_n": null,
+      "source": "spec/anchors.json",
+      "text": "0.3900",
+      "value": 0.39
+    },
+    {
+      "ledger_n": null,
+      "source": "spec/anchors.json",
+      "text": "0.4310",
+      "value": 0.431
+    },
+    {
+      "ledger_n": null,
+      "source": "spec/anchors.json",
+      "text": "0.4810",
+      "value": 0.481
+    },
+    {
+      "ledger_n": null,
+      "source": "spec/anchors.json",
+      "text": "0.5470",
+      "value": 0.547
+    }
+  ]
+}

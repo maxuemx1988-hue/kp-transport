@@ -1,0 +1,51 @@
+{
+  "code_sha": "8a2b5b70d431829bb37dc77cb0be708ee05c95ac8da20aa99fb8dd70c79840ba",
+  "geometry": {
+    "L": 40,
+    "W": [
+      40
+    ],
+    "dims": 2,
+    "flux": 0.0,
+    "label": "L40W40",
+    "transverse_bc": "open"
+  },
+  "kind": "clean",
+  "lead": {
+    "EF": 0.6,
+    "anisotropy": 0.42857142857142855,
+    "coupling": "device",
+    "gate": "K1 is NA for this CASE; K1b (bound + backend) is mandatory",
+    "identity": "T <= min(N_lead, N_device); T = N_modes does not apply",
+    "mode": "separate"
+  },
+  "model_sha": "548f9ccb31d3cf4f3bf9199dad765f6c6db92f54c6753ba8ce622d46c1b8e09c",
+  "rows": [
+    {
+      "E": 0.4,
+      "T": 6.395235239719131,
+      "T_model": 6.395235239719131,
+      "T_over_gN": 0.4263490159812754,
+      "contact_cost": 0.08639496575440986,
+      "contact_rel": 0.9136050342455901,
+      "e_lead": 0.6,
+      "eta": 0.0,
+      "g": 1,
+      "gN": 15.0,
+      "margin_E": 0.0008580922182248596,
+      "n_modes": 15.0,
+      "n_modes_bound": 7.0,
+      "n_modes_device": 7.0,
+      "n_modes_fine": 15.0,
+      "nk": 401,
+      "stable": true,
+      "step": 0.19999999999999996,
+      "verdict": "PASS",
+      "wall_s": 0.386,
+      "warn_band_edge": true
+    }
+  ],
+  "status": "PASS",
+  "thresholds_sha": "daf2cfed81f6428ad90d743b37d98727c39961a96ab7264b4a2f07edd77e8e68",
+  "time": "2026-11-25T11:58:23"
+}

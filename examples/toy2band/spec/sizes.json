@@ -1,0 +1,8 @@
+{
+  "_comment": "Three rungs, same W, same disorder seeds, same EF: only L changes, so Delta G(L) is a statement about length and nothing else.",
+  "rungs": [
+    "L24W32",
+    "L40W32",
+    "L60W32"
+  ]
+}

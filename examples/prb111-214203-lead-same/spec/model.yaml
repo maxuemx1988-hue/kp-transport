@@ -1,0 +1,88 @@
+# =============================================================================
+# PRB 111, 214203 (2025) — Fig. 3(a)
+# "Fermi energy sensitive universal conductance fluctuations in anisotropic
+#  materials" (Yang, Hu, Hou, Tong)
+#
+# 复现目标：2D 方形中心区 (Ly = Lz = L)，Lx = 1，各向异性 Mz/My = 0.4，
+# 无序均匀分布在 [-W/2, W/2]，EF = 0.4。论文 Fig.3(a) 的横向虚线是
+# ΔG = 0.390（Appendix A 的 c̃_d，k=s=β=1）。
+#
+# 论文坐标 -> 本器件坐标（设备顺序恒为 [transport, transverse...]）：
+#   论文 z（输运） -> device axis 0，写作 kz 的项
+#   论文 y（横向） -> device axis 1，写作 ky 的项
+#   论文 x（厚度，Lx = 1，Mx = 0） -> 器件没有该方向，故不出现
+# model.py 会按 transport_axis/transverse_axes 重排 R 与 a，并在发现"沿被丢弃
+# 方向的跃迁"时拒绝编译（不允许静默丢项）。
+# =============================================================================
+meta:
+  id: prb111.214203-fig3a-lead-same
+  title: "各向异性自由电子气中的 UCF vs 无序强度（PRB 111, 214203, Fig. 3a；默认引线 = 中心区第 0 块，对照用）"
+  units: {energy: eV, length: cell, hbar: 1.0}
+  source:
+    kind: paper
+    doi: "10.1103/PhysRevB.111.214203"
+    locator: "Sec. II Eqs. (2)-(5); Sec. III B; Fig. 3(a); Appendix A"
+    verified: true
+
+basis:
+  dim: 1
+  order: ["c"]
+  tensor: []
+  factors: {spin: false, orbital: false, valley: false, layer: false, nambu: false}
+  spinor_meaning: "单带、无自旋。论文 III B 明写 'we neglect the spin degree of freedom'，Eq.(6) 也不含自旋求和，因此电导以 e^2/h 计、不再乘 2。"
+  degeneracy:
+    g: 1
+    meaning: none
+    kind: paper
+    basis: "自旋不在基矢里也不在物理里（论文明确忽略）。若换回含自旋的 1x1 模型描述同一物理，则 g=2/meaning=spin —— 这里不是。"
+
+hamiltonian:
+  params:
+    M0:    {value: 0.00, unit: eV,          source: "Sec. III B: M0 = 0.0"}
+    Mpar:  {value: 0.50, unit: "eV cell^2", source: "Sec. III B: Mz = 0.5（论文 z 为输运方向）"}
+    Mperp: {value: 1.25, unit: "eV cell^2", source: "Sec. III B: Mz/My = 0.4 且 Mz = 0.5 -> My = 1.25"}
+  terms:
+    - {id: band, class: scalar, expr: "M0 + Mpar*kz**2 + Mperp*ky**2",
+       role: "Eq.(2) 各向异性抛物带；论文 Mx = 0 且 Lx = 1，故 kx 项整项不存在"}
+  hoppings: []
+
+fields:
+  zeeman:          {expr: "0.0", params: [], note: "置零：本算例无磁场（论文 Fig.3 零场）"}
+  exchange:        {expr: "0.0", note: "置零：无磁交换场"}
+  orbital_B:       {value: 0.0, unit: T, note: "置零：Fig.3 不加磁场"}
+  sublattice_bias: {expr: "0.0", note: "置零：单带无子晶格"}
+  strain:          {dM0: 0.0, dM1: 0.0, note: "置零：各向异性由 Mperp 承担，不是应变场"}
+
+symmetry:
+  time_reversal: {broken: false, mechanism: "H(k) 实且偶（只有 k^2 项），无自旋无磁场，Theta=K，T^2=+1"}
+  inversion:     {broken: false, mechanism: "H(k) = H(-k)：论文 Sec. III 的 V(k) 只含 k^2，无 P 破缺项"}
+  spin_rotation: {broken: false, mechanism: "无自旋自由度，自旋旋转平凡成立（s=1）"}
+  predicted:
+    beta: 1
+    s: 1
+    k_channels: 1
+    basis: "GOE：Theta^2 = +1 且无 SOC 破缺自旋旋转 -> beta=1；单带 k=1；无简并 s=1。与论文 III B 'k=1, beta=1, s=1 for the orthogonal ensemble' 一致（这是独立验算，不是抄）"
+    source: "RMT 三分类（references/07-rmt-ucf.md）+ 论文 III B 的声明"
+
+lattice:
+  dims: 2
+  a: [1.0, 1.0]
+  mapping:
+    rule: sine-cosine
+    declared_powers: {z: 2, y: 2}
+
+targets:
+  transport_axis: z
+  transverse_axes: [y]
+  geometry: {label: L40W40, L: 40, W: [40], transverse_bc: open}
+  energies: {EF: 0.40, unit: eV,
+             role: "带底附近。带宽 4(Mpar+Mperp) = 7.0；论文强调 near band bottom 才能对上 ALS 自由电子气"}
+  w_grid: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0]
+  ensemble: {nconf: 1200, seed: 20240606, nk_modes: 401}
+  disorder: {kind: scalar, distribution: "uniform[-W/2,W/2]"}
+  axes: []
+  leads: {mode: same}   # 对照 CASE：引线 = 中心区第 0 块 -> T = N_modes 是恒等式（K1 硬门）
+  fermi: {enabled: true}
+  localization: {enabled: false, nconf: 12, length_factor: 4}
+  andreev: {enabled: false, gap_param: Delta, ideal_interface: true, E: [0.0]}
+  deliverables: [T_steps, G_vs_W, dG_vs_W, plateau, sizes]

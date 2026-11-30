@@ -1,0 +1,23 @@
+{
+  "_comment": "toy2band 是合成机制演示，不是任何真实论文的复现（spec/model.yaml 的 source.poly.kind=paper，但 DOI 是占位符 10.1103/PhysRevB.00.000000）。本文件声明它与「论文」的差异：没有论文，所有数值都是本 CASE 的演示值。由 scripts/review_html.py §6 渲染。",
+  "items": [
+    {
+      "item": "来源",
+      "paper": "无（合成两带抛物模型；DOI 是占位符）",
+      "case": "本 CASE 自造的 2x2 模型 + 标量无序系综",
+      "impact": "不能与任何论文数值对齐；本页只演示「模型→门禁→报告」这条流水线本身。"
+    },
+    {
+      "item": "无序构型数",
+      "paper": "论文未给（本 CASE 无论文）",
+      "case": "{nconf}",
+      "impact": "统计误差 ~1/√(2nconf) = {sem}%；仅用于演示，不做定量结论。"
+    },
+    {
+      "item": "尺寸",
+      "paper": "论文未给",
+      "case": "见 §1 有限尺寸一行",
+      "impact": "演示用；不主张尺寸收敛。"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+# 论文原文节选 —— PRB 111, 214203 (2025), Qiang Yang et al.
+# 
+# 用途：给专家对照用的逐字段落。原文 PDF: /public/home/maxue/ucf/hyy paper/
+# 本文件是 PDF 文本层的抽取，只做了两件事（都不改字词）：
+#   (1) 行内断行合并为段落；(2) 排版连字 ﬁ/ﬂ 写成 fi/fl。
+# 页码/公式编号以 PDF 为准；这里给出小节定位。
+# 
+# ============================ Sec. II (模型与公式) ============================
+# 
+# Eq. (2):
+H0(k) = M0 + Mxk2x + Myk2y + Mzk2z
+# 
+# Eqs. (3)-(5)（格点映射）:
+V = M0 + 2Mx a2 + 2My b2 + 2Mz c2, Tx = Mx a2 , Ty = My b2 , Tz = Mz c2
+# 
+# Eq. (6)（Landauer 电导）:
+G = e2 h Tr[LGrRGa]
+# 
+# 无序:
+with ε(r) distributed uniformly within [−W/2, W/2], and W the strength of the disorder.
+# 
+# UCF 定义:
+The conductance fluctuation G is the standard deviation of conductance G, defined as
+G = ⟨(G − ⟨G⟩)2⟩, calculated over an ensemble of more than 1200 disorder configurations.
+# 
+# 固定参数（注意：这句同时约束了中心区与引线）:
+Throughout this paper, we fix Mz = 0.5 and a = b = c = 1 ... For simplicity, we neglect
+the spin degree of freedom.
+# 
+# ==================== Sec. III B (Fig. 3 的数值设置) ====================
+# 
+# 引线与输运方向:
+Throughout this paper, we fix the infinite left and right leads to have isotropic
+dispersion to avoid the influence of lead anisotropy, with the transport direction
+along z unless otherwise stated. The UCF theory applies in any dimensions [22,23];
+however, to lower the calculation cost, we only perform detailed calculations for
+Hamiltonian Hcen on a 2D lattice in this subsection.
+# 
+# 几何与费米能:
+To focus on the effect of anisotropy in momentum space, we first consider a square
+central region with Ly = Lz = L, Lx = 1 to remove the spatial anisotropy. The Fermi
+energy in lead is E_lead_F = 0.6; in the central region, it is EF = 0.4. We emphasize
+that choosing Fermi energy near the band bottom is crucial for simulating the free
+electron gas model considered in the Altshuler-Lee-Stone theory. In addition,
+M0 = 0.0, Mx = 0.0, and Mz = 0.5 are fixed in both the lead and central regions.
+The zero-temperature conductance along the z direction is numerically calculated by
+recursive Green's function method [69-71] and ensemble-averaged to get the
+conductance fluctuations.
+# 
+# 平台取法与理论线:
+The conductance fluctuation G as a function of disorder strength W is shown in Fig. 3.
+With the increase of W, transport in the central region experiences transitions from a
+ballistic regime to a diffusive regime. Then the conductance and its fluctuation
+eventually vanish after a metal-insulator transition for large enough W. In the
+diffusive regime, the conductance fluctuation plateau versus W is a signature of the
+disorder-independent UCF and is used as a prescription to determine the amplitude of
+UCF. For example, in Fig. 3(a), we take the average value on the plateau of the
+G vs W trace to be the UCF amplitude. This value is close to the theoretical result of
+0.390 (marked by the horizontal dashed line) calculated using the formula in
+Appendix A, where we have used G = c̃d k s2 / β and the symmetry indices k = 1,
+β = 1, s = 1 for the orthogonal ensemble under consideration.
+# 
+# 有限尺寸:
+We have tested several sizes of Ly = Lz = 40, 80, 120, 300 ... The UCF amplitude
+converges quickly to the theoretical value when the system size reaches 80 × 80.
+# 
+# Fig. 3 图注:
+The Horizontal dashed lines in (a)-(d) correspond to the theoretical values of
+0.390, 0.431, 0.481, and 0.547, respectively.

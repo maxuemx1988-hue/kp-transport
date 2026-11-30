@@ -1,0 +1,7 @@
+{
+  "_comment": "Scan axes (scripts/scan.py). Each axis overrides one declared quantity; every combination becomes a measured <G>(W) curve. Empty axes = single-point CASE (gate X1 is NA).",
+  "_schema": "axes: [{name, kind: energy|param|field, values: [...]}], nconf: int, w: [W...] (default: last two of targets.w_grid). kind=energy -> targets.energies.EF; kind=param -> a declared hamiltonian.params entry; kind=field -> fields.orbital_B (the only field whose numeric value enters the device; a field written as {expr: ...} is scanned through its parameter).",
+  "axes": [],
+  "nconf": 50,
+  "w": []
+}

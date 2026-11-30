@@ -1,0 +1,23 @@
+{
+  "EF": 0.8,
+  "T_kwant": 8.999999999999998,
+  "T_over_gN": 0.9999992964660063,
+  "T_rgf": 8.999993668194056,
+  "g": 1,
+  "geometry": {
+    "L": 40,
+    "W": [
+      32
+    ],
+    "dims": 2,
+    "label": "L40W32",
+    "transverse_bc": "open"
+  },
+  "kind": "backend",
+  "limit": 1e-06,
+  "n_modes": 9,
+  "n_sites": 1280,
+  "note": "kwant 1.5.0 was built against numpy 1.x; with numpy>=2 the import dies with 'numpy.dtype size changed ... Expected 96 ... got 88'. Workaround used here: PYTHONPATH=<dir with numpy-1.26> python3 scripts/kwant_backend.py",
+  "rel_diff": 7.035344884919663e-07,
+  "status": "PASS"
+}

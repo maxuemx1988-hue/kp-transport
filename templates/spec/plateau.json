@@ -1,0 +1,21 @@
+{
+  "_comment": "The plateau window must be registered before the sweep (R10). expect may be null, the window may not move afterwards.",
+  "items": [
+    {
+      "id": "plateau_main",
+      "geometry": "L24W16",
+      "w": [
+        1.25,
+        1.3,
+        1.35
+      ],
+      "expect": {
+        "delta_G": 0.3651
+      },
+      "tolerance": {
+        "rel": 0.3
+      },
+      "basis": "GOE UCF: var(G)=2/(15*beta) with beta=1 -> delta_G=0.3651 (beta=1 from the three-fold way, verified by scripts/symmetry_check.py, not chosen from the data). Window: the diffusive side of the crossover for L40W32 (N=9), i.e. <G> in [1.5, 0.5N]; registered before the production ensemble from the pilot."
+    }
+  ]
+}

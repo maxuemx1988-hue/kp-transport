@@ -1,0 +1,31 @@
+{
+  "beta": 1,
+  "flags": {
+    "aspect_L_over_W": 1.25,
+    "diffusive": true,
+    "ensemble_enough": true,
+    "quasi_1d": false
+  },
+  "kind": "predict",
+  "mean_G_min": 1.9442079487755932,
+  "measured_delta_G": 0.39826119624470774,
+  "prediction": {
+    "beta": 1,
+    "formula": "var(G) = 2/(15 beta) (e^2/h)^2 for a quasi-1D diffusive wire",
+    "k_channels": 1,
+    "rms": 0.3651483716701107,
+    "s": 1,
+    "source": "Lee & Stone, Phys. Rev. Lett. 55, 1622 (1985); Beenakker, Rev. Mod. Phys. 69, 731 (1997), Sec. III",
+    "var": 0.13333333333333333
+  },
+  "registered": {
+    "basis": "Theta=K 存在 (T^2=+1) 且 SOC 破坏自旋旋转 -> GOE beta=1；单能谷 k=1",
+    "beta": 1,
+    "k": 1,
+    "s": 1
+  },
+  "rel_err": 0.09068320481109098,
+  "sha_ensemble": "68b48cc331ab37ed8f0dbf2711798b1efdf223c98ff41127ae498c9888662dd9",
+  "tolerance_rel": 0.3,
+  "verdict": "NOT_APPLICABLE"
+}

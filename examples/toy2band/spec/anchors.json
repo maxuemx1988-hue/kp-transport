@@ -1,0 +1,43 @@
+{
+  "\\_comment": "Registered before the first production run, frozen afterwards (R4). Conditions name keys that exist in the CASE; an anchor whose conditions are not met is reported as not-applicable, never as agreement.",
+  "items": [
+    {
+      "id": "clean_modecount",
+      "metric": "T_over_gN",
+      "conditions": {
+        "W": 0.0,
+        "EF": 0.8
+      },
+      "expect": 1.0,
+      "tolerance": {
+        "rel": 0.002
+      },
+      "source": "Landauer: T = g*N_modes exactly in the clean limit (algorithmic anchor, R3)"
+    },
+    {
+      "id": "gap_at_gamma",
+      "metric": "gap_at_gamma",
+      "conditions": {
+        "W": 0.0
+      },
+      "expect": 0.4,
+      "tolerance": {
+        "rel": 0.02
+      },
+      "source": "model.yaml: M0=0.20, C0=0.00, vt=0 -> E_g(Gamma)=2*M0=0.40"
+    },
+    {
+      "id": "ucf_delta_G",
+      "metric": "delta_G",
+      "conditions": {
+        "W": "window",
+        "EF": 0.8
+      },
+      "expect": 0.3651,
+      "tolerance": {
+        "rel": 0.25
+      },
+      "source": "GOE UCF (Lee-Stone): var(G)=2/(15*beta), beta=1 -> rms=0.3651 e^2/h; beta=1 follows from T^2=+1 (symmetry_check), the tolerance covers N=9 and L/l~2 corrections"
+    }
+  ]
+}

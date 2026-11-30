@@ -1,0 +1,8 @@
+{
+  "_comment": "Gate X1 requires every combination to be complete with >= nconf_min configs. Two E_F values x two W: the plan's step 6 'vary one axis at a time'.",
+  "axes": [
+    {"name": "EF", "kind": "energy", "values": [0.70, 0.80]}
+  ],
+  "nconf": 50,
+  "w": [1.30, 1.40]
+}

@@ -1,0 +1,30 @@
+# =============================================================================
+# spec/leads.yaml —— 只在 targets.leads.mode = separate 时被读取。
+# 复制成 spec/leads.yaml 再改；它只写"引线自己的"三段，没有 meta/symmetry/targets
+# （对称性/外场属于整个器件，引线不单独声明）。
+#
+# 它走与中心区完全相同的编译路径：同一套算符解析、同一个 k->R 映射、同样的
+# "沿被丢弃方向的跃迁一律拒绝"检查。spec.py 的 S11 会核对：
+#   basis.dim / basis.order / basis.factors 必须与 model.yaml 一致（同一个 Hilbert 空间）
+#   lattice.dims / lattice.a 必须一致（同一个晶格常数；不共格是另一个器件）
+#   每个 param 必须有 unit + source（与 C2 同规则）
+#   不允许 fields.orbital_B（Peierls 规范绑定中心区的几何）
+# =============================================================================
+basis:
+  dim: 2
+  order: ["c", "v"]
+  tensor: []
+  factors: {spin: false, orbital: false, valley: false, layer: false, nambu: false}
+
+hamiltonian:
+  params:
+    M0_lead:   {value: 0.0,  unit: eV,          source: "论文 Eq.(...)/Table ...: 引线能带底"}
+    Mpar_lead: {value: 1.0,  unit: "eV cell^2", source: "论文 ...: 引线沿输运方向的质量"}
+    Mperp_lead:{value: 1.0,  unit: "eV cell^2", source: "论文 ...: 引线横向质量（各向同性 = 同上）"}
+  terms:
+    - {id: lead_band, class: scalar, expr: "M0_lead + Mpar_lead*kx**2 + Mperp_lead*ky**2",
+       role: "引线色散；这里 kx 是器件轴 0（输运方向）"}
+
+lattice:
+  dims: 2
+  a: [1.0, 1.0]

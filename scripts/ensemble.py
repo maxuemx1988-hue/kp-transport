@@ -1,0 +1,187 @@
+"""Disorder ensemble: G(W, config) at fixed EF, resumable, seed-recorded.
+
+A curve is an ensemble, never a sample, so this is the only producer of the
+conductance numbers that stats.py is allowed to average.  Three things are
+non-negotiable here:
+
+* the seed of every realization is derived from (seed_base, W index, config
+  index) and written to disk, so a rerun reproduces the same array;
+* the budget is checked *before* the first solve (R6), not after;
+* the file is checkpointed after each W, so an interrupted run is resumed
+  rather than restarted (and `--resume` never re-uses a different seed).
+"""
+from __future__ import annotations
+
+import _blas  # noqa: F401  (pins BLAS threads; must precede numpy)
+import argparse
+import time
+
+import numpy as np
+
+import device as D
+import ledger
+import rgf
+import spec as S
+from common import Ctx, FAIL, PASS, jdump, jload, sha_file
+
+
+def seeds_for(seed_base: int, w_index: int, nconf: int) -> list[int]:
+    """Deterministic, documented, and independent of the order tasks are run in."""
+    base = int(seed_base) % (2 ** 32)
+    tag = int(w_index) % 997
+    return [int(np.random.SeedSequence([base, tag, i]).generate_state(1)[0]) for i in range(nconf)]
+
+
+def _nconf(spec: dict) -> int:
+    return int((spec["targets"].get("ensemble") or {}).get("nconf", 0))
+
+
+def budget_check(blocks, spec, n_w, nconf, per_config_s) -> dict:
+    """Pilot-measured cost vs the budget registered *before* the run (R6).
+
+    The registered `estimate.cpuh_per_config` is a promise, the pilot is a
+    measurement.  We block when the measurement turns the promise into a lie by
+    more than `caps.factor`, instead of quietly overspending.
+    """
+    budget = jload(Ctx(spec["_root"]).spec("budget.json"), {}) or {}
+    est = budget.get("estimate") or {}
+    caps = budget.get("caps") or {}
+    per_reg = float(est.get("cpuh_per_config") or 0.0)
+    total = float(est.get("total_cpuh") or 0.0)
+    factor = float(caps.get("factor") or 2.0)
+    per_meas = per_config_s / 3600.0
+    need = per_meas * n_w * nconf
+    reasons = []
+    if per_reg > 0 and per_meas > per_reg * factor:
+        reasons.append(f"pilot {per_meas:.4g} CPU-h/config exceeds the registered "
+                       f"{per_reg:.4g} by more than x{factor}: update spec/budget.json "
+                       f"(or cut nconf) before producing numbers")
+    if total > 0 and need > total * factor:
+        reasons.append(f"pilot projects {need:.3g} CPU-h for {n_w}x{nconf} configs but "
+                       f"only {total:.3g} CPU-h are registered")
+    return {"cpuh_per_config_registered": per_reg, "cpuh_per_config_pilot": per_meas,
+            "total_cpuh": total, "projected_cpuh": need, "n_w": n_w, "nconf": nconf,
+            "verdict": FAIL if reasons else PASS, "reasons": reasons}
+
+
+def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry=None,
+        pilot=False):
+    sp = S.load(ctx.root)
+    model = __import__("model").Model.load(ctx.root)
+    geo = geometry or D.geometry_from_spec(sp)
+    blocks = D.build_blocks(model, geo)
+    th = jload(ctx.spec("thresholds.json"), {})
+    g = int(sp["basis"]["degeneracy"]["g"])
+    EF = float(sp["targets"]["energies"]["EF"])
+    dis = sp["targets"].get("disorder") or {}
+    kind = dis.get("kind", "scalar")
+    w_grid = [float(x) for x in (w_list or sp["targets"]["w_grid"])]
+    nconf = int(nconf or _nconf(sp))
+    seed_base = int((sp["targets"].get("ensemble") or {}).get("seed", 0))
+    ops = S.operators(sp)
+    # pilot: two realizations at the middle of the W grid, discarded from the run
+    pilot_w = float(w_grid[len(w_grid) // 2])
+    tp = time.time()
+    for i in range(2):
+        fn = D.make_disorder(kind, pilot_w, np.random.default_rng(seeds_for(seed_base, -1, 2)[i]), ops)
+        rgf.transmission(blocks, EF, disorder=fn)
+    per_config_s = (time.time() - tp) / 2.0
+    bget = budget_check(blocks, sp, len(w_grid), nconf, per_config_s)
+    if bget["verdict"] == FAIL:
+        raise SystemExit("budget (R6):\n  " + "\n  ".join(bget["reasons"]))
+    ctx.log(f"budget: pilot {per_config_s*1000:.0f} ms/config, "
+            f"projected {bget['projected_cpuh']:.3g} CPU-h vs cap {bget['total_cpuh']:.3g}",
+            tag="[ensemble] ")
+
+    if pilot:
+        path = ctx.results_dir / "pilot.json"
+    else:
+        path = ctx.results_dir / (f"ensemble_{label}.json" if label else "ensemble.json")
+    data = jload(path, {}) if resume else {}
+    if data:
+        # Resume is only legal for the *same physics*: cached G values were produced by
+        # a particular solver+model, and re-labelling them with today's fingerprint is
+        # how a stale number becomes a fresh one (R7).
+        from common import physics_sha
+        same = (data.get("physics_sha") == physics_sha()
+                and data.get("model_sha") == sha_file(ctx.build_dir / "model.json"))
+        if not same:
+            ctx.log(f"resume refused for {path.name}: results were computed with a "
+                    f"different solver/model, recomputing", tag="[ensemble] ")
+            data = {}
+    if not data or data.get("EF") != EF or data.get("label", "") != label:
+        data = {"kind": "ensemble", "label": label, "EF": EF, "g": g, "disorder": kind,
+                "geometry": geo.to_json(), "seed_base": seed_base,
+                "nconf": nconf, "w": [], "G": {}, "seeds": {}, "wall_s": 0.0,
+                "code_sha": __import__("common").code_sha(),
+                "physics_sha": __import__("common").physics_sha(),
+                "model_sha": sha_file(ctx.build_dir / "model.json")}
+    tasks = []
+    for wi, W in enumerate(w_grid):
+        key = f"{W:.6f}"
+        arr = data["G"].get(key)
+        if arr is None or len(arr) != nconf:
+            arr = [None] * nconf
+            data["G"][key] = arr
+        sd = seeds_for(seed_base, wi, nconf)
+        data["seeds"][key] = sd
+        for ci in range(nconf):
+            if arr[ci] is None:
+                tasks.append((wi, W, ci, sd[ci]))
+    t0 = time.time()
+    if tasks:
+        from joblib import Parallel, delayed
+
+        def one(W, seed):
+            rng = np.random.default_rng(seed)
+            fn = D.make_disorder(kind, float(W), rng, ops)
+            # G = g * T: g counts the degeneracy outside the spinor (see solve.clean)
+            return g * float(rgf.transmission(blocks, EF, disorder=fn))
+
+        n_jobs = jobs or min(8, len(tasks))
+        vals = Parallel(n_jobs=n_jobs, verbose=0)(delayed(one)(W, sd) for _, W, _, sd in tasks)
+        for (_, W, ci, _), v in zip(tasks, vals):
+            data["G"][f"{W:.6f}"][ci] = v
+        data["wall_s"] = float(data.get("wall_s") or 0.0) + (time.time() - t0)
+        jdump(path, data)
+    data["w"] = [float(x) for x in w_grid]
+    data["nconf"] = nconf
+    jdump(path, data)
+
+    done = all(all(v is not None for v in data["G"][f"{W:.6f}"]) for W in w_grid)
+    if pilot:
+        ctx.log(f"PILOT: {len(tasks)} new configs, not a production number",
+                tag="[ensemble] ",)
+        jdump(path, data)
+        return (PASS if done else "INCOMPLETE"), data
+    ledger.append(ctx, "ensemble", {"file": str(path.relative_to(ctx.root)), "label": label,
+                                    "sha_ensemble": sha_file(path),
+                                    "nconf": nconf, "n_w": len(w_grid),
+                                    "n_new": len(tasks), "complete": bool(done),
+                                    "pilot_s_per_config": round(per_config_s, 4),
+                                    "projected_cpuh": bget["projected_cpuh"],
+                                    "wall_s": round(data["wall_s"], 2)})
+    ctx.log(f"ensemble{(' ' + label) if label else ''}: {len(tasks)} new, "
+            f"{nconf} conf x {len(w_grid)} W at EF={EF}, "
+            f"{data['wall_s']:.1f}s", tag="[ensemble] ")
+    return (PASS if done else "INCOMPLETE"), data
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", default=None)
+    ap.add_argument("--w", nargs="*", type=float, default=None)
+    ap.add_argument("--nconf", type=int, default=None)
+    ap.add_argument("--jobs", type=int, default=None)
+    ap.add_argument("--fresh", action="store_true", help="discard results/ensemble.json and start over")
+    ap.add_argument("--pilot", action="store_true",
+                    help="exploratory run to results/pilot.json; never a production number")
+    a = ap.parse_args(argv)
+    ctx = Ctx(a.root).require_spec()
+    status, data = run(ctx, a.w, a.nconf, resume=not a.fresh, jobs=a.jobs, pilot=a.pilot)
+    print(f"{'pilot' if a.pilot else 'ensemble'}: {status}")
+    return 0 if status == PASS else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

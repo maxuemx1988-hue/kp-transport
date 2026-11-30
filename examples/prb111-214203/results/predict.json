@@ -1,0 +1,31 @@
+{
+  "beta": 1,
+  "flags": {
+    "aspect_L_over_W": 1.0,
+    "diffusive": false,
+    "ensemble_enough": true,
+    "quasi_1d": false
+  },
+  "kind": "predict",
+  "mean_G_min": 0.4948720801377118,
+  "measured_delta_G": 0.3607130838635837,
+  "prediction": {
+    "beta": 1,
+    "formula": "var(G) = 2/(15 beta) (e^2/h)^2 for a quasi-1D diffusive wire",
+    "k_channels": 1,
+    "rms": 0.3651483716701107,
+    "s": 1,
+    "source": "Lee & Stone, Phys. Rev. Lett. 55, 1622 (1985); Beenakker, Rev. Mod. Phys. 69, 731 (1997), Sec. III",
+    "var": 0.13333333333333333
+  },
+  "registered": {
+    "basis": "GOE：Theta^2 = +1 且无 SOC 破缺自旋旋转 -> beta=1；单带 k=1；无简并 s=1。与论文 III B 'k=1, beta=1, s=1 for the orthogonal ensemble' 一致（这是独立验算，不是抄）",
+    "beta": 1,
+    "k": 1,
+    "s": 1
+  },
+  "rel_err": 0.012146535903312295,
+  "sha_ensemble": "bf4d28617e1822232250d2a881c1a93e6e9f83ba2393a1f710f969e5bd245171",
+  "tolerance_rel": 0.3,
+  "verdict": "NOT_APPLICABLE"
+}

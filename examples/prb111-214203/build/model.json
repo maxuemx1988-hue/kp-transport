@@ -1,0 +1,240 @@
+{
+  "a": [
+    1.0,
+    1.0
+  ],
+  "axes": [
+    "z",
+    "y"
+  ],
+  "case_id": "prb111.214203-fig3a-separate-leads",
+  "checks": {
+    "continuum": {
+      "max_abs": 5.9720591679812e-06,
+      "max_abs_at_small_k": 0.0,
+      "max_rel": 0.00053321956856975,
+      "pairwise_min_ratio": 0.0
+    },
+    "hermitian_T": 0.0,
+    "k_powers": {
+      "y": 2,
+      "z": 2
+    },
+    "max_range": 1
+  },
+  "dim": 1,
+  "dims": 2,
+  "hoppings": [],
+  "lead": {
+    "EF": 0.6,
+    "coupling": "device",
+    "file": "leads.yaml",
+    "mode": "separate",
+    "model": {
+      "a": [
+        1.0,
+        1.0
+      ],
+      "axes": [
+        "z",
+        "y"
+      ],
+      "case_id": null,
+      "checks": {
+        "continuum": {
+          "max_abs": 3.412605239045026e-06,
+          "max_abs_at_small_k": 0.0,
+          "max_rel": 0.0005332195686007853,
+          "pairwise_min_ratio": 0.0
+        },
+        "hermitian_T": 0.0,
+        "k_powers": {
+          "y": 2,
+          "z": 2
+        },
+        "max_range": 1
+      },
+      "dim": 1,
+      "dims": 2,
+      "hoppings": [],
+      "lead": null,
+      "monomials": [
+        {
+          "base": [
+            [
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          ],
+          "e": [
+            0,
+            0,
+            0
+          ],
+          "lin": {
+            "M0": [
+              [
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "base": [
+            [
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          ],
+          "e": [
+            2,
+            0,
+            0
+          ],
+          "lin": {
+            "Miso": [
+              [
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "base": [
+            [
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          ],
+          "e": [
+            0,
+            2,
+            0
+          ],
+          "lin": {
+            "Miso": [
+              [
+                [
+                  1.0,
+                  0.0
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "params": {
+        "M0": 0.0,
+        "Miso": 0.5
+      },
+      "sha256": "602a9f8078cbc4651374962a69f9df19e0f596a1379ed5c51b2770d6eff5b6be",
+      "spec_sha256": "d4627c2e6c20bb80f9e8a3f4333f1d13dfd5daa098af524d1af317a1a61c8e65",
+      "transport_axis": "z",
+      "units": null,
+      "version": 1
+    }
+  },
+  "monomials": [
+    {
+      "base": [
+        [
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "e": [
+        0,
+        0,
+        0
+      ],
+      "lin": {
+        "M0": [
+          [
+            [
+              1.0,
+              0.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "base": [
+        [
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "e": [
+        2,
+        0,
+        0
+      ],
+      "lin": {
+        "Mpar": [
+          [
+            [
+              1.0,
+              0.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "base": [
+        [
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "e": [
+        0,
+        2,
+        0
+      ],
+      "lin": {
+        "Mperp": [
+          [
+            [
+              1.0,
+              0.0
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "params": {
+    "M0": 0.0,
+    "Mpar": 0.5,
+    "Mperp": 1.25
+  },
+  "sha256": "2d417471fead06f91d6e9b778aec3902bc7ef43601443029cc20e36486c2ad37",
+  "spec_sha256": "a35f86ba1e8f1f92da46584840edbd5eaad86af7a988a165c023da44f066c252",
+  "transport_axis": "z",
+  "units": {
+    "energy": "eV",
+    "hbar": 1.0,
+    "length": "cell"
+  },
+  "version": 1
+}

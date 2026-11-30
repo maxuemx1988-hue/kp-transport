@@ -1,0 +1,29 @@
+{
+  "EF": 0.4,
+  "E_lead": 0.6,
+  "T_kwant": 6.395246468387915,
+  "T_over_gN": 0.4263490159812754,
+  "T_rgf": 6.395235239719131,
+  "coupling_note": "kwant takes the interface hopping from the central region's boundary, i.e. leads.coupling: device",
+  "g": 1,
+  "geometry": {
+    "L": 40,
+    "W": [
+      40
+    ],
+    "dims": 2,
+    "flux": 0.0,
+    "label": "L40W40",
+    "transverse_bc": "open"
+  },
+  "kind": "backend",
+  "lead_mode": "separate",
+  "lead_onsite_shift_eV": -0.19999999999999996,
+  "limit": 1e-05,
+  "n_modes": 15,
+  "n_modes_device": 7,
+  "n_sites": 1600,
+  "note": "kwant 1.5.0 was built against numpy 1.x; with numpy>=2 the import dies with 'numpy.dtype size changed ... Expected 96 ... got 88'. Workaround used here: PYTHONPATH=<dir with numpy-1.26> python3 scripts/kwant_backend.py",
+  "rel_diff": 1.7557866697967757e-06,
+  "status": "PASS"
+}

@@ -1,0 +1,12 @@
+{
+  "estimate": {
+    "basis": "pilot-measured: nconf*n_w*T_config; T_config ~ N^3 * n_blocks flops, N=p*dim*W",
+    "cpuh_per_config": 0.02,
+    "total_cpuh": 200.0
+  },
+  "caps": {
+    "factor": 2.0
+  },
+  "measured": null,
+  "_comment": "R6: registered before the run. ensemble.py runs a 2-config pilot and blocks if the pilot exceeds the registered per-config cost by more than caps.factor."
+}

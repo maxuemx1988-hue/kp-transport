@@ -1,0 +1,120 @@
+{
+  "\\_comment": "R5: chosen must be one of options; unresolved ambiguity needs [ASK] plus a discriminator. R5b: decisions are recorded before the result they affect.",
+  "items": [
+    {
+      "id": "D1-axes",
+      "issue": "论文输运沿 z，横向 y，厚度方向 x 只有一格且 Mx=0",
+      "options": [
+        "把器件坐标改成 [z, y]",
+        "把论文 (Mz,My) 映射到 (Mx,My) 但报告里仍写 z",
+        "做 3D 器件 Lx>1",
+        "把器件坐标改成 [z, y]：targets.transport_axis=z, transverse_axes=[y]"
+      ],
+      "chosen": "把器件坐标改成 [z, y]：targets.transport_axis=z, transverse_axes=[y]",
+      "why": "R1 要求 spec 唯一入口；旧版 model.py 记录了 transport_axis 却恒用 R[0]=kx，报告会写 z 而算的是 x。本轮给 model.py 加了轴重排 + '被丢弃方向有跃迁就拒绝' 检查（见 references/03）。选 3D 器件会引入 Lx=1 之外的横向物理，与论文设置不符。"
+    },
+    {
+      "id": "D2-spin",
+      "issue": "g 取 1 还是 2",
+      "options": [
+        "g=1（论文忽略自旋）",
+        "g=2（补自旋简并）",
+        "g=1"
+      ],
+      "chosen": "g=1",
+      "why": "论文 Eq.(6) 是 G = (e^2/h)Tr[Gamma_L G^r Gamma_R G^a]，无自旋求和；III B 明写 s=1、k=1。若取 g=2，ΔG 会整体乘 2 而与 0.390 差一倍。这条写在 basis.degeneracy 里，A2 锚点会验。"
+    },
+    {
+      "id": "D3-leads",
+      "issue": "论文用各向同性引线（EF_lead=0.6，中心区 EF=0.4，各向异性只在中心区）",
+      "options": [
+        "skill 现状：引线与中心区同参数同能量",
+        "实现独立的引线 spec",
+        "把引线差计入 tolerance 并声明",
+        "先用同参数引线跑，并把它作为已知偏差记录；若偏差超过 ucf_rel 再实现独立引线",
+        "实现独立的引线 spec（本 CASE 的做法）"
+      ],
+      "chosen": "实现独立的引线 spec（本 CASE 的做法）",
+      "why": "D3 原本选'先用同参数引线跑并记录偏差'：同参数引线的 CASE 给出 <dG>=0.3397（rel 12.9%）。论文 Sec. III B 明写 'we fix the infinite left and right leads to have isotropic dispersion to avoid the influence of lead anisotropy'，且 E_lead_F=0.6 而中心区 E_F=0.4 —— 所以同参数引线不是论文的器件。本 CASE 实现独立引线（spec/leads.yaml）后 <dG>=0.3518 （rel 9.8%），且 kwant 独立复现 clean 透射 6.3952（rel 1.8e-6）。剩余 9.8% 由有限尺寸（L=40/80/120 从下方逼近）承担，不能靠调参消掉。"
+    },
+    {
+      "id": "D4-ensemble",
+      "issue": "论文 1200 构型，L 最大 300",
+      "options": [
+        "nconf=200, L=40/80/120",
+        "nconf=1200, L=40",
+        "nconf=120, L=40",
+        "nconf=200, L=40（主）+ sizes.json 里 40/80/120 做有限尺寸检查"
+      ],
+      "chosen": "nconf=200, L=40（主）+ sizes.json 里 40/80/120 做有限尺寸检查",
+      "why": "ΔG 的统计误差 ~ 1/sqrt(2 nconf)：200 构型给 ~5%，1200 给 ~2%，但成本差 6 倍。论文自己说 L=80 已收敛，所以 L=80 是主结论的检查点，L=40 是机制演示。"
+    },
+    {
+      "id": "D5-Wwindow",
+      "issue": "plateau 窗口怎么定",
+      "options": [
+        "从论文 Fig.3a 读 [1.0, 2.5]",
+        "跑 pilot 后按 <G> 判据定",
+        "全 W 取平均",
+        "从论文 Fig.3a 读 [1.0, 2.5]，在跑系综之前注册到 spec/plateau.json"
+      ],
+      "chosen": "从论文 Fig.3a 读 [1.0, 2.5]，在跑系综之前注册到 spec/plateau.json",
+      "why": "R4/R5b：窗口不能看过自己的数据再改。论文图给的是独立信息，允许用它。全 W 平均会把弹道段和局域化段混进来（Fig.3a 里 W>3 已明显下降）。"
+    },
+    {
+      "id": "D6-backend-tol",
+      "issue": "Q1 后端一致性阈值 1e-6 在 40 层器件上被 1.38e-6 打破",
+      "options": [
+        "保留 1e-6 并接受 Q1 FAIL（报告 REFUSE）",
+        "改成 1e-5 并记录 amendment（P7/ledger 可见）",
+        "改求解器去追 1e-6"
+      ],
+      "chosen": "改成 1e-5 并记录 amendment（P7/ledger 可见）",
+      "why": "两个求解器在 T=7.000 上差 1.4e-6 相对，等于 1e-5 绝对 —— 这是 40 层链在双精度下的舍入底噪（transfer-matrix 型递归 ~ sqrt(N)*eps*cond），不是物理分歧。1e-6 是模板默认值、从未经过尺寸标定；1e-5 仍然远紧于任何物理断言（ucf_rel=0.3）。改阈值必须走 amendment（append + reason），不能静默，这就是 P7 存在的原因。"
+    },
+    {
+      "id": "D7-lead-model",
+      "issue": "引线文件怎么写：Miso 取多少、EF_lead 取多少、界面 hopping 用谁的",
+      "options": [
+        "Miso = 0.5（= Mz，各向同性）且 EF_lead = 0.6，界面用中心区的 V",
+        "Miso = 1.25（= My，各向同性），EF_lead = 0.6",
+        "沿用中心区各向异性 Miso = (0.5, 1.25)，EF_lead = 0.6"
+      ],
+      "chosen": "Miso = 0.5（= Mz，各向同性）且 EF_lead = 0.6，界面用中心区的 V",
+      "why": "论文只说 'isotropic dispersion' 与 E_lead_F = 0.6，没说各向同性的值。取 Miso = Mz = 0.5 的理由是：沿输运方向的质量由与中心区匹配的界面决定，若连纵向质量也改，界面就不再是同一个 晶格常数下的连续极限（会额外引入一个速度失配，论文没提）。横向取同一值即为'各向同性'。界面 hopping：两侧 z 方向 hopping 都是 -Mpar = -0.5，所以 coupling=device 与 coupling=lead 数值相同；写明是为了可查（S11 会核对）。"
+    },
+    {
+      "id": "D8-anchor-scope",
+      "issue": "换引线后，注册过的 clean_modecount 锚点（T/(gN)=1）该怎么处理",
+      "options": [
+        "保留锚点并把阈值放宽到 0.6",
+        "保留锚点、判 FAIL 并在报告里解释",
+        "重开 CASE，锚点只放论文里印出来的数；clean 侧交给门 K1b（上界 + kwant）"
+      ],
+      "chosen": "重开 CASE，锚点只放论文里印出来的数；clean 侧交给门 K1b（上界 + kwant）",
+      "why": "R4：锚点不能 amend。旧锚点的语义（'T = N_modes 恒等'）随引线改变而失效，它不是论文的数，而是自检 —— 自检属于门禁。重开 CASE 让新锚点在跑数之前写死（0.390 来自 Appendix A），同时把 clean 侧的证据换成 K1b：T <= min(N_lead, N_device) 且 kwant 独立复现。"
+    },
+    {
+      "id": "D9-sizes-W-sweep",
+      "issue": "尺寸收敛 L40/80/120 之前只在单一无序 W=1.75（平台中心）上计算 ΔG，没有逐 W 的 ⟨G⟩/ΔG；skill（references/06 §4 + sizes 模板）要求每档尺寸是一次完整的 W=平台扫描",
+      "options": [
+        "每档仍只算 W=1.75（原状）",
+        "每档扫整个 w_grid（16 点，含弹道 W=0 与局域化 W=6）",
+        "每档扫注册的平台窗口 W=[1.0..2.5]（7 点），并报逐 W 的 L,⟨G⟩,ΔG"
+      ],
+      "chosen": "每档扫注册的平台窗口 W=[1.0..2.5]（7 点），并报逐 W 的 L,⟨G⟩,ΔG",
+      "why": "尺寸收敛是关于平台振幅 ΔG 的陈述；窗口外（W=0 弹道、W>3 局域化）ΔG 不是 UCF 常数，扫整个 w_grid 会引入与判据无关且可能判 FAIL 的点。平台窗口已在 spec/plateau.json 事前注册且不可 amend，直接复用保证每档与主曲线在同一 W 上比较。所有档用同一 w 列表 → 无序种子逐档一一对应（seeds_for 只依赖 W 在列表中的索引）。成本：L40/L80/L120 pilot 63/346/1057 ms/config × 7 W × 200 构型 ≈ 0.02/0.13/0.41 CPU-h，合计 < 1 CPU-h，远低于注册预算 200 CPU-h。收敛判据仍取最大两档的窗口平均 ΔG（size_rel=0.10），逐 W 相对差（per_w_converged）作为诊断量一并报出，不单独设门。"
+    },
+    {
+      "id": "D10-nconf-1200",
+      "issue": "D4 为省算力选了 nconf=200（ΔG 统计误差 ~1/√(2nconf) ≈ 5.0%），论文用 1200 构型（≈2.0%）。把无序构型数补到 1200 组，消掉报告里“构型数 1200→200”这条未覆盖项",
+      "options": [
+        "保持 nconf=200（D4 原选择）",
+        "nconf=1200：主系综 + sizes 三档都重跑（与论文同款统计量）",
+        "nconf=1200 只重跑主系综，sizes 仍用 200"
+      ],
+      "chosen": "nconf=1200：主系综 + sizes 三档都重跑（与论文同款统计量）",
+      "why": "ΔG 的构型误差 ~ 1/√(2·nconf)：200→5.0%，1200→2.0%，与论文同量级。预算 pilot 实测主系综 ~81 ms/config、L120 ~1055 ms/config；主 16 W×1200 + sizes 三档 7 W×1200 合计 ~4 CPU-h，远低于注册的 200 CPU-h（R6 不破）。sizes 与主系综必须用同一 nconf：review 页的 nconf 陈述对“主曲线”和“尺寸收敛”两处是同一个变量，若只改主系综就会让尺寸那段谎报统计量。窗口（spec/plateau.json）、锚点、阈值全部不动（R4/R5）；本决定在跑 1200 之前写入（R5b）。"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+# =============================================================================
+# 清单 1  基矢空间
+# -----------------------------------------------------------------------------
+# 这是全部四个清单里最便宜、也最容易错的一项：矩阵维数、自旋子顺序、以及
+# 简并度 g。g 会乘进每一个电导数字，而矩阵本身不会告诉你它是否已含自旋。
+# =============================================================================
+meta:
+  id: template
+  title: "可运行的起点：各向异性两带 k.p（把 terms 换成你的材料，其余结构照抄）"
+  units: {energy: eV, length: Angstrom, hbar: 1.0}
+  source:
+    kind: paper                  # paper | textbook | own
+    doi: "10.1103/PhysRevB.00.000000"
+    locator: "Sec. II, Eq. (1)-(3), Table I"
+    verified: false              # true 时必须有 spec/extracted.json 的逐字引文 (R8)
+
+basis:
+  dim: 2
+  order: ["|+,up>", "|+ ,down>"]
+  tensor:                        # 张量积结构；单字母名字（s/t/m/n）
+    - {name: s, dim: 2}
+  factors: {spin: true, orbital: false, valley: false, layer: false, nambu: false}
+  spinor_meaning: "导带自旋双重态；自旋已含于基矢，电导按每自旋计"
+  degeneracy:
+    g: 1                         # g 只数"基矢里没有"的简并！
+    meaning: none                # none|spin|valley|orbital|layer|nambu
+    kind: paper                  # paper|convention|textbook（非 paper 需要决策记录）
+    basis: "自旋已显式含于 2x2 基矢，故无额外简并：g=1。若改用 1x1 无自旋模型描述同一物理，则 g=2/meaning=spin。"
+
+# =============================================================================
+# 清单 2  干净零场 H0(k)
+# -----------------------------------------------------------------------------
+# 每一项都必须能对上一个 class，参数必须带 unit + source。经典形式见
+# references/01-checklists.md 的五类（色散/质量/SOC/倾斜翘曲/配对）。
+# =============================================================================
+hamiltonian:
+  params:
+    C0: {value: 0.00, unit: eV,      source: "Table I"}
+    C1: {value: 0.50, unit: "eV A^2", source: "Table I"}
+    M0: {value: 0.20, unit: eV,      source: "Table I"}
+    M1: {value: 0.50, unit: "eV A^2", source: "Table I"}
+    Ax: {value: 0.60, unit: "eV A",   source: "Eq. (2)"}
+    Ay: {value: 0.40, unit: "eV A",   source: "Eq. (2)"}
+    vt: {value: 0.00, unit: "eV A",   source: "置零：本算例无倾斜"}
+  terms:
+    - {id: kinetic, class: scalar,   expr: "C0 + C1*(kx**2 + ky**2)", role: "带心与整体色散"}
+    - {id: mass,    class: mass,     expr: "(M0 - M1*(kx**2 + ky**2))*sz", role: "能隙/质量项"}
+    - {id: soc_x,   class: soc,      expr: "Ax*kx*ky*sx", role: "各向异性 SOC（偶函数 x 实 Pauli：保 T）"}
+    - {id: soc_y,   class: soc,      expr: "Ay*ky*sy", role: "横向 SOC（奇函数 x 虚 Pauli：保 T、破 P）"}
+    - {id: tilt,    class: tilt,     expr: "vt*kx*s0", role: "Type-I/II 倾斜"}
+  hoppings: []                   # 入口 A：若直接给 tb 跃迁，填 [{R:[1,0], expr:"..."}]
+
+# =============================================================================
+# 清单 3  对称性破缺 / 外场（即使为 0 也要写出来：零是一个断言，不是省略）
+# =============================================================================
+fields:
+  zeeman:          {expr: "0.0*s0", params: [], note: "置零"}
+  exchange:        {expr: "0.0*s0", note: "磁性交换场，置零"}
+  orbital_B:       {value: 0.0, unit: T, note: "轨道磁场：格点上作 Peierls 相位"}
+  sublattice_bias: {expr: "0.0*sz", note: "交错子晶格势，置零"}
+  strain:          {dM0: 0.0, dM1: 0.0, note: "只能置零：非零时 S9 拒绝（没有通用的 M0/M1 可平移；应变请写成显式 term + 参数）"}
+
+symmetry:
+  # 这三条是断言，不是描述：scripts/symmetry_check.py 会直接对编译出的 H(k) 验算
+  # （Theta H* Theta^-1 = H(-k) 与 P H(k) P^-1 = H(-k)），不成立就红。
+  time_reversal: {broken: false, mechanism: "无磁性；Ax*kx*ky*sx 为偶函数 x 实 Pauli，Ay*ky*sy 为奇函数 x 虚 Pauli，两者都保 Theta=K（T^2=+1）"}
+  inversion:     {broken: true,  mechanism: "Ay*ky*sy 在 k -> -k 下变号，破坏 P=sz"}
+  spin_rotation: {broken: true,  mechanism: "两个 SOC 项都破坏自旋旋转，但保留 T"}
+  predicted:                      # RMT 预期：由 symmetry_check 的三重分类定，P(s) 独立校验
+    beta: 1                       # T^2=+1 且无自旋旋转 -> GOE
+    s: 1
+    k_channels: 1
+    basis: "Theta=K 存在 (T^2=+1) 且 SOC 破坏自旋旋转 -> GOE beta=1；单能谷 k=1"
+    source: "RMT 分类（references/07-rmt-ucf.md）"
+
+# =============================================================================
+# 清单 4  格点映射 + 几何
+# -----------------------------------------------------------------------------
+# rule=sine-cosine：k^奇数 -> sin^奇数，k^偶数 -> (2-2cos)^(e/2)
+# declared_powers 必须等于表达式里真实的最高次幂；多一项就红（映射是断言）。
+# =============================================================================
+lattice:
+  dims: 2
+  a: 1.0
+  mapping:
+    rule: sine-cosine
+    declared_powers: {x: 2, y: 2}
+
+targets:
+  transport_axis: x             # 器件顺序 = [transport, transverse...]；model.py 会按名字重排 R 与 a
+  transverse_axes: [y]          # dims=2 时必须显式写（不猜）
+  geometry: {label: L40W32, L: 40, W: 32, transverse_bc: open}
+  energies: {EF: 0.80, unit: eV, role: "带中，W=32 时 9 个横向通道；⟨G⟩>1 才能谈 UCF"}
+  w_grid: [0.0, 0.30, 0.60, 0.90, 1.20, 1.25, 1.30, 1.35, 1.40, 1.50, 1.65]
+  ensemble: {nconf: 120, seed: 20240101, nk_modes: 401}
+  disorder: {kind: scalar, distribution: "uniform[-W/2,W/2]"}
+  axes: []                       # 控制轴（各向异性/SOC/塞曼），见 spec/axes.json
+  leads: {mode: same}            # same: 引线 = 中心区第 0 块（T = N_modes 恒等式成立）
+  # 独立引线（论文里"各向同性引线 / 另一材料接触"的情形）就换成：
+  #   leads: {mode: separate, file: leads.yaml, EF: 0.60, coupling: device}
+  # 这时 T = N_modes 不再成立，门 K1 判 NA，改由 K1b（上界 T <= min(N_lead,N_dev)
+  # + kwant 独立复现）签收；引线文件见 templates/spec/leads.yaml.example
+  fermi: {enabled: false}        # true -> scripts/fermi.py 出 DOS/费米面预览（门 M1）
+  wire: {enabled: true, nk: 201, nE: 161, n_ef: 3}
+                                 # 准一维子能带 + 电导台阶（门 B4）。默认开启：这是"编译出的
+                                 # 模型是不是一根量子线"的判据。nk/nE 是子能带与台阶的能量网格；
+                                 # 只有 leads.mode: separate（接触）或 BdG 才自动判 NA。
+                                 # W=0 清洁、弹道、引线对齐下每个子能带底开一条通道，
+                                 # 台阶高一个 G0=2e^2/h。
+  localization: {enabled: false, nconf: 12, length_factor: 4}
+                                 # true -> scripts/localization.py 出 xi(W)（门 L1）
+  andreev: {enabled: false, gap_param: Delta, ideal_interface: true, E: [0.0]}
+                                 # 仅 BdG：scripts/andreev.py 出 T_ee/T_he（门 V1）
+  deliverables: [T_steps, G_vs_W, dG_vs_W, plateau, sizes]

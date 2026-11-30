@@ -1,0 +1,31 @@
+# =============================================================================
+# 引线（contact）模型 —— PRB 111, 214203 (2025) Fig. 3(a)
+#
+# 论文没有把引线当作中心区的延伸：Sec. III B 明写
+#   "we fix the infinite left and right leads to have isotropic dispersion to
+#    avoid the influence of lead anisotropy"
+# 并且引线费米能 E_lead_F = 0.6 eV，而中心区 E_F = 0.4 eV。中心区各向异性
+# Mz = 0.5, My = 1.25（Mz/My = 0.4），引线各向同性 M_iso = 0.5（= Mz，即与
+# 输运方向的质量相同，横向也取同一个值）。
+#
+# 这份文件被 spec/model.yaml 的 targets.leads 引用；它走与中心区完全相同的
+# 编译路径（同一套算符解析、同一个 k->R 映射、同一个"禁止静默丢项"检查），
+# 只提供 basis/hamiltonian/lattice 三段（它没有自己的 symmetry/targets）。
+# =============================================================================
+basis:
+  dim: 1
+  order: ["c"]
+  tensor: []
+  factors: {spin: false, orbital: false, valley: false, layer: false, nambu: false}
+
+hamiltonian:
+  params:
+    M0:   {value: 0.00, unit: eV,          source: "Sec. III B: M0 = Mx = 0"}
+    Miso: {value: 0.50, unit: "eV cell^2", source: "Sec. III B: 引线各向同性，取 Miso = Mz = 0.5"}
+  terms:
+    - {id: lead_band, class: scalar, expr: "M0 + Miso*kz**2 + Miso*ky**2",
+       role: "各向同性抛物带（论文明写的 ideal contact）"}
+
+lattice:
+  dims: 2
+  a: [1.0, 1.0]

@@ -1,0 +1,305 @@
+{
+  "counts": {
+    "INCOMPLETE": 1,
+    "NOT_APPLICABLE": 16,
+    "PASS": 14
+  },
+  "gates": [
+    {
+      "code": "P1",
+      "detail": "/public/home/maxue/.pi/agent/skills/kp-transport/examples/toy2band",
+      "evidence": {},
+      "rule": "R1",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "CASE exists: spec/ is the only entry point (R1)"
+    },
+    {
+      "code": "P2",
+      "detail": "",
+      "evidence": {
+        "n": 5
+      },
+      "rule": "R5",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "ledger hash chain verifies (history was not rewritten)"
+    },
+    {
+      "code": "P3",
+      "detail": "registered, no production number yet",
+      "evidence": {
+        "ledger_n": 4
+      },
+      "rule": "R4",
+      "stage": "clean",
+      "status": "PASS",
+      "title": "anchors were registered before the first result (R4)"
+    },
+    {
+      "code": "P4",
+      "detail": "",
+      "evidence": {},
+      "rule": "R5",
+      "stage": "register",
+      "status": "PASS",
+      "title": "decisions are immutable once written (R5)"
+    },
+    {
+      "code": "P5",
+      "detail": "not reached (stage ensemble > clean)",
+      "rule": "R6",
+      "stage": "ensemble",
+      "status": "NOT_APPLICABLE",
+      "title": "budget was registered before the ensemble (R6)"
+    },
+    {
+      "code": "P6",
+      "detail": "",
+      "evidence": {},
+      "rule": "R7",
+      "stage": "clean",
+      "status": "PASS",
+      "title": "code/model/thresholds unchanged since the last number (R7)"
+    },
+    {
+      "code": "A1",
+      "detail": "not reached (stage stats > clean)",
+      "rule": "R4",
+      "stage": "stats",
+      "status": "NOT_APPLICABLE",
+      "title": "every registered anchor was compared to a measurement"
+    },
+    {
+      "code": "A2",
+      "detail": "not reached (stage stats > clean)",
+      "rule": "R4",
+      "stage": "stats",
+      "status": "NOT_APPLICABLE",
+      "title": "no registered anchor is violated"
+    },
+    {
+      "code": "C1",
+      "detail": "",
+      "evidence": {
+        "codes": [
+          "S1",
+          "S2",
+          "S3"
+        ]
+      },
+      "rule": "C1",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "checklist 1: basis space, spinor order, degeneracy g"
+    },
+    {
+      "code": "C2",
+      "detail": "",
+      "evidence": {
+        "codes": [
+          "S4",
+          "S5",
+          "S6"
+        ]
+      },
+      "rule": "C2",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "checklist 2: clean H0(k) terms, units, sources, Hermiticity"
+    },
+    {
+      "code": "C3",
+      "detail": "",
+      "evidence": {
+        "codes": [
+          "S8",
+          "S9"
+        ]
+      },
+      "rule": "C3",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "checklist 3: T/P breaking, fields, RMT class declared"
+    },
+    {
+      "code": "C4",
+      "detail": "",
+      "evidence": {
+        "codes": [
+          "S10",
+          "S7"
+        ]
+      },
+      "rule": "C4",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "checklist 4: lattice map, geometry, targets"
+    },
+    {
+      "code": "B1",
+      "detail": "dim=2 dims=2 max_range=1",
+      "evidence": {},
+      "rule": "C2",
+      "stage": "build",
+      "status": "PASS",
+      "title": "compiled model matches the current spec"
+    },
+    {
+      "code": "B2",
+      "detail": "max|T_R - T_-R^dag| = 0.00e+00 (limit 1e-09)",
+      "evidence": {
+        "hermitian_T": 0.0
+      },
+      "rule": "C2",
+      "stage": "build",
+      "status": "PASS",
+      "title": "T_R = T_-R^dagger and block structure is exact"
+    },
+    {
+      "code": "B3",
+      "detail": "max_rel = 3.08e-04 (limit 0.02)",
+      "evidence": {
+        "continuum_rel": 0.0003075752682540952
+      },
+      "rule": "C4",
+      "stage": "build",
+      "status": "PASS",
+      "title": "lattice model reproduces H(k) in the continuum limit"
+    },
+    {
+      "code": "K1",
+      "detail": "all rows T/(gN)=1 within tolerance",
+      "evidence": {
+        "rows": 1
+      },
+      "rule": "R3",
+      "stage": "clean",
+      "status": "PASS",
+      "title": "clean limit: T = g * N_modes (Landauer, exact)"
+    },
+    {
+      "code": "K2",
+      "detail": "",
+      "evidence": {},
+      "rule": "R3",
+      "stage": "clean",
+      "status": "PASS",
+      "title": "mode count is stable under a finer k-grid and away from band edges"
+    },
+    {
+      "code": "Q1",
+      "detail": "results/backend.json missing: run scripts/kwant_backend.py",
+      "evidence": {},
+      "rule": "R3",
+      "stage": "clean",
+      "status": "INCOMPLETE",
+      "title": "independent backend (Kwant) agrees with the RGF solver"
+    },
+    {
+      "code": "E1",
+      "detail": "not reached (stage ensemble > clean)",
+      "rule": "R3",
+      "stage": "ensemble",
+      "status": "NOT_APPLICABLE",
+      "title": "the ensemble is an ensemble (nconf >= nconf_min)"
+    },
+    {
+      "code": "E2",
+      "detail": "not reached (stage ensemble > clean)",
+      "rule": "R7",
+      "stage": "ensemble",
+      "status": "NOT_APPLICABLE",
+      "title": "every realization has a recorded, reproducible seed"
+    },
+    {
+      "code": "E3",
+      "detail": "not reached (stage ensemble > clean)",
+      "rule": "R6",
+      "stage": "ensemble",
+      "status": "NOT_APPLICABLE",
+      "title": "measured cost stayed inside the registered budget (R6)"
+    },
+    {
+      "code": "T1",
+      "detail": "not reached (stage stats > clean)",
+      "rule": "C3",
+      "stage": "stats",
+      "status": "NOT_APPLICABLE",
+      "title": "the registered window is flat in Delta G"
+    },
+    {
+      "code": "T2",
+      "detail": "not reached (stage stats > clean)",
+      "rule": "C3",
+      "stage": "stats",
+      "status": "NOT_APPLICABLE",
+      "title": "the window is in the diffusive regime (<G> > 1)"
+    },
+    {
+      "code": "T3",
+      "detail": "not reached (stage stats > clean)",
+      "rule": "R4",
+      "stage": "stats",
+      "status": "NOT_APPLICABLE",
+      "title": "Delta G agrees with the registered plateau expectation"
+    },
+    {
+      "code": "T4",
+      "detail": "not reached (stage stats > clean)",
+      "rule": "C3",
+      "stage": "stats",
+      "status": "NOT_APPLICABLE",
+      "title": "Delta G stops moving as L grows (>= 3 rungs)"
+    },
+    {
+      "code": "R2",
+      "detail": "not reached (stage predict > clean)",
+      "rule": "C3",
+      "stage": "predict",
+      "status": "NOT_APPLICABLE",
+      "title": "UCF magnitude matches RMT (2/(15 beta)) or is N/A by regime"
+    },
+    {
+      "code": "R3",
+      "detail": "not reached (stage predict > clean)",
+      "rule": "C3",
+      "stage": "predict",
+      "status": "NOT_APPLICABLE",
+      "title": "the measured symmetry class is the declared one (P(S) check)"
+    },
+    {
+      "code": "F1",
+      "detail": "not reached (stage report > clean)",
+      "rule": "R7",
+      "stage": "report",
+      "status": "NOT_APPLICABLE",
+      "title": "every number in REPORT.md came from a results file (R7)"
+    },
+    {
+      "code": "W1",
+      "detail": "not reached (stage report > clean)",
+      "rule": "R4",
+      "stage": "report",
+      "status": "NOT_APPLICABLE",
+      "title": "pilot numbers are never quoted as production numbers"
+    },
+    {
+      "code": "F2",
+      "detail": "not reached (stage report > clean)",
+      "rule": "R2",
+      "stage": "report",
+      "status": "NOT_APPLICABLE",
+      "title": "no gate was silently skipped in the report"
+    },
+    {
+      "code": "F3",
+      "detail": "not reached (stage report > clean)",
+      "rule": "R7",
+      "stage": "report",
+      "status": "NOT_APPLICABLE",
+      "title": "the report cites the ledger entries behind its figures"
+    }
+  ],
+  "stage": "clean"
+}

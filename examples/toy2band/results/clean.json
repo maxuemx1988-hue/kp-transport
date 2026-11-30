@@ -1,0 +1,37 @@
+{
+  "code_sha": "36af87a54dead8283e546976110a781bcbb3f044069d654bcfdb116c8ba1a998",
+  "geometry": {
+    "L": 40,
+    "W": [
+      32
+    ],
+    "dims": 2,
+    "flux": 0.0,
+    "label": "L40W32",
+    "transverse_bc": "open"
+  },
+  "kind": "clean",
+  "model_sha": "445adf261fe19befc4c029c1bd45069fa419a5f7e4ffd36df3cb83e8182ad3b7",
+  "rows": [
+    {
+      "E": 0.8,
+      "T": 8.999994012049395,
+      "T_model": 8.999994012049395,
+      "T_over_gN": 0.9999993346721551,
+      "eta": 0.0,
+      "g": 1,
+      "gN": 9.0,
+      "margin_E": 0.0005381759612163028,
+      "n_modes": 9.0,
+      "n_modes_fine": 9.0,
+      "nk": 401,
+      "stable": true,
+      "verdict": "PASS",
+      "wall_s": 0.472,
+      "warn_band_edge": true
+    }
+  ],
+  "status": "PASS",
+  "thresholds_sha": "61a848b139b4a64f01bc2ef7834f3d5c6dbabdca8709ecbaed282a6b482f55cc",
+  "time": "2026-11-24T14:26:59"
+}

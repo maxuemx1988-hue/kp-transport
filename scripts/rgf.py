@@ -1,0 +1,148 @@
+"""Recursive Green's function (RGF) solver and exact mode counter.
+
+No Kwant needed: the solver works on the (H0, V) blocks produced by device.py, so
+it is available in any environment and it is the reference against which the Kwant
+backend is compared. Leads are solved exactly (leads.py), so `eta` is only a
+numerical guard on the device Green's function and defaults to 0.
+
+Conventions (H[i,i+1] = V):
+    Sigma_L = V^dag g V          (left lead, surface GF g)
+    Sigma_R = V g V^dag          (right lead)
+    G_1B    = g_1 V g_2 ... g_B
+    T       = Tr[Gamma_L G_1B Gamma_R G_1B^dag]
+"""
+from __future__ import annotations
+
+import _blas  # noqa: F401  (pins BLAS threads; must precede numpy)
+import numpy as np
+import scipy.linalg as sla
+
+
+def _dense(a):
+    return np.asarray(a.todense() if hasattr(a, "todense") else a, dtype=complex)
+
+
+def self_energies(H0, V, E, eta=0.0):
+    """Retarded lead self-energies from the exact QEP (see leads.py)."""
+    import leads
+    return leads.self_energies(_dense(H0), _dense(V), E)
+
+
+def _lead_sigma(blocks, E):
+    """Self-energies of *this device's* contacts (Blocks knows, not the solver)."""
+    if getattr(blocks, "self_energies", None) is not None:
+        return blocks.self_energies(E)
+    return self_energies(blocks.H0, blocks.V, E)
+
+
+def green_1B(blocks, E, SL, SR, eta=1e-8, disorder=None):
+    """Block-to-block Green's function G_1B for *arbitrary* lead self-energies.
+
+    Transmission needs only Tr[Gamma_L G_1B Gamma_R G_1B^dag], so the leads can be
+    different objects from the device (andreev.py: normal leads on a BdG centre).
+    Also returns G_11, which is what the reflection matrix needs.
+    """
+    H0d = np.asarray(blocks.H0.todense(), dtype=complex)
+    V = np.asarray(blocks.V.todense(), dtype=complex)
+    N = blocks.N
+    z = E + 1j * eta
+    Hlist = list(blocks.onsite_by_block(disorder))
+    B = len(Hlist)
+    gs = []
+    G1B = None
+    for i, Hb in enumerate(Hlist):
+        A = z * np.eye(N) - np.asarray(Hb.todense(), dtype=complex)
+        if i == 0:
+            A = A - SL
+        else:
+            A = A - V.conj().T @ gs[-1] @ V
+        if i == B - 1:
+            A = A - SR
+        g = sla.inv(A)
+        gs.append(g)
+        G1B = g.copy() if i == 0 else G1B @ V @ g
+    # The forward sweep gives g[n] = the *left-connected* block GF; G[n] (what the
+    # reflection matrix needs) additionally contains the return paths:
+    #   G[n] = g[n] + g[n] V G[n+1] V^dag g[n]
+    Gn = gs[-1].copy()
+    for n in range(B - 2, -1, -1):
+        Gn = gs[n] + gs[n] @ V @ Gn @ V.conj().T @ gs[n]
+    G11 = Gn
+    return G1B, G11, V
+
+
+def transmission(blocks, E, eta=1e-8, disorder=None, return_gamma=False):
+    """Landauer transmission (sum over channels) through the block chain."""
+    H0d = np.asarray(blocks.H0.todense(), dtype=complex)
+    V = np.asarray(blocks.V.todense(), dtype=complex)
+    N = blocks.N
+    z = E + 1j * eta
+    SL, SR = _lead_sigma(blocks, E)
+    GL = 1j * (SL - SL.conj().T)
+    GR = 1j * (SR - SR.conj().T)
+
+    Hlist = list(blocks.onsite_by_block(disorder))
+    B = len(Hlist)
+    g_prev = None
+    G1B = None
+    for i, Hb in enumerate(Hlist):
+        A = z * np.eye(N) - np.asarray(Hb.todense(), dtype=complex)
+        if i == 0:
+            A = A - SL
+        else:
+            A = A - V.conj().T @ g_prev @ V
+        if i == B - 1:
+            A = A - SR
+        g = sla.inv(A)
+        if i == 0:
+            G1B = g.copy()
+        else:
+            G1B = G1B @ V @ g
+        g_prev = g
+    T = float(np.real(np.trace(GL @ G1B @ GR @ G1B.conj().T)))
+    if return_gamma:
+        return T, GL, GR, G1B
+    return T
+
+
+def count_modes(H0, V, E, p=1, a=1.0, nk=401, return_bands=False):
+    """Number of propagating channels at E from the strip band structure.
+
+    Crossings of E by the N bands over the block Brillouin zone, halved. This is
+    an independent object from the RGF transmission: the gate that compares them
+    is therefore a real test of the solver, not a tautology.
+    """
+    H0 = _dense(H0)
+    V = _dense(V)
+    N = H0.shape[0]
+    ks = np.linspace(0.0, 2 * np.pi / (p * a), nk, endpoint=False)
+    bands = np.empty((nk, N), dtype=float)
+    for j, k in enumerate(ks):
+        ph = np.exp(1j * k * p * a)
+        bands[j] = np.linalg.eigvalsh(H0 + V * ph + V.conj().T * ph.conjugate())
+    ev = bands - E
+    sign = np.sign(ev)
+    sign[sign == 0] = 1.0
+    crossings = int(np.sum(sign[:-1] != sign[1:]))
+    crossings += int(np.sum(sign[-1] != sign[0]))
+    # a band that only touches E contributes one unpaired crossing: refuse to guess
+    margin = float(np.min(np.abs(ev)))
+    out = {"n_modes": crossings / 2.0, "crossings": crossings,
+           "margin_E": margin, "nk": nk, "p": p, "a": a}
+    if return_bands:
+        out["bands"] = bands
+        out["k"] = ks
+    return out
+
+
+def band_range(H0, V, p=1, a=1.0, nk=401):
+    H0 = _dense(H0)
+    V = _dense(V)
+    ks = np.linspace(0.0, 2 * np.pi / (p * a), nk, endpoint=False)
+    lo, hi = np.inf, -np.inf
+    for k in ks:
+        ph = np.exp(1j * k * p * a)
+        e = np.linalg.eigvalsh(H0 + V * ph + V.conj().T * ph.conjugate())
+        lo = min(lo, float(e.min()))
+        hi = max(hi, float(e.max()))
+    return lo, hi

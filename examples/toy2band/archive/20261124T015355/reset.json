@@ -1,0 +1,8 @@
+{
+  "moved": [
+    "build",
+    "results",
+    "reports"
+  ],
+  "why": "attempt 2: the symmetry gate showed the SOC term Ax*kx*sx is odd x real Pauli and therefore breaks T, while the spec declared T preserved (measured dG=0.345 sat between beta=1 and beta=2, i.e. the declaration was wrong); the term is now Ax*kx*ky*sx so the model satisfies its own declared Theta=K; windows/anchors re-registered for beta=1 (GOE, rms 0.3651)"
+}

@@ -1,0 +1,25 @@
+{
+  "\\_comment": "The plateau window must be registered before the sweep (R10). Window read off the paper's Fig. 3(a) (plateau for W in ~[1, 2.5]); expect is the paper's theory line, not our measurement.",
+  "items": [
+    {
+      "id": "plateau_main",
+      "geometry": "L40W40",
+      "w": [
+        1.0,
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5
+      ],
+      "expect": {
+        "delta_G": 0.39
+      },
+      "tolerance": {
+        "rel": 0.3
+      },
+      "basis": "Fig. 3(a) shows the plateau between W~1 and W~2.5 (ΔG≈0.39) before the drop into the localized regime; Mz=0.5, My=1.25 give bandwidth 4(Mpar+Mperp)=7.0 so W=2.5 is still weak disorder. Registered before our first ensemble run; expect is the paper's Appendix-A value 0.390."
+    }
+  ]
+}

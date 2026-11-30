@@ -1,0 +1,434 @@
+{
+  "counts": {
+    "NOT_APPLICABLE": 6,
+    "PASS": 33
+  },
+  "gates": [
+    {
+      "code": "P1",
+      "detail": "/public/home/maxue/.pi/agent/skills/kp-transport/examples/prb111-214203-lead-same",
+      "evidence": {},
+      "rule": "R1",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "CASE exists: spec/ is the only entry point (R1)"
+    },
+    {
+      "code": "P2",
+      "detail": "",
+      "evidence": {
+        "n": 30
+      },
+      "rule": "R5",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "ledger hash chain verifies (history was not rewritten)"
+    },
+    {
+      "code": "P3",
+      "detail": "anchors n=0 < first result n=2",
+      "evidence": {
+        "ledger_n": 0
+      },
+      "rule": "R4",
+      "stage": "clean",
+      "status": "PASS",
+      "title": "anchors were registered before the first result (R4)"
+    },
+    {
+      "code": "P4",
+      "detail": "amended by a recorded decision at n=29",
+      "evidence": {},
+      "rule": "R5",
+      "stage": "register",
+      "status": "PASS",
+      "title": "decisions are immutable once written (R5)"
+    },
+    {
+      "code": "P7",
+      "detail": "amended at n=29: add wire_step_rel (gate B4): new tolerance for the quasi-1D subband/st",
+      "evidence": {},
+      "rule": "R6",
+      "stage": "register",
+      "status": "PASS",
+      "title": "comparison tolerances are the registered ones (R6)"
+    },
+    {
+      "code": "P5",
+      "detail": "projected 4.06 <= cap 200 CPU-h",
+      "evidence": {},
+      "rule": "R6",
+      "stage": "ensemble",
+      "status": "PASS",
+      "title": "budget was registered before the ensemble (R6)"
+    },
+    {
+      "code": "P6",
+      "detail": "numbers still valid; non-physics code changed (code_all: ledger=26bd8a4c0724 now=1b0db3675c4d (amended); thresholds: ledger=daf2cfed81f6 now=70a944e7ffa8 (amended))",
+      "evidence": {
+        "hard": [],
+        "soft": [
+          "code_all: ledger=26bd8a4c0724 now=1b0db3675c4d (amended)",
+          "thresholds: ledger=daf2cfed81f6 now=70a944e7ffa8 (amended)"
+        ]
+      },
+      "rule": "R7",
+      "stage": "clean",
+      "status": "PASS",
+      "title": "code/model/thresholds unchanged since the last number (R7)"
+    },
+    {
+      "code": "A1",
+      "detail": "1 agree, 0 disagree",
+      "evidence": {
+        "status": "PASS"
+      },
+      "rule": "R4",
+      "stage": "stats",
+      "status": "PASS",
+      "title": "every registered anchor was compared to a measurement"
+    },
+    {
+      "code": "A2",
+      "detail": "1 anchors agree",
+      "evidence": {},
+      "rule": "R4",
+      "stage": "stats",
+      "status": "PASS",
+      "title": "no registered anchor is violated"
+    },
+    {
+      "code": "C1",
+      "detail": "",
+      "evidence": {
+        "codes": [
+          "S1",
+          "S2",
+          "S3"
+        ]
+      },
+      "rule": "C1",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "checklist 1: basis space, spinor order, degeneracy g"
+    },
+    {
+      "code": "C2",
+      "detail": "",
+      "evidence": {
+        "codes": [
+          "S4",
+          "S5",
+          "S6"
+        ]
+      },
+      "rule": "C2",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "checklist 2: clean H0(k) terms, units, sources, Hermiticity"
+    },
+    {
+      "code": "C3",
+      "detail": "",
+      "evidence": {
+        "codes": [
+          "S8",
+          "S9"
+        ]
+      },
+      "rule": "C3",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "checklist 3: T/P breaking, fields, RMT class declared"
+    },
+    {
+      "code": "C4",
+      "detail": "",
+      "evidence": {
+        "codes": [
+          "S10",
+          "S7"
+        ]
+      },
+      "rule": "C4",
+      "stage": "spec",
+      "status": "PASS",
+      "title": "checklist 4: lattice map, geometry, targets"
+    },
+    {
+      "code": "C3b",
+      "detail": "beta=1 from the operators found (TRS: ['I', 's0', 'eye', 'One'], P: ['I', 's0', 'eye', 'One'])",
+      "evidence": {},
+      "rule": "C3",
+      "stage": "build",
+      "status": "PASS",
+      "title": "the declared symmetry class is the class H(k) actually has"
+    },
+    {
+      "code": "B1",
+      "detail": "dim=1 dims=2 axes=z-y max_range=1",
+      "evidence": {},
+      "rule": "C2",
+      "stage": "build",
+      "status": "PASS",
+      "title": "compiled model matches the current spec"
+    },
+    {
+      "code": "B2",
+      "detail": "max|T_R - T_-R^dag| = 0.00e+00 (limit 1e-09)",
+      "evidence": {
+        "hermitian_T": 0.0
+      },
+      "rule": "C2",
+      "stage": "build",
+      "status": "PASS",
+      "title": "T_R = T_-R^dagger and block structure is exact"
+    },
+    {
+      "code": "B3",
+      "detail": "max_rel = 5.33e-04 (limit 0.02)",
+      "evidence": {
+        "continuum_rel": 0.00053321956856975
+      },
+      "rule": "C4",
+      "stage": "build",
+      "status": "PASS",
+      "title": "lattice model reproduces H(k) in the continuum limit"
+    },
+    {
+      "code": "B4",
+      "detail": "staircase: 17 steps all on subband bottoms, plateau |T-round(T)| <= 2.8233626096607622e-05, E_F opens 7 channels (T_model=6.99999, g=1), curvature 2.654e-06 > 0",
+      "evidence": {
+        "T_at_EF": 6.99999030812721,
+        "max_plateau_residual": 2.8233626096607622e-05,
+        "n_channels_at_EF": 7,
+        "n_steps": 17,
+        "n_steps_matched": 17,
+        "tolerance": 0.002,
+        "wire_step_rel": 0.01
+      },
+      "rule": "R3",
+      "stage": "wire",
+      "status": "PASS",
+      "title": "quasi-1D wire: subband edges and the conductance staircase agree (T = g*N)"
+    },
+    {
+      "code": "K1",
+      "detail": "all rows T/(gN)=1 within tolerance",
+      "evidence": {
+        "rows": 1
+      },
+      "rule": "R3",
+      "stage": "clean",
+      "status": "PASS",
+      "title": "clean limit: T = g * N_modes (Landauer, exact)"
+    },
+    {
+      "code": "K1b",
+      "detail": "leads.mode=same: the identity K1 applies instead",
+      "evidence": {},
+      "rule": "R3",
+      "stage": "clean",
+      "status": "NOT_APPLICABLE",
+      "title": "a contact transmits no more than min(N_lead, N_device), and the backend agrees"
+    },
+    {
+      "code": "K2",
+      "detail": "",
+      "evidence": {},
+      "rule": "R3",
+      "stage": "clean",
+      "status": "PASS",
+      "title": "mode count is stable under a finer k-grid and away from band edges"
+    },
+    {
+      "code": "Q1",
+      "detail": "rel diff 1.38e-06 (limit 1e-05)",
+      "evidence": {
+        "rel": 1.3845551720205612e-06
+      },
+      "rule": "R3",
+      "stage": "clean",
+      "status": "PASS",
+      "title": "independent backend (Kwant) agrees with the RGF solver"
+    },
+    {
+      "code": "E1",
+      "detail": "nconf=1200 (min 50)",
+      "evidence": {
+        "nconf": {
+          "0.0": 1200,
+          "0.25": 1200,
+          "0.5": 1200,
+          "0.75": 1200,
+          "1.0": 1200,
+          "1.25": 1200,
+          "1.5": 1200,
+          "1.75": 1200,
+          "2.0": 1200,
+          "2.25": 1200,
+          "2.5": 1200,
+          "3.0": 1200,
+          "3.5": 1200,
+          "4.0": 1200,
+          "5.0": 1200,
+          "6.0": 1200
+        }
+      },
+      "rule": "R3",
+      "stage": "ensemble",
+      "status": "PASS",
+      "title": "the ensemble is an ensemble (nconf >= nconf_min)"
+    },
+    {
+      "code": "E2",
+      "detail": "seed_base=20240606, 1200 per W",
+      "evidence": {},
+      "rule": "R7",
+      "stage": "ensemble",
+      "status": "PASS",
+      "title": "every realization has a recorded, reproducible seed"
+    },
+    {
+      "code": "E3",
+      "detail": "wall 0.597 CPU-h vs cap 200",
+      "evidence": {},
+      "rule": "R6",
+      "stage": "ensemble",
+      "status": "PASS",
+      "title": "measured cost stayed inside the registered budget (R6)"
+    },
+    {
+      "code": "T1",
+      "detail": "spread/mean = 0.174",
+      "evidence": {},
+      "rule": "C3",
+      "stage": "stats",
+      "status": "PASS",
+      "title": "the registered window is flat in Delta G"
+    },
+    {
+      "code": "T2",
+      "detail": "min <G> in window = 0.46",
+      "evidence": {},
+      "rule": "C3",
+      "stage": "stats",
+      "status": "NOT_APPLICABLE",
+      "title": "the window is in the diffusive regime (<G> > 1)"
+    },
+    {
+      "code": "T3",
+      "detail": "<dG>=0.3571 expect=0.39 rel=0.08428520980520358",
+      "evidence": {},
+      "rule": "R4",
+      "stage": "stats",
+      "status": "PASS",
+      "title": "Delta G agrees with the registered plateau expectation"
+    },
+    {
+      "code": "T4",
+      "detail": "L40W40=0.3571, L80W80=0.3496, L120W120=0.3494",
+      "evidence": {},
+      "rule": "C3",
+      "stage": "stats",
+      "status": "PASS",
+      "title": "Delta G stops moving as L grows (>= 3 rungs)"
+    },
+    {
+      "code": "R2",
+      "detail": "beta=1 pred=0.3651 meas=0.3571 rel=0.022",
+      "evidence": {},
+      "rule": "C3",
+      "stage": "predict",
+      "status": "NOT_APPLICABLE",
+      "title": "UCF magnitude matches RMT (2/(15 beta)) or is N/A by regime"
+    },
+    {
+      "code": "R3",
+      "detail": "KS={'1': 0.009573793984070655, '2': 0.074322083772357, '4': 0.15100202934716334} best=1 declared=1",
+      "evidence": {},
+      "rule": "C3",
+      "stage": "predict",
+      "status": "PASS",
+      "title": "the measured symmetry class is the declared one (P(S) check)"
+    },
+    {
+      "code": "F1",
+      "detail": "",
+      "evidence": {
+        "n_numbers": 138
+      },
+      "rule": "R7",
+      "stage": "report",
+      "status": "PASS",
+      "title": "every number in REPORT.md came from a results file (R7)"
+    },
+    {
+      "code": "W1",
+      "detail": "no pilot-sourced number in the report",
+      "evidence": {},
+      "rule": "R4",
+      "stage": "report",
+      "status": "PASS",
+      "title": "pilot numbers are never quoted as production numbers"
+    },
+    {
+      "code": "F2",
+      "detail": "{'FAIL': 1, 'NOT_APPLICABLE': 6, 'PASS': 32}",
+      "evidence": {},
+      "rule": "R2",
+      "stage": "report",
+      "status": "PASS",
+      "title": "no gate was silently skipped in the report"
+    },
+    {
+      "code": "F3",
+      "detail": "ledger references present",
+      "evidence": {},
+      "rule": "R7",
+      "stage": "report",
+      "status": "PASS",
+      "title": "the report cites the ledger entries behind its figures"
+    },
+    {
+      "code": "M1",
+      "detail": "EF in band, dos=0.104, sheets=1, anis=1.7023999091005906",
+      "evidence": {
+        "model_sha": "a15ebaf4b4203dcdaad6b5c4a2dd52327581ca5c165e5da4b89e2fe98841f15d",
+        "n_sheets": 1
+      },
+      "rule": "C4",
+      "stage": "clean",
+      "status": "PASS",
+      "title": "Fermi surface / DOS preview: EF is inside a band, DOS is current"
+    },
+    {
+      "code": "L1",
+      "detail": "targets.localization.enabled = false (xi not requested)",
+      "evidence": {},
+      "rule": "C3",
+      "stage": "clean",
+      "status": "NOT_APPLICABLE",
+      "title": "localization length: L/xi is small enough that the plateau is a metal"
+    },
+    {
+      "code": "X1",
+      "detail": "spec/axes.json declares no axes (single-point CASE)",
+      "evidence": {},
+      "rule": "C3",
+      "stage": "predict",
+      "status": "NOT_APPLICABLE",
+      "title": "every declared scan axis was measured with >= nconf_min configs"
+    },
+    {
+      "code": "V1",
+      "detail": "not a BdG basis (factors.nambu = false)",
+      "evidence": {},
+      "rule": "C3",
+      "stage": "clean",
+      "status": "NOT_APPLICABLE",
+      "title": "BdG: channel-resolved Andreev conductance with a unitary S-matrix"
+    }
+  ],
+  "stage": "report"
+}

@@ -1,0 +1,17 @@
+{
+  "_comment": "Three rungs, same disorder seeds, same EF, same W sweep. The paper's finite-size claim is about the plateau amplitude, so each rung is a FULL W=plateau sweep (spec/plateau.json window [1.0, 2.5]), not a single W: quoting Delta G at one hand-picked W is a noise sample, not a converged number. The transverse width grows with L because the paper's central region is square (Ly = Lz = L, Lx = 1); `w` here is the DISORDER strength, not the geometry width, and the two are reported in separate columns. Claim: Delta G(L) converges to 0.390 by L=80 (Sec. III B, 'converges quickly ... when the system size reaches 80x80').",
+  "rungs": [
+    "L40W40",
+    "L80W80",
+    "L120W120"
+  ],
+  "w": [
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5
+  ]
+}

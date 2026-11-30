@@ -1,0 +1,159 @@
+# kp-transport
+
+> **A gated reproduction agent for quantum-transport numbers.**
+> Turn a paper's k·p / tight-binding model into a chain of *auditable* numbers —
+> transmission, conductance, quantized steps, disorder ensembles — where every number
+> that reaches the report can answer: **who computed it, with which code, at which
+> ledger entry, against which pre-registered expectation.**
+>
+> 用 k·p / 紧束缚模型复现论文的量子输运数字，并以门禁（gates）保证"这个数字是真的"。
+
+`kp-transport` 是一个面向 [pi](https://github.com/) 的 skill（也可当独立 CLI 工具链用）：
+它把「复现一篇输运论文的图 / 电导 / 台阶 / 无序系综」这件事，从一次性脚本变成一条
+**有准入、有账本、可复核**的流水线。
+
+---
+
+## 它解决什么问题
+
+用代码复现别人的输运结果，最常见的失败不是"算不动"，而是**悄悄对齐**：
+
+- 阈值是看到数字之后才定的；
+- 窗口是在结果出来之后才改的；
+- 论文的公式抄了，论文的**数字**混进了拟合；
+- 官方代码当了求解器，于是测的是它、不是自己的模型；
+- 求解器能跑通，但器件根本不是一根量子线。
+
+`kp-transport` 的做法是把这些"事后自由"全部**在第一个结果数字之前冻结**（pre-registration），
+然后用 46 道门禁（gates）做阶段准入。红了不许往下走，`INCOMPLETE`（没查过）不等于通过。
+
+## 核心主张
+
+> 任何写进报告的物理数字，都必须能回答"谁算的、用哪份代码、在哪个时刻、
+> 和哪个事前注册的期望比过"。**回答不了的数字不写。**
+
+## 九阶段流水线
+
+```bash
+S=<skill-dir>/scripts
+python3 $S/init.py --into <CASE>          # 从 templates/ 复制 spec/
+cd <CASE>
+
+python3 $S/register.py                    # register : 冻结锚点/窗口/预算（在算之前！）
+python3 $S/model.py                       # build    : spec -> build/model.json
+python3 $S/symmetry_check.py              # build    : 声明的对称类 == H(k) 真实对称类
+python3 $S/wire.py                        # wire     : 准一维子能带 + 电导台阶
+python3 $S/solve.py clean                 # clean    : T = g·N_modes 必须精确成立
+python3 $S/ensemble.py --pilot            # clean    : 只测速，不产生任何结果数字
+python3 $S/ensemble.py --jobs 8           # ensemble : G(W, config)，可恢复
+python3 $S/stats.py plateau               # stats    : ⟨G⟩, ΔG 与四个判定
+python3 $S/stats.py sizes --jobs 8        # stats    : 3 档 L 的收敛
+python3 $S/predict.py rmt                 # predict  : UCF 预言 vs 实测
+python3 $S/predict.py wd                  # predict  : P(s) 的 KS 分类
+python3 $S/anchors_check.py               # stats    : 注册锚点 vs 测量
+python3 $S/report.py                      # report   : REPORT.md + numbers.json + 图
+python3 $S/audit.py --target report       # 准入    : 全绿才算签收
+python3 $S/review_html.py --root .        # 可选    : 给专家的自包含 HTML（图内嵌、原文对照）
+```
+
+`python3 $S/next.py` 永远只给一条下一步（有红门先修红门）。
+`audit.py --json` 给机器可读状态；`audit.py --target clean|ensemble|stats|report` 做阶段准入。
+
+## 八条红线
+
+| | 规则 |
+|---|---|
+| **R1** | `spec/` 是唯一入口。命令行不能临时定义物理：`--root` 之外没有物理参数。 |
+| **R2** | reference 只做**教练**。论文公式可以抄，论文*数字*只能进 `anchors.json`（事前注册），不能进代码；官方代码可以读，不能直接当求解器。 |
+| **R3** | 三道门缺一不可：**模型门**（C1–C4, B1–B4, C3b）、**求解器门**（K1/K1b–K2, Q1, E1–E2）、**结论门**（T1–T4, R2–R3, A1–A2, F1–F3, W1）。 |
+| **R4** | 锚点**先注册、后比对**。想改已注册的锚点 → `init.py --reset` 开新 CASE，旧历史进 `archive/`，永不删除、永不编辑。 |
+| **R5** | 决策不可事后回填（`decisions.json` 的 `chosen ∈ options`，`why` 非空）。 |
+| **R6** | 预算先写死（`budget.json`），pilot 实测速率后外推，超支不开跑。 |
+| **R7** | 数字不许手写。报告里每个数字都登记 `(text, source, ledger_n)`，门禁 F1 反查。 |
+| **R8** | 不可核验的引文不是证据（`verified: true` 必须配逐字引文 + 定位）。 |
+
+## 门禁是四态，不是布尔
+
+`PASS` / `FAIL` / `INCOMPLETE`（还没查） / `NOT_APPLICABLE`（此处不可查） / `BLOCKED_ENV`（环境坏了）。
+
+- `INCOMPLETE` **阻断准入**：没查过 ≠ 通过。
+- `NA` 必须写理由；不许把"没查到"写成"符合"。
+- gate 不抛异常：崩溃的 gate 记为 `FAIL`。
+- 只有 `OPTIONAL = {Q1, K1b}` 允许 `BLOCKED_ENV` 放行。
+
+## 示例
+
+| 目录 | 是什么 |
+|---|---|
+| `examples/toy2band` | 各向异性两带 k·p + 保 T 的 SOC 的机制演示：清洁极限 `T/(gN)=0.9999996`、30 个台阶全落在子能带底、UCF `ΔG=0.398` vs `0.365`、kwant 独立后端差 `6.7e-7`。 |
+| `examples/prb111-214203` | **外部论文验收**：PRB 111, 214203 (2025) Fig. 3(a) 的 `ΔG ≈ 0.390`。论文引线是另一种材料（`separate`），复现得 `0.3607`（rel 7.5%），并**归因**而不是对齐。 |
+| `examples/prb111-214203-lead-same` | 同一篇论文的默认引线对照（`ΔG=0.3571`，rel 8.4%）。 |
+
+每个 CASE 都带完整证据链：`spec/`（事前注册）、`results/`（测量）、
+`reports/ledger.jsonl`（哈希链账本）、`reports/REPORT.md`、`reports/EXPERT_REVIEW.html`（给专家看）。
+
+`examples/prb111-214203` 是一个**不是为这个工具写出来的** CASE；它反过来抓到并修掉了
+六个真问题（`transport_axis` 记录但未使用、`monomial_terms` 静默丢项、准一维 UCF 系数
+用在方形截面、阈值文件无人冻结、引线恒等于中心区、换引线后锚点语义失效）。
+
+## 目录
+
+```
+scripts/     事实：spec→模型→求解→系综→统计→报告→门禁（+ 可选分析）
+references/  知识：四张清单、映射、求解器、平台、RMT、门禁、ledger、排错
+templates/   可运行的 spec 起点（model.yaml + JSON 模板 + leads.yaml.example）
+examples/    三个完整 CASE（见上）
+tests/       机制测试：python3 -m pytest tests -q
+VERSION      与 SKILL.md frontmatter 的 version 一致（scripts/facts.py 会校验）
+```
+
+`python3 scripts/facts.py` 打印真实计数（门禁数、脚本行数、references 与 tests 数量、物理指纹），
+文档里不给手写计数。
+
+## 安装
+
+作为 pi skill（推荐）：
+
+```bash
+git clone <this-repo> ~/.pi/agent/skills/kp-transport
+# 或
+pi install git:github.com/<owner>/kp-transport
+```
+
+作为独立工具链：把 `scripts/` 放到任意路径，直接 `python3 scripts/<stage>.py`。
+脚本只依赖标准库 + `numpy` / `scipy` / `pyyaml`。
+
+## 环境要求
+
+- Python ≥ 3.10
+- `numpy`, `scipy`, `pyyaml`（核心）
+- `pytest`（测试）
+- `kwant`（**可选**：作为独立第二求解器做交叉验证，门 Q1 / K1b；装不上时记为 `BLOCKED_ENV` 放行）
+
+## 测试
+
+```bash
+python3 -m pytest tests -q        # 机制测试，约 3 分钟
+```
+
+维度覆盖不是声明而是测试：同一套脚本跑通 1×1（g=2）、2×2、4×4、6×6、8×8
+以及 BdG 4×4（Nambu）和 k³/k⁴ 翘曲，每种都要求 `T = g·N` 与声明对称类成立。
+
+## 不做的三件事
+
+明确**不声称**，写在这里是为了不让别人以为它能做：
+
+| 不做 | 真要做需要什么 |
+|---|---|
+| 有限温度（费米窗平均） | 对 `T(E)` 做 `-∂f/∂E` 卷积，并且 `ΔG` 的 RMT 期望要重算 |
+| 自能 / 多体 / 声子 / 电声 | 换掉的是整条方程链（NEGF + 自能迭代），不是加个开关 |
+| 非线性 I–V（非平衡） | 需要非平衡分布 / 散射态，另一个求解器 |
+| 与中心区**不共格**的引线 | 共格超胞 + 界面散射矩阵 |
+
+## 版本
+
+`v1.0` — 首个公开发布。见 `VERSION` 与 `SKILL.md` frontmatter（两者必须一致）。
+
+## License
+
+Apache-2.0，见 [LICENSE](LICENSE)。

@@ -1,0 +1,54 @@
+{
+  "beta_computed": 1,
+  "beta_declared": 1,
+  "inversion": [
+    {
+      "err": 4.2500725161431774e-17,
+      "op": "I"
+    },
+    {
+      "err": 5.551115123125783e-17,
+      "op": "s0"
+    },
+    {
+      "err": 3.2959746043559335e-17,
+      "op": "eye"
+    },
+    {
+      "err": 5.551115123125783e-17,
+      "op": "One"
+    }
+  ],
+  "inversion_computed": true,
+  "inversion_declared": true,
+  "kind": "symmetry",
+  "kramers": false,
+  "problems": [],
+  "status": "PASS",
+  "tolerance": 1e-08,
+  "trs": [
+    {
+      "T2": 1,
+      "err": 0.0,
+      "op": "I"
+    },
+    {
+      "T2": 1,
+      "err": 0.0,
+      "op": "s0"
+    },
+    {
+      "T2": 1,
+      "err": 0.0,
+      "op": "eye"
+    },
+    {
+      "T2": 1,
+      "err": 0.0,
+      "op": "One"
+    }
+  ],
+  "trs_computed": true,
+  "trs_declared": true,
+  "ucf_rms": 0.3651483716701107
+}

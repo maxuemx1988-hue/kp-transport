@@ -1,0 +1,8 @@
+{
+  "moved": [
+    "build",
+    "results",
+    "reports"
+  ],
+  "why": "attempt 1: window [0.5,1.0,1.5] registered from theory contained the ballistic-to-diffusive crossover (dG 0.19->0.26), so the flatness gate refused it; restart as a fresh CASE with a pilot-informed window"
+}

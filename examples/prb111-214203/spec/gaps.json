@@ -1,0 +1,29 @@
+{
+  "_comment": "Yang, Hu, Hou, Tong, PRB 111, 214203 (2025) 与本 CASE 的差异（未覆盖的部分）。论文列只写该论文印出来的值；由 scripts/review_html.py §6 原样渲染。占位符 {nconf} {sem} {rel} 由 results/ 填入。",
+  "items": [
+    {
+      "item": "无序构型数",
+      "paper": "1200",
+      "case": "{nconf}",
+      "impact": "统计误差 ~1/√(2nconf) = {sem}%（论文 2.0%）。"
+    },
+    {
+      "item": "尺寸",
+      "paper": "40/80/120/300",
+      "case": "40/80/120",
+      "impact": "300 未跑；见 §1 有限尺寸一行。"
+    },
+    {
+      "item": "Fig. 3(b)(c)(d)",
+      "paper": "Mz/My = 1, 2, 4",
+      "case": "未运行",
+      "impact": "三个独立 CASE（换 My 等于换器件）；本页对应锚点判 NA，不是通过。"
+    },
+    {
+      "item": "3D / Cd₃As₂ (Sec. V)",
+      "paper": "有",
+      "case": "未运行",
+      "impact": "需 dims=3（门 M1 会报 NA）。"
+    }
+  ]
+}

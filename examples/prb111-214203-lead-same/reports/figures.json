@@ -1,0 +1,25 @@
+{
+  "figures": [
+    "G_vs_W.png",
+    "dG_vs_W.png",
+    "dG_vs_G.png",
+    "wigner_ps.png",
+    "scaling.png",
+    "dos.png",
+    "subbands.png",
+    "quantized_conductance.png"
+  ],
+  "written": {
+    "dG_vs_G": "dG_vs_G.png",
+    "dG_vs_W": "dG_vs_W.png",
+    "fermi": "dos.png",
+    "g_vs_w": "G_vs_W.png",
+    "localization": null,
+    "quantized_conductance": "quantized_conductance.png",
+    "scaling": "scaling.png",
+    "scan": null,
+    "subbands": "subbands.png",
+    "te": null,
+    "wigner": "wigner_ps.png"
+  }
+}

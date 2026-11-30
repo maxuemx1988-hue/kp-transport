@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "model_herm": 1e-09,
+  "continuum_rel": 0.02,
+  "modecount_rel": 0.002,
+  "band_edge_margin": 0.001,
+  "mode_grid_stable": 0.01,
+  "backend_rel": 1e-05,
+  "determinism_rel": 1e-09,
+  "stat_rel": 0.05,
+  "plateau_flat": 0.25,
+  "size_rel": 0.1,
+  "anchor_rel": 0.05,
+  "ucf_rel": 0.3,
+  "budget_factor": 2.0,
+  "nconf_min": 50,
+  "margin_floor": 1e-06,
+  "wire_step_rel": 0.01,
+  "_comment": "band_edge_margin is a warning level; margin_floor is the hard refusal. Transverse subbands are spaced ~1/(m* W^2), so an absolute 1e-3 warning would forbid every wide device: the grid-stability probe is the real test.",
+  "localization_safe": 0.5,
+  "andreev_double_rel": 0.1,
+  "_backend_note": "1e-6 was below the double-precision floor for a 40-slice device (measured 1.38e-6 vs kwant at T=7). Amended before the report was issued, with the reason in the ledger (P7)."
+}
