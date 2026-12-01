@@ -7,11 +7,11 @@ SKILL.md 是流程；这里的文件是"为什么"和"细节"。不用一次读�
 |---|---|
 | `01-checklists.md` | 开始一个新 CASE、写 `spec/model.yaml` 之前。**四张清单的权威版本** |
 | `02-spec-format.md` | 每个 YAML/JSON 字段的含义与默认值 |
-| `03-lattice-mapping.md` | 动量→格点映射、块结构、磁场 Peierls 相位、`T = g·N` 为什么是恒等式 |
+| `03-lattice-mapping.md` | **k·p → 紧束缚格点模型**：动量→格点映射、块结构、磁场 Peierls 相位、`T = g·N` 为什么是恒等式 |
 | `04-solver-rgf-qep.md` | 求解器细节、lead 自能、`G_11` 与模基 S 矩阵、为什么不用 decimation |
 | `05-disorder-ensemble.md` | 无序种类、种子链、预算、pilot/生产分界、多轴扫描、局域化长度 |
-| `06-plateau-scaling.md` | 三种"平台"的区别、四个判定、尺寸收敛、`L/xi` |
-| `07-rmt-ucf.md` | 三重分类、UCF 常数、P(s)、β 只能由对称性定 |
+| `06-plateau-scaling.md` | 电导平台/涨落幅度：三种"平台"的区别、四个判定、尺寸收敛、`L/xi` |
+| `07-rmt-ucf.md` | **电子涨落/UCF**：三重分类、UCF 常数 δG、P(s)、β 只能由对称性定 |
 | `08-gates.md` | 39 道门的完整表：每道门防什么、NA 什么时候合法 |
 | `09-ledger.md` | 哈希链、事件种类、R4–R8 的机械实现、reset 纪律 |
 | `10-faq-troubleshooting.md` | 症状 → 原因 → 怎么证实（先怀疑模型与自己） |

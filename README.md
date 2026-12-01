@@ -1,22 +1,23 @@
 # kp-transport
 
-> **A gated reproduction agent for quantum-transport numbers.**
-> Turn a paper's k·p / tight-binding model into a chain of *auditable* numbers —
-> transmission, conductance, quantized steps, disorder ensembles — where every number
-> that reaches the report can answer: **who computed it, with which code, at which
-> ledger entry, against which pre-registered expectation.**
+> **Derive a tight-binding model from a paper's low-energy effective Hamiltonian,
+> then solve conductance and its fluctuations.** Turn k·p parameters into a lattice
+> model, compute transmission / conductance / quantized steps / disorder ensembles /
+> UCF amplitude — every number auditable against code, ledger entry and pre-registered
+> expectation.
 >
-> 用 k·p / 紧束缚模型复现论文的量子输运数字，并以门禁（gates）保证"这个数字是真的"。
+> 从论文的**低能有效哈密顿量（k·p）与参数**推导**紧束缚格点模型**，
+> 再求解**电导**与**电子涨落（UCF）**，并以门禁（gates）保证"这个数字是真的"。
 
 `kp-transport` 是一个面向 [pi](https://github.com/) 的 skill（也可当独立 CLI 工具链用）：
-它把「复现一篇输运论文的图 / 电导 / 台阶 / 无序系综」这件事，从一次性脚本变成一条
-**有准入、有账本、可复核**的流水线。
+它把「读论文的 k·p 参数 → 映射到格点得到 TB 模型 → 解电导/台阶/无序系综/涨落」
+这件事，从一次性脚本变成一条**有准入、有账本、可复核**的流水线。
 
 ---
 
 ## 它解决什么问题
 
-用代码复现别人的输运结果，最常见的失败不是"算不动"，而是**悄悄对齐**：
+把论文的低能模型落到格点上再算输运，最常见的失败不是"算不动"，而是**悄悄对齐**：
 
 - 阈值是看到数字之后才定的；
 - 窗口是在结果出来之后才改的；
