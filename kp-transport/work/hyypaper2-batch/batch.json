@@ -1,0 +1,56 @@
+{
+  "request": "用户授权五篇依次推导电导及涨落",
+  "order_basis": "PDF filename lexical order",
+  "papers": [
+    {
+      "order": 1,
+      "pdf": "/public/home/maxue/hyypaper2/Anomalously large conductance fluctuations in weakly disordered graphene.pdf",
+      "doi": "10.1209/0295-5075/79/57003",
+      "case": "/public/home/maxue/ucf/10.1209_0295-5075_79_57003/cases/hyypaper2-fullflow",
+      "project": "/public/home/maxue/ucf/10.1209_0295-5075_79_57003",
+      "sha256": "4123f7331481c27935b5b66f02dcb5e4ec5696d3e088a269193400e2c3005148",
+      "pages": 5,
+      "status": "queued"
+    },
+    {
+      "order": 2,
+      "pdf": "/public/home/maxue/hyypaper2/Conductance fluctuations in disordered 2D topological insulator wires From quantum spin Hall to ordinary quantum phases.pdf",
+      "doi": "10.7566/JPSJ.87.034701",
+      "case": "/public/home/maxue/ucf/10.7566_JPSJ.87.034701/cases/hyypaper2-fullflow",
+      "project": "/public/home/maxue/ucf/10.7566_JPSJ.87.034701",
+      "sha256": "1b46dacf1e83f9b3b31cb0105edfcaf06b893a65610ce03b633687ce4d170e2e",
+      "pages": 7,
+      "status": "queued"
+    },
+    {
+      "order": 3,
+      "pdf": "/public/home/maxue/hyypaper2/Conductance fluctuations in graphene nanoribbons.pdf",
+      "doi": "10.1007/s10825-014-0613-9",
+      "case": "/public/home/maxue/ucf/10.1007_s10825-014-0613-9/cases/hyypaper2-fullflow",
+      "project": "/public/home/maxue/ucf/10.1007_s10825-014-0613-9",
+      "sha256": "d3a8b7dd3d8bdccf23b1e504bd434354effa18e407e88ab5568bd3b33814fda9",
+      "pages": 10,
+      "status": "queued"
+    },
+    {
+      "order": 4,
+      "pdf": "/public/home/maxue/hyypaper2/Conductance fluctuations induced by bulk state in quasi-one-dimensional strips of topological insulator.pdf",
+      "doi": "10.1103/PhysRevB.85.155308",
+      "case": "/public/home/maxue/ucf/10.1103_PhysRevB.85.155308/cases/hyypaper2-fullflow",
+      "project": "/public/home/maxue/ucf/10.1103_PhysRevB.85.155308",
+      "sha256": "06bc0c20d0b303e7335745b84211b6e622dc06241d0f829dbe793d6bd9ae4197",
+      "pages": 6,
+      "status": "queued"
+    },
+    {
+      "order": 5,
+      "pdf": "/public/home/maxue/hyypaper2/Conductance fluctuations near the ballistic-transport regime.pdf",
+      "doi": "10.1103/PhysRevB.54.11602",
+      "case": "/public/home/maxue/ucf/10.1103_PhysRevB.54.11602/cases/hyypaper2-fullflow",
+      "project": "/public/home/maxue/ucf/10.1103_PhysRevB.54.11602",
+      "sha256": "bec0888fa4b6c8187800223fcde53e8dbf8dbebb42d0f8f77a83c1d05d2e8fd1",
+      "pages": 10,
+      "status": "queued"
+    }
+  ]
+}

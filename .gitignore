@@ -1,0 +1,43 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# Test / tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local model credentials
+kp-transport/key
+
+# Scratch
+*.tmp
+logs/
+
+# RSI CASE workspaces: keep on disk, reference by path (results can be large)
+cases/
+
+# 站点构建日志
+site/.build.log
+
+# 站点产物（生成物，内容寻址；用 site/build.py 重建）
+site/out/
+
+# 站点服务器日志/pid
+site/.serve.log
+
+# Private batch scratch: key copies, model prompts/responses
+kp-transport/work/hyypaper2-batch/key-long
+kp-transport/work/*-session-*/
+kp-transport/work/so-*/

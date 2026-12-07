@@ -1,0 +1,215 @@
+# 汇报站点任务清单：只写元数据，不写任何物理数字。
+# ~/RSI/cases/* 会自动纳入。
+# series 相同的任务在首页合并为一张卡：role=current 的展开，其余作为历史版本列出。
+tasks:
+  - case: ~/RSI/cases/liu2014-agNR-g4
+    title: "Liu2014 扶手椅石墨烯纳米带"
+    group: "RSI 任务"
+    kind: kp-to-tb
+    series: liu2014
+    role: current
+    tags: [graphene, UCF, degeneracy]
+    notes: "g=2→4 修正后的现行版本；T1 未平、T4 预算受阻。"
+
+  - case: ~/ucf/liu2014-agNR-v5
+    title: "v5：δG 操作定义修正"
+    group: "历史版本"
+    kind: kp-to-tb
+    series: liu2014
+    role: history
+    tags: [graphene, UCF]
+    notes: "引入 EF-sweep 操作与 G1/G2/G3/K3/S1 门禁。"
+
+  - case: ~/ucf/liu2014-agNR-v4
+    title: "v4：忠实几何 W=98"
+    group: "历史版本"
+    kind: kp-to-tb
+    series: liu2014
+    role: history
+    tags: [graphene]
+    notes: "W=98 忠实几何；8 项原则问题修正。"
+
+  - case: ~/ucf/liu2014-agNR-v3
+    title: "v3：尺寸/几何调整"
+    group: "历史版本"
+    kind: kp-to-tb
+    series: liu2014
+    role: history
+    tags: [graphene]
+    notes: "未完成报告阶段。"
+
+  - case: ~/ucf/liu2014-agNR-v2
+    title: "v2：锚点重分类"
+    group: "历史版本"
+    kind: kp-to-tb
+    series: liu2014
+    role: history
+    tags: [graphene]
+    notes: "0.3651 归为 theory 对照。"
+
+  - case: ~/ucf/liu2014-agNR
+    title: "初版"
+    group: "历史版本"
+    kind: kp-to-tb
+    series: liu2014
+    role: history
+    tags: [graphene]
+    notes: "最早的工作区。"
+
+  - case: ~/ucf/prb111-separate-leads
+    title: "PRB111 214203 Fig.3(a)：独立引线（历史 UCF 运行）"
+    group: "历史验收"
+    kind: tb-given
+    series: prb111-214203
+    role: history
+    tags: [UCF, separate-leads]
+    notes: "2026-11-24/25 的早期完整 UCF 运行：<ΔG>=0.3607、flat=0.147；无 v1.3.0 任务契约。当前契约版本见 -ucf 分支。"
+
+  # ---- 2026-12-01 新增：RSI kp-transport 推导（v1.3.0 任务契约） ----
+  - case: ~/ucf/10.1103_PhysRevB.96.134201/cases/rsi-v13/weyl-A2
+    title: "PRB96 134201 Fig.4(a)：Weyl 支 H_up 推导"
+    group: "RSI 推导"
+    kind: kp-to-tb
+    series: prb96-134201
+    role: current
+    tags: [Weyl, derivation, beta-2]
+    notes: "单 H_up 块（Eq.3 上块）；A=2,B=0,EF=3；T/gN=0.9999993（9 通道）；derivation 模式，无系综/ΔG。"
+
+  - case: ~/ucf/10.1103_PhysRevB.96.134201/cases/rsi-v13/nodal-B1.5
+    title: "PRB96 134201 Fig.4(b)：nodal-line 支 H_up 推导"
+    group: "RSI 推导"
+    kind: kp-to-tb
+    series: prb96-134201
+    role: current
+    tags: [nodal-line, derivation, beta-1]
+    notes: "A=0,B=1.5,EF=0.5；T/gN=0.9999992（3 通道）；derivation 模式，无系综/ΔG。"
+
+  - case: ~/ucf/10.1103_PhysRevB.111.214203/cases/fig3-feg
+    title: "PRB111 214203 Fig.3：各向异性自由电子气（独立引线，仅模型门）"
+    group: "RSI 推导"
+    kind: kp-to-tb
+    series: prb111-214203
+    role: history
+    tags: [derivation, separate-leads, beta-1]
+    notes: "Eq.2-5；论文式各向同性引线 E_lead=0.6；T=6.395（引线15/中心7，T≤7）；kwant rel 1.76e-6。仅证书模型门：预注册了 ΔG 锚点但模式为 derivation，v1.5.0 起 D1 FAIL；论文 ΔG 见 -ucf 分支。"
+
+  - case: ~/ucf/10.1103_PhysRevB.111.214203/cases/fig8-cd3as2
+    title: "PRB111 214203 Fig.8：Cd3As2 单 Weyl 块"
+    group: "RSI 推导"
+    kind: kp-to-tb
+    series: prb111-214203
+    role: history
+    tags: [derivation, Cd3As2, beta-2]
+    notes: "Eq.11-18；a=3,b=3,c=5 Å；EF=0.6 eV；单 Weyl 块 g=1；T/gN=0.9999996（1 通道）；wire 未启用。"
+
+  - case: ~/ucf/10.1007_s10825-014.0613-9/cases/armchair-derivation
+    title: "Liu2014 扶手椅纳米带：g=4 推导（DOI 项目）"
+    group: "RSI 推导"
+    kind: kp-to-tb
+    series: liu2014
+    role: history
+    tags: [graphene, derivation, g-4]
+    notes: "DOI 命名项目下的 v1.3.0 注册分支（自动发现）；g=4（自旋×子晶格/谷）。"
+
+  - case: ~/ucf/10.1103_PhysRevB.111.214203-ucf/cases/fig3-feg-ucf
+    title: "PRB111 Fig.3(a)：早期单尺寸涨落曲线"
+    group: "历史版本"
+    kind: kp-to-tb
+    series: prb111-214203
+    role: history
+    tags: [UCF, separate-leads, conductance-curve]
+    notes: "早期单尺寸计算；未做论文完整尺寸复现，参考包含理论横线。最新论文尺寸及数值曲线验证见当前分支；历史数据与失败状态保留。"
+
+  - case: ~/ucf/10.1103_PhysRevB.111.214203-size-validation/cases/fig3a-paper-sizes
+    title: "PRB111 Fig.3(a)：论文尺寸、固定长宽比与数值曲线验证"
+    group: "RSI 数值验证"
+    kind: kp-to-tb
+    series: prb111-214203
+    role: current
+    tags: [UCF, paper-sizes, fixed-aspect, numerical-reference]
+    notes: "从正文提取完整尺寸序列，比较各档同尺寸论文数值标记。尺寸收敛通过，强无序尾部曲线对照未全部通过；独立后端及增样诊断与剩余原因见报告，保持未签收。"
+
+  - case: ~/ucf/10.1103_PhysRevB.96.134201/cases/weyl-A2
+    title: "PRB96 134201 Fig.4(a)：Weyl 支（历史，无任务契约）"
+    group: "历史版本"
+    kind: kp-to-tb
+    series: prb96-134201
+    role: history
+    tags: [Weyl, legacy]
+    notes: "v1.3.0 之前的历史 CASE，无 spec/task.json，D1 INCOMPLETE；新契约版本见 rsi-v13/weyl-A2。"
+
+  - case: ~/ucf/10.1103_PhysRevB.96.134201/cases/nodal-B1.5
+    title: "PRB96 134201 Fig.4(b)：nodal-line 支（历史，无任务契约）"
+    group: "历史版本"
+    kind: kp-to-tb
+    series: prb96-134201
+    role: history
+    tags: [nodal-line, legacy]
+    notes: "v1.3.0 之前的历史 CASE，无 spec/task.json，D1 INCOMPLETE；新契约版本见 rsi-v13/nodal-B1.5。"
+
+  # hyypaper2：一次任务里的五篇论文。标注口径：契约 status 与 spec/model.yaml 的
+  # source.verified 说明“论文参数是否已落入”，这里只记状态，不记任何物理数字。
+  # 2026-12-03 复核：EPL 分支已从 hyypaper2-fullflow 迁到 hyypaper2-routeA-v240；
+  # 第 3 篇（J. Comput. Electron.）的目录已被移除，故不再登记。
+  - case: ~/ucf/10.1209_0295-5075_79_57003/cases/hyypaper2-routeA-v240
+    title: "hyypaper2 第 1 篇：弱无序石墨烯电导与涨落（EPL 79, 57003）· route A"
+    group: "hyypaper2 复现"
+    kind: tb-given
+    series: hyypaper2-epl79-57003
+    role: current
+    tags: [graphene, UCF, honeycomb-TB, hyypaper2]
+    notes: "显式 zigzag 蜂窝紧束缚（route A），τ 有论文出处；契约 ready、mode conductance_curve。已产出 clean / ensemble / wire / anchors 结果与对称性分类。"
+
+  - case: ~/ucf/10.1209_0295-5075_79_57003/cases/hyypaper2-pilot-a0246
+    title: "第 1 篇 pilot：先跑通流程的预备分支"
+    group: "历史版本"
+    kind: tb-given
+    series: hyypaper2-epl79-57003
+    role: history
+    tags: [graphene, hyypaper2]
+    notes: "同一论文的 pilot 分支，只有建模/OCR 决策记录，没有输运结果；被 route A 取代。"
+
+  - case: ~/ucf/10.7566_JPSJ.87.034701/cases/hyypaper2-bhz-ucf
+    title: "hyypaper2 第 2 篇：无序 2D 拓扑绝缘体线（JPSJ 87, 034701）"
+    group: "hyypaper2 复现"
+    kind: tb-given
+    series: hyypaper2-jpsj87-034701
+    role: current
+    tags: [topological-insulator, BHZ, InAs-GaSb, UCF, hyypaper2]
+    notes: "BHZ 紧束缚（InAs/GaSb 二维 TI 线），参数与几何都有论文出处（p.2 Eq.(1)-(2)、Sec. III A）；契约 ready、mode conductance_curve。结果齐：clean / ensemble / wire / stats / predict / symmetry / anchors 与 5 张图，含 QSHI 平台标定。"
+
+  - case: ~/ucf/10.7566_JPSJ.87.034701/cases/hyypaper2-fullflow
+    title: "第 2 篇 fullflow：先跑通用流程的旧分支"
+    group: "历史版本"
+    kind: tb-given
+    series: hyypaper2-jpsj87-034701
+    role: history
+    tags: [topological-insulator, BHZ, hyypaper2]
+    notes: "同一论文的早一版分支，结果少于 bhz-ucf；保留作对照。"
+
+  - case: ~/ucf/10.1103_PhysRevB.85.155308/cases/ti-bulk-ucf
+    title: "hyypaper2 第 4 篇：准一维拓扑绝缘体条中体态引起的涨落（PRB 85, 155308）"
+    group: "hyypaper2 复现"
+    kind: kp-to-tb
+    series: hyypaper2-prb85-155308
+    role: current
+    tags: [topological-insulator, quasi-1D, bulk-states, UCF, hyypaper2]
+    notes: "四带 k·p（Takagaki, PRB 85 155308），参数有论文出处；契约 ready、mode conductance_curve。已产出 clean / ensemble / wire / stats / predict / wigner / backend 结果。"
+
+  - case: ~/ucf/10.1103_PhysRevB.85.155308/cases/hyypaper2-fullflow
+    title: "第 4 篇 fullflow：模板骨架的起点分支"
+    group: "历史版本"
+    kind: kp-to-tb
+    series: hyypaper2-prb85-155308
+    role: history
+    tags: [topological-insulator, hyypaper2]
+    notes: "任务契约仍是 draft；model.yaml 还是两带 k·p 模板骨架（占位 DOI、source.verified=false），无论文参数也无输运结果；已被 ti-bulk-ucf 取代。"
+
+  - case: ~/ucf/10.1103_PhysRevB.54.11602/cases/hyypaper2-fullflow
+    title: "hyypaper2 第 5 篇：接近弹道区的电导涨落（PRB 54, 11602）"
+    group: "hyypaper2 复现"
+    kind: tb-given
+    series: hyypaper2-prb54-11602
+    role: current
+    tags: [ballistic, square-lattice, UCF, hyypaper2]
+    notes: "二维方格单带紧束缚（Asano & Bauer 1996）；契约 ready、mode conductance_curve。已产出 clean / ensemble / wire / stats / predict / anchors 结果，是五篇里结果最全的一支。"
