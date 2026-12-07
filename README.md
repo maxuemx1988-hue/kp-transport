@@ -26,14 +26,23 @@
 - 求解器能跑通，但器件根本不是一根量子线。
 
 `kp-transport` 的做法是把这些"事后自由"全部**在第一个结果数字之前冻结**（pre-registration），
-然后用 47 道门禁（gates）做阶段准入。红了不许往下走，`INCOMPLETE`（没查过）不等于通过。
+然后做阶段准入；门禁数量由 `python3 scripts/facts.py` 输出（不在此手写）。红了不许往下走，`INCOMPLETE`（没查过）不等于通过。
 
 ## 核心主张
 
 > 任何写进报告的物理数字，都必须能回答"谁算的、用哪份代码、在哪个时刻、
 > 和哪个事前注册的期望比过"。**回答不了的数字不写。**
 
-## 九阶段流水线
+## 全流程模型路由（必需）
+
+配置唯一来源为 `/public/home/maxue/RSI/kp-transport/key`。新 CASE 的全部阶段决策由 model 1
+产出，宿主 agent 负责执行工具与核验，不替代模型决策。PDF 先运行 `pipeline.py ocr`，
+使用 image ocr model 1，失败后按配置切换 image ocr model 2，完整逐页识别。主流程采用 `pipeline.py decide PHASE` 后
+`pipeline.py run PHASE --decision N`；source/design 阶段先由 model 1 解释和给出建模方案。
+自纠错调用 model 1，连续两次连接或响应/提案失败后 model 2 接管；状态与主流程/OCR 隔离。
+D2 检查调用、执行和产物证据。运行方式的唯一规范是 `references/11-auto-iteration.md`。
+
+## 十一阶段数值脚本（由 pipeline.py 白名单执行）
 
 ```bash
 S=<skill-dir>/scripts
@@ -42,13 +51,14 @@ cd <CASE>
 
 python3 $S/register.py                    # register : 冻结锚点/窗口/预算（在算之前！）
 python3 $S/model.py                       # build    : spec -> build/model.json
-python3 $S/symmetry_check.py              # build    : 声明的对称类 == H(k) 真实对称类
+python3 $S/principal_layer.py             # layers   : derive and certify H00/H01
+python3 $S/symmetry_check.py              # symmetry : 声明的对称类 == H(k) 真实对称类
 python3 $S/wire.py                        # wire     : 准一维子能带 + 电导台阶
 python3 $S/solve.py clean                 # clean    : T = g·N_modes 必须精确成立
 python3 $S/ensemble.py --pilot            # clean    : 只测速，不产生任何结果数字
 python3 $S/ensemble.py --jobs 8           # ensemble : G(W, config)，可恢复
 python3 $S/stats.py plateau               # stats    : ⟨G⟩, ΔG 与四个判定
-python3 $S/stats.py sizes --jobs 8        # stats    : 3 档 L 的收敛
+python3 $S/stats.py sizes --jobs 8        # stats    : 论文完整尺寸，固定长宽比，T4/T5 曲线对照
 python3 $S/predict.py rmt                 # predict  : UCF 预言 vs 实测
 python3 $S/predict.py wd                  # predict  : P(s) 的 KS 分类
 python3 $S/anchors_check.py               # stats    : 注册锚点 vs 测量
@@ -60,6 +70,26 @@ python3 $S/review_html.py --root .        # 可选    : 给专家的自包含 HT
 `python3 $S/next.py` 永远只给一条下一步（有红门先修红门）。
 `audit.py --json` 给机器可读状态；`audit.py --target clean|ensemble|stats|report` 做阶段准入。
 
+> 每个 CASE 入口和每次失败 audit 后，agent 还应运行 `python3 $S/audit.py --root <CASE> --auto`
+> （或等价的 `iterate.py --root <CASE> auto`）：有已到达阻塞且任务尚未完成时，自动调用配置模型并归档
+> 一个 proposal（模型输出绝不自动执行）；任务已满足冻结契约时直接返回 `task_complete`，不调用模型。
+
+## 任务契约与最终验收（v1.3.0 引入；现行规范见 references/12）
+
+新 CASE 的 `spec/task.json` 必须先写清原始请求、任务模式、参数/几何/EF 覆盖、
+交付物和明确排除项；init 创建的 draft 不能直接注册。D1 冻结并校验契约，
+注册后缩减任务须新 CASE，旧 CASE 不自动补契约。支持 derivation / solver_validation /
+conductance_curve / ucf，诊断阶段不能替代整体任务。
+
+`audit.py --target clean --entry` 检查阶段入口；`--target report` 检查所有阶段（含
+全部报告门禁）；`--complete-task` 按冻结任务验收。schema-2 报告使用精确 JSON/YAML
+字段、生产时来源哈希和 ledger 事件绑定每次数值出现，拒绝旧结果事后补封存。
+细则和迁移边界见 `references/12-task-acceptance-provenance.md`。
+
+正常态 wire 启用时必须交 `subbands.png` 与 `quantized_conductance.png`。独立引线
+只使实际接触器件的整数恒等式不适用，不取消辅助量子化验证：B4/K3 测试中心材料匹配引线的
+辅助器件，图上标注用途并保留实际接触曲线；实际器件仍由 K1b 校验，BdG 由 V1 校验。
+
 ## 自动纠错与报告档案
 
 运行 skill 的 agent 会按 `references/11-auto-iteration.md` 执行有界诊断/修复循环：
@@ -67,13 +97,24 @@ python3 $S/review_html.py --root .        # 可选    : 给专家的自包含 HT
 `scripts/iterate.py` 将每轮前后 audit、动作、结果、diff 和日志追加到 CASE ledger，
 `report.py` 自动把这些档案和停止结论写入 REPORT.md。
 默认最多三轮，连续两轮无进展即止；还有注册的计算预算约束。
-使用 `iterate.py enter` 触发入口，`run --timeout SECONDS -- executable args...` 自动捕获命令执行，
-`end` 自动生成前后源码 diff。F4 检查档案完整和会话关闭，阻止不完整报告准入。
-历史手工日志明确标注为自报证据，不能冒充机器执行结果。
+使用 `iterate.py auto` 作为 CASE 入口/失败审计后的自动入口：有已到达阻塞时调用配置模型并自动归档 proposal；模型给出的命令/补丁绝不自动执行，仍由 agent 审核后通过 `run --timeout SECONDS -- executable args...` 捕获判别和测试，`end` 自动生成前后源码 diff。F4 检查档案完整和会话关闭，阻止不完整报告准入。历史手工日志明确标注为自报证据，不能冒充机器执行结果。
 
 符合预期或事前容差、无法归因、无进展、预算耗尽或需要科学裁决时汇报。
-停止不是放行：红门仍保持原状态。脚本不独立调用模型；推理和修复由活动 agent
-执行，档案接口负责取证和限界。普通可逆实现修复自主继续；不能修改科学承诺去消红。
+停止不是放行：红门仍保持原状态。默认推理模型为 `deepseek-v4.1-flash`，由活动 agent
+通过 `scripts/model_call.py` 调用并执行、核验动作；`iterate.py` 负责取证和限界。
+自迭代主模型连续两次连接/服务或输出/提案失败后，文件中的 model 2（当前 `gpt-6.1-sol`）接手，
+同一迭代会话保持备用模型。URL、API Key 和模型名读取
+`/public/home/maxue/RSI/kp-transport/key`；用 `model_call.py --check-config` 本地校验。`iterate.py auto` 在模型配置缺失时明确返回 BLOCKED_ENV，不会假称完成调用。
+每个会话复用同一 `--state` 文件；完整调用与错误分类见 `references/11-auto-iteration.md`。
+PDF 图像/OCR 解析读取 `image ocr model 1` 和 `image ocr model 2` 配置字段：先用主 OCR，
+对空/非法/截断、连接错误和 408/429/5xx 有界重试后切换 OCR fallback；两者均失败才阻断。
+通过 `model_call.py --task image-ocr` 提交页面图像，使用独立状态文件，且 OCR fallback 不接管主流程或自迭代模型。
+普通可逆实现修复自主继续；不能修改科学承诺去消红。
+
+有限尺寸序列必须从论文正文/图注/图例提取并登记引用，不提供默认阶梯。注册前用
+`size_protocol.py --root CASE --claim CLAIM` 将论文轴向尺寸转换为求解器几何；固定 L/W
+（3D 固定全部 L/W_i），逐尺寸计算同一组 ΔG(W)，T4 查收敛、T5 查同尺寸论文数值点。
+缺证据或缺最大尺寸不得报完整收敛，解析理论横线不能替代论文数值曲线。详见 references/06。
 
 ## 八条红线
 
@@ -85,7 +126,7 @@ python3 $S/review_html.py --root .        # 可选    : 给专家的自包含 HT
 | **R4** | 锚点**先注册、后比对**。想改已注册的锚点 → `init.py --reset` 开新 CASE，旧历史进 `archive/`，永不删除、永不编辑。 |
 | **R5** | 决策不可事后回填（`decisions.json` 的 `chosen ∈ options`，`why` 非空）。 |
 | **R6** | 预算先写死（`budget.json`），pilot 实测速率后外推，超支不开跑。 |
-| **R7** | 数字不许手写。报告里每个数字都登记 `(text, source, ledger_n)`，门禁 F1 反查。 |
+| **R7** | 数字不许手写。报告里每个数字都经 `Num` 登记 `(text, value, json_path, source_sha256, ledger_n, event_sha256)`（schema-2），门禁 F1/F3 按位置反查。 |
 | **R8** | 不可核验的引文不是证据（`verified: true` 必须配逐字引文 + 定位）。 |
 
 ## 门禁是四态，不是布尔
@@ -168,7 +209,7 @@ python3 -m pytest tests -q        # 机制测试，约 3 分钟
 
 ## 版本
 
-`v1.0` — 首个公开发布。见 `VERSION` 与 `SKILL.md` frontmatter（两者必须一致）。
+`v2.4.0` — 增加论文晶格几何到 H00/H01 主层构造与 H1 门禁。见 `VERSION` 与 `SKILL.md` frontmatter（两者必须一致）。
 
 ## License
 

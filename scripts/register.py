@@ -2,9 +2,10 @@
 
 What gets frozen, and why each one is frozen *here* rather than trusted:
 
-  spec/anchors.json    paper numbers the model must reproduce; their values are
-                       copied verbatim into the hash chain, so editing the file
-                       afterwards cannot move the goalposts
+  spec/anchors.json    paper numerical values and algorithmic identities only;
+                       pure analytic/RMT controls belong in theory_controls.json.
+                       Values are copied into the hash chain, so editing afterwards
+                       cannot move the goalposts
   spec/plateau.json    the disorder window and the expected plateau, registered
                        before the sweep (a window chosen after seeing the data is
                        not a prediction)
@@ -62,9 +63,14 @@ def _check_anchor(a: dict, problems: list[str], claims: set | None = None) -> No
     # paper; theories (RMT/GOE) and method identities are controls and must not be
     # presented as paper expectations (that is how 0.3651 was mis-read as a paper value).
     kind = a.get("kind")
-    if kind not in ("paper", "theory", "algorithmic"):
-        problems.append(f"anchor {aid}: kind must be paper|theory|algorithmic (R9); "
-                        f"got {kind!r}")
+    if kind == "theory":
+        problems.append(f"anchor {aid}: pure theory/RMT expectations cannot be registered "
+                        "as CASE anchors; move it to spec/theory_controls.json. "
+                        "Paper numerical values require kind=paper with quote/locator "
+                        "or figure extraction evidence.")
+    elif kind not in ("paper", "algorithmic"):
+        problems.append(f"anchor {aid}: kind must be paper|algorithmic for registered "
+                        f"CASE anchors; got {kind!r}")
     a.setdefault("role", "prediction")
     if a.get("role") not in ("prediction", "falsifier"):
         problems.append(f"anchor {aid}: role must be prediction|falsifier")
@@ -85,10 +91,14 @@ def _check_anchor(a: dict, problems: list[str], claims: set | None = None) -> No
 
 def _freeze(dec, pl, items, sp, budget, ctx):
     return {
+        "task_sha": sha_file(ctx.spec("task.json")) if ctx.spec("task.json").exists() else "",
         "anchors_sha": sha_file(ctx.spec("anchors.json")),
         "plateau_sha": sha_file(ctx.spec("plateau.json")),
+        "sizes_sha": sha_file(ctx.spec('sizes.json')),
         "decisions_sha": sha_file(ctx.spec("decisions.json")),
         "budget_sha": sha_file(ctx.spec("budget.json")),
+        "theory_controls_sha": (sha_file(ctx.spec("theory_controls.json"))
+                                if ctx.spec("theory_controls.json").exists() else ""),
         "thresholds_sha": sha_file(ctx.spec("thresholds.json")),
         "leads_yaml_sha": (sha_file(ctx.spec("leads.yaml"))
                            if ctx.spec("leads.yaml").exists() else ""),
@@ -98,6 +108,7 @@ def _freeze(dec, pl, items, sp, budget, ctx):
         "plateau": [{"id": it.get("id"), "w": it["w"], "expect": it.get("expect")} for it in pl],
         "predicted": sp["symmetry"]["predicted"],
         "budget_total_cpuh": budget["estimate"]["total_cpuh"],
+        "budget_cap_factor": float((budget.get("caps") or {}).get("factor") or 2.0),
         "n_decisions": len(dec.get("items") or []),
     }
 
@@ -120,14 +131,17 @@ def amend(ctx, reason, force=False):
                   (jload(ctx.spec("plateau.json"), {}) or {}).get("items") or [],
                   (jload(ctx.spec("anchors.json"), {}) or {}).get("items") or [],
                   sp, jload(ctx.spec("budget.json"), {}) or {}, ctx)
-    moved = [k for k in ("anchors_sha", "plateau_sha", "budget_sha")
+    moved = [k for k in ("anchors_sha", "plateau_sha", "budget_sha", "task_sha", "theory_controls_sha", "sizes_sha")
              if now[k] != e0.get(k)]
     if moved:
         raise SystemExit("register: FAIL\n  " + ", ".join(moved) + " changed: anchors, the "
                          "plateau window and the budget cannot be amended, only a fresh "
                          "CASE can (R4)")
     payload = {"decisions_sha": now["decisions_sha"], "thresholds_sha": now["thresholds_sha"],
-               "reason": reason.strip(), "amends_n": e0["n"]}
+               "theory_controls_sha": now.get("theory_controls_sha", ""),
+               "reason": reason.strip(), "amends_n": e0["n"],
+               "input_artifacts": {"spec/decisions.json": now["decisions_sha"],
+                                   "spec/thresholds.json": now["thresholds_sha"]}}
     e = ledger.append(ctx, "decision", payload)
     ctx.log(f"amended decisions={now['decisions_sha'][:12]} thresholds="
             f"{now['thresholds_sha'][:12]} at ledger n={e['n']}: {reason.strip()[:80]}",
@@ -141,9 +155,29 @@ def amend(ctx, reason, force=False):
 def register(ctx, force=False):
     sp = S.load(ctx.root)
     problems: list[str] = []
+    import task_contract
+    problems.extend(task_contract.validate(ctx))
+    import pipeline
+    if pipeline.enabled(ctx):
+        try:
+            pipeline.require_prior_decisions(ctx, 'register')
+            if pipeline.pdf_required(ctx) and not pipeline.ocr_complete(ctx):
+                problems.append('PDF image-OCR page coverage incomplete before registration')
+        except ValueError as exc:
+            problems.append(str(exc))
+    if ledger.first(ctx, "anchors"):
+        problems.append("already registered: use a new CASE for scope changes")
     status, msgs = S.summary(S.validate_spec(sp))
     problems += [f"model.yaml: {m}" for m in msgs]
 
+    theory = jload(ctx.spec("theory_controls.json"), {}) or {}
+    for control in theory.get("items") or []:
+        if control.get("kind") != "theory":
+            problems.append(f"theory control {control.get('id', '?')}: kind must be theory")
+        if not isinstance(control.get("expect"), (int, float)):
+            problems.append(f"theory control {control.get('id', '?')}: expect must be numeric")
+        if not control.get("source") or not control.get("derivation"):
+            problems.append(f"theory control {control.get('id', '?')}: source and derivation are required")
     anchors = jload(ctx.spec("anchors.json"), {}) or {}
     items = anchors.get("items") or []
     if not items:
@@ -154,9 +188,11 @@ def register(ctx, force=False):
 
     plateau = jload(ctx.spec("plateau.json"), {}) or {}
     pl = plateau.get("items") or []
-    if not pl:
-        problems.append("plateau.json: no items")
+    if not pl and (task_contract.load(ctx) or {}).get("mode") == "ucf":
+        problems.append("plateau.json: no items for ucf task")
     problems.extend(plateau_problems(sp, plateau))
+    import size_protocol
+    problems.extend(size_protocol.problems(ctx))
     for it in pl:
         if not it.get("basis"):
             problems.append(f"plateau {it.get('id')}: no basis (why this window?)")
@@ -186,6 +222,8 @@ def register(ctx, force=False):
 
     payload = _freeze(dec, pl, items, sp, budget, ctx)
     payload["after_pilot"] = bool(pilots)
+    payload["input_artifacts"] = {str(p.relative_to(ctx.root)): sha_file(p)
+                                  for p in sorted(ctx.spec_dir.glob("*")) if p.is_file()}
     e = ledger.append(ctx, "anchors", payload)
     jdump(ctx.reports_dir / "register.json",
           {"status": PASS, "ledger_n": e["n"], "anchors": len(items), "plateau": len(pl)})

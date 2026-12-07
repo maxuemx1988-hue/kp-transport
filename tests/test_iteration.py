@@ -136,7 +136,9 @@ def test_full_report_includes_history_without_f1_regression(ctx):
     text = (ctx.reports_dir / "REPORT.md").read_text()
     assert "Correction and iteration archive" in text
     assert "cannot_attribute" in text
-    assert checks.f1(ctx)[0] == "PASS", checks.f1(ctx)
+    # A legacy, unregistered template is allowed to render diagnostic evidence,
+    # but must no longer pass exact-source provenance without producer-time seals.
+    assert checks.f1(ctx)[0] == "FAIL"
     assert checks.f2(ctx)[0] == "PASS"
 
 
@@ -170,7 +172,7 @@ def test_report_blocker_routes_next_to_iteration_archive(ctx, monkeypatch):
     monkeypatch.setattr(checks, "run_all", lambda _: {"stage": "report", "gates": [
         {"code": "T1", "status": "FAIL", "stage": "stats"}]})
     _, red, command, hint = next_script.next_action(ctx)
-    assert red and "iterate.py" in command and command.endswith(" start")
+    assert red and "iterate.py" in command and command.endswith(" auto")
     assert "11-auto-iteration.md" in hint
     iterate.start(ctx)
-    assert next_script.next_action(ctx)[2].endswith(" status")
+    assert next_script.next_action(ctx)[2].endswith(" auto")

@@ -148,6 +148,7 @@ def main(argv=None):
     ctx = Ctx(args.root).require_spec()
     res = collect(ctx, args.w, args.nconf, args.n_block, args.jobs)
     jdump(ctx.results_dir / "localization.json", res)
+    __import__("ledger").append(ctx, "localization", {"file": "results/localization.json"})
     print("localization: " + ", ".join(
         f"W={r['W']:.2f} xi={r['xi_min_sites']:.2f} sites L/xi={r['L_over_xi']:.2f}"
         for r in res["rows"]))

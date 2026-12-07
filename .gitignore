@@ -25,3 +25,7 @@ Thumbs.db
 logs/
 *.log
 *.out
+
+# editor/backup scratch
+*.bak
+*.bak-*

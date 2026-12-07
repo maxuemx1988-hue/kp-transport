@@ -49,16 +49,51 @@ def _velocity(lam, phi, V):
     return -2.0 * np.imag(num / den)
 
 
-def lead_selfenergy(H0, V, E, side="R", eps=1e-8):
-    """Retarded surface self-energy of a semi-infinite lead."""
+def surface_green_decimation(H0, V, E, eta=1e-6, side="R", tol=1e-12, max_iter=256):
+    """Sancho-Rubio decimation of a semi-infinite principal-layer surface GF.
+
+    This fallback is especially useful for a valid crystal cut with rank-deficient
+    H01, where the generalized QEP has infinite roots. eta is a numerical retarded
+    regulator and is recorded by principal_layer.py; it is not part of the device H.
+    """
+    H0 = np.asarray(H0, dtype=complex)
+    V = np.asarray(V, dtype=complex)
+    if H0.ndim != 2 or H0.shape[0] != H0.shape[1] or V.shape != H0.shape:
+        raise ValueError("surface decimation requires equal square H00/H01 matrices")
+    if side not in ("L", "R") or not np.isfinite(eta) or eta <= 0:
+        raise ValueError("surface decimation requires side L/R and finite eta>0")
+    alpha = V.copy() if side == "R" else V.conj().T.copy()
+    beta = V.conj().T.copy() if side == "R" else V.copy()
+    z = (complex(E) + 1j * float(eta)) * np.eye(H0.shape[0], dtype=complex)
+    bulk = H0.copy()
+    surface = H0.copy()
+    eye = np.eye(H0.shape[0], dtype=complex)
+    for _ in range(int(max_iter)):
+        g = sla.solve(z - bulk, eye, assume_a="gen")
+        alpha_g_beta = alpha @ g @ beta
+        beta_g_alpha = beta @ g @ alpha
+        surface += alpha_g_beta
+        bulk += alpha_g_beta + beta_g_alpha
+        alpha_new = alpha @ g @ alpha
+        beta_new = beta @ g @ beta
+        alpha, beta = alpha_new, beta_new
+        if sla.norm(alpha) + sla.norm(beta) <= tol * max(1.0, sla.norm(bulk), sla.norm(surface)):
+            result = sla.solve(z - surface, eye, assume_a="gen")
+            if not np.isfinite(result).all():
+                raise ValueError("surface decimation returned non-finite Green function")
+            return result
+    raise RuntimeError(f"surface Green-function decimation did not converge in {max_iter} iterations")
+
+
+def _qep_selfenergy(H0, V, E, side="R", eps=1e-8):
+    """Exact QEP self-energy; raise if its finite-mode basis is unusable."""
     H0 = np.asarray(H0, dtype=complex)
     V = np.asarray(V, dtype=complex)
     N = H0.shape[0]
     lam, phi = _qep(H0, V, E)
     if phi.shape[1] < N:
         raise RuntimeError(f"QEP found {phi.shape[1]} finite modes, need {N}: "
-                           f"the inter-block coupling V is singular. Use a coarser "
-                           f"block (larger p) or the Kwant backend.")
+                           "inter-block hopping is rank deficient")
     vel = _velocity(lam, phi, V)
     on_circle = np.abs(np.abs(lam) - 1.0) < 1e-6
     if side == "R":
@@ -68,7 +103,6 @@ def lead_selfenergy(H0, V, E, side="R", eps=1e-8):
     idx = np.where(keep)[0]
     if len(idx) != N:
         order = np.argsort(np.abs(lam) - 1.0)
-        # deterministic fallback: take the N most-decaying on the requested side
         idx = order[:N] if side == "R" else order[::-1][:N]
         if len(idx) != N:
             raise RuntimeError(f"cannot select {N} lead modes (got {len(idx)})")
@@ -79,9 +113,40 @@ def lead_selfenergy(H0, V, E, side="R", eps=1e-8):
     except np.linalg.LinAlgError as exc:
         raise RuntimeError(f"lead eigenvector matrix is singular ({exc}); "
                            f"the QEP is ill-conditioned at E={E}") from exc
+    if not np.isfinite(Pinv).all() or not np.isfinite(L).all():
+        raise RuntimeError(f"QEP modes are non-finite at E={E}")
     if side == "R":
-        return V @ P @ np.diag(L) @ Pinv
-    return V.conj().T @ P @ np.diag(1.0 / L) @ Pinv
+        sigma = V @ P @ np.diag(L) @ Pinv
+    else:
+        sigma = V.conj().T @ P @ np.diag(1.0 / L) @ Pinv
+    if not np.isfinite(sigma).all():
+        raise RuntimeError(f"QEP self-energy is non-finite at E={E}")
+    gamma = 1j * (sigma - sigma.conj().T)
+    gamma_values = sla.eigvalsh((gamma + gamma.conj().T) * 0.5)
+    if gamma_values.min(initial=0.0) < -1e-7 * max(1.0, float(np.max(np.abs(gamma_values), initial=0.0))):
+        raise RuntimeError(f"QEP selected non-retarded modes on side {side} at E={E}")
+    return sigma
+
+
+def lead_selfenergy_with_info(H0, V, E, side="R", eps=1e-8, decimation_eta=1e-6):
+    """QEP first, with documented Sancho-Rubio fallback for defective modal bases."""
+    try:
+        return _qep_selfenergy(H0, V, E, side, eps), {"method": "qep", "eta": 0.0}
+    except (np.linalg.LinAlgError, RuntimeError, ValueError, FloatingPointError) as qep_error:
+        gs = surface_green_decimation(H0, V, E, eta=decimation_eta, side=side)
+        V = np.asarray(V, dtype=complex)
+        coupling = V.conj().T if side == "L" else V
+        sigma = coupling @ gs @ coupling.conj().T
+        if not np.isfinite(sigma).all():
+            raise RuntimeError(f"QEP failed ({qep_error}); decimation self-energy is non-finite") from qep_error
+        return sigma, {"method": "sancho_rubio_decimation", "eta": float(decimation_eta),
+                       "qep_fallback_reason": f"{type(qep_error).__name__}: {qep_error}"}
+
+
+def lead_selfenergy(H0, V, E, side="R", eps=1e-8):
+    """Retarded surface self-energy; stable QEP with decimation fallback."""
+    sigma, _ = lead_selfenergy_with_info(H0, V, E, side, eps)
+    return sigma
 
 
 def propagating_modes(H0, V, E, side="R", eps=1e-6):
@@ -106,26 +171,20 @@ def propagating_modes(H0, V, E, side="R", eps=1e-6):
             "n": int(len(idx)), "side": side}
 
 
-def selfenergy_from(H0, V, E, Vc, side="R"):
-    """Self-energy of a lead whose interface hopping is *not* its own hopping.
+def selfenergy_from_with_info(H0, V, E, Vc, side="R"):
+    """Return (interface self-energy, solver method metadata).
 
-    `lead_selfenergy` gives Sigma0 = V g V^dag (right) or V^dag g V (left), i.e. the
-    coupling is the lead's own inter-cell hopping V.  When the contact bond Vc differs
-    (lead and central region are different materials, or the interface bond is a
-    declared mixture), the same surface Green's function gives
-
-        right: Sigma = Vc g Vc^dag = A Sigma0 A^dag,   A = Vc V^-1
-        left : Sigma = Vc^dag g Vc = A^dag Sigma0 A,   A = V^-1 Vc
-
-    which reduces to Sigma0 for Vc = V.  V must be invertible (a hopping matrix is);
-    if it is not, there is no way to separate g from Sigma and the CASE is refused
-    rather than silently using the lead's own coupling.
+    If Vc differs from the lead's own inter-cell hopping V, express the contact
+    through the lead surface Green function. This legacy transformation requires
+    invertible V; if V is singular, preserve honesty and refuse that contact setup.
     """
-    S0 = lead_selfenergy(H0, V, E, side)
+    S0, info = lead_selfenergy_with_info(H0, V, E, side)
     if Vc is None:
-        return S0
+        return S0, info
     V = np.asarray(V, dtype=complex)
     Vc = np.asarray(Vc, dtype=complex)
+    if Vc.shape == V.shape and np.allclose(Vc, V, rtol=1e-12, atol=1e-14):
+        return S0, info
     try:
         Vinv = np.linalg.inv(V)
     except np.linalg.LinAlgError as exc:
@@ -135,10 +194,21 @@ def selfenergy_from(H0, V, E, Vc, side="R"):
         ) from exc
     if side == "R":
         A = Vc @ Vinv
-        return A @ S0 @ A.conj().T
+        return A @ S0 @ A.conj().T, info
     A = Vinv @ Vc
-    return A.conj().T @ S0 @ A
+    return A.conj().T @ S0 @ A, info
+
+
+def selfenergy_from(H0, V, E, Vc, side="R"):
+    sigma, _ = selfenergy_from_with_info(H0, V, E, Vc, side)
+    return sigma
+
+
+def self_energies_with_info(H0, V, E, Vc=None):
+    left, left_info = selfenergy_from_with_info(H0, V, E, Vc, "L")
+    right, right_info = selfenergy_from_with_info(H0, V, E, Vc, "R")
+    return (left, right), {"left": left_info, "right": right_info}
 
 
 def self_energies(H0, V, E, Vc=None):
-    return (selfenergy_from(H0, V, E, Vc, "L"), selfenergy_from(H0, V, E, Vc, "R"))
+    return self_energies_with_info(H0, V, E, Vc)[0]

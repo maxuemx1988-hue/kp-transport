@@ -50,17 +50,20 @@ def budget_check(blocks, spec, n_w, nconf, per_config_s) -> dict:
     total = float(est.get("total_cpuh") or 0.0)
     factor = float(caps.get("factor") or 2.0)
     per_meas = per_config_s / 3600.0
+    ctx = Ctx(spec['_root'])
+    spent = ledger.ensemble_wall_s(ctx) / 3600.0
     need = per_meas * n_w * nconf
     reasons = []
     if per_reg > 0 and per_meas > per_reg * factor:
         reasons.append(f"pilot {per_meas:.4g} CPU-h/config exceeds the registered "
                        f"{per_reg:.4g} by more than x{factor}: update spec/budget.json "
                        f"(or cut nconf) before producing numbers")
-    if total > 0 and need > total * factor:
-        reasons.append(f"pilot projects {need:.3g} CPU-h for {n_w}x{nconf} configs but "
-                       f"only {total:.3g} CPU-h are registered")
+    if total > 0 and spent + need > total * factor:
+        reasons.append(f"spent {spent:.3g} plus pilot projection {need:.3g} hours "
+                       f"for {n_w}x{nconf} configs exceeds registered {total:.3g} x {factor:g}")
     return {"cpuh_per_config_registered": per_reg, "cpuh_per_config_pilot": per_meas,
-            "total_cpuh": total, "projected_cpuh": need, "n_w": n_w, "nconf": nconf,
+            "total_cpuh": total, "projected_cpuh": need, "spent_hours": spent,
+            "n_w": n_w, "nconf": nconf,
             "verdict": FAIL if reasons else PASS, "reasons": reasons}
 
 
@@ -75,16 +78,28 @@ def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry
     EF = float(sp["targets"]["energies"]["EF"])
     dis = sp["targets"].get("disorder") or {}
     kind = dis.get("kind", "scalar")
+    disorder_cfg = dict(dis)
     w_grid = [float(x) for x in (w_list or sp["targets"]["w_grid"])]
     nconf = int(nconf or _nconf(sp))
     seed_base = int((sp["targets"].get("ensemble") or {}).get("seed", 0))
     ops = S.operators(sp)
+    solver_cfg = sp['targets'].get('solver') or {}
+    backend = solver_cfg.get('backend', 'rgf')
+    if backend not in ('rgf', 'sparse'):
+        raise SystemExit('targets.solver.backend must be rgf or sparse')
+    eta = float(solver_cfg.get('eta', 1e-8))
+    contacts = rgf.sparse_contacts(blocks, EF) if backend == 'sparse' else None
+    def transmit(blocks, energy, disorder=None):
+        if backend == 'sparse':
+            return rgf.sparse_transmission(blocks, energy, eta=eta, disorder=disorder, contacts=contacts)
+        return rgf.transmission(blocks, energy, eta=eta, disorder=disorder)
     # pilot: two realizations at the middle of the W grid, discarded from the run
     pilot_w = float(w_grid[len(w_grid) // 2])
     tp = time.time()
     for i in range(2):
-        fn = D.make_disorder(kind, pilot_w, np.random.default_rng(seeds_for(seed_base, -1, 2)[i]), ops)
-        rgf.transmission(blocks, EF, disorder=fn)
+        fn = D.make_disorder(kind, pilot_w, np.random.default_rng(seeds_for(seed_base, -1, 2)[i]), ops,
+                              disorder_cfg=disorder_cfg, geometry=geo)
+        transmit(blocks, EF, disorder=fn)
     per_config_s = (time.time() - tp) / 2.0
     bget = budget_check(blocks, sp, len(w_grid), nconf, per_config_s)
     if bget["verdict"] == FAIL:
@@ -113,6 +128,7 @@ def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry
         data = {"kind": "ensemble", "label": label, "EF": EF, "g": g, "disorder": kind,
                 "geometry": geo.to_json(), "seed_base": seed_base,
                 "nconf": nconf, "w": [], "G": {}, "seeds": {}, "wall_s": 0.0,
+                "solver": {"backend": backend, "eta": eta},
                 "code_sha": __import__("common").code_sha(),
                 "physics_sha": __import__("common").physics_sha(),
                 "model_sha": sha_file(ctx.build_dir / "model.json")}
@@ -129,20 +145,23 @@ def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry
             if arr[ci] is None:
                 tasks.append((wi, W, ci, sd[ci]))
     t0 = time.time()
+    run_wall_s = 0.0
     if tasks:
         from joblib import Parallel, delayed
 
         def one(W, seed):
             rng = np.random.default_rng(seed)
-            fn = D.make_disorder(kind, float(W), rng, ops)
+            fn = D.make_disorder(kind, float(W), rng, ops,
+                                 disorder_cfg=disorder_cfg, geometry=geo)
             # G = g * T: g counts the degeneracy outside the spinor (see solve.clean)
-            return g * float(rgf.transmission(blocks, EF, disorder=fn))
+            return g * float(transmit(blocks, EF, disorder=fn))
 
         n_jobs = jobs or min(8, len(tasks))
         vals = Parallel(n_jobs=n_jobs, verbose=0)(delayed(one)(W, sd) for _, W, _, sd in tasks)
         for (_, W, ci, _), v in zip(tasks, vals):
             data["G"][f"{W:.6f}"][ci] = v
-        data["wall_s"] = float(data.get("wall_s") or 0.0) + (time.time() - t0)
+        run_wall_s = time.time() - t0
+        data["wall_s"] = float(data.get("wall_s") or 0.0) + run_wall_s
         jdump(path, data)
     data["w"] = [float(x) for x in w_grid]
     data["nconf"] = nconf
@@ -160,7 +179,8 @@ def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry
                                     "n_new": len(tasks), "complete": bool(done),
                                     "pilot_s_per_config": round(per_config_s, 4),
                                     "projected_cpuh": bget["projected_cpuh"],
-                                    "wall_s": round(data["wall_s"], 2)})
+                                    "wall_s": round(data["wall_s"], 2),
+                                    "run_wall_s": round(run_wall_s, 2)})
     ctx.log(f"ensemble{(' ' + label) if label else ''}: {len(tasks)} new, "
             f"{nconf} conf x {len(w_grid)} W at EF={EF}, "
             f"{data['wall_s']:.1f}s", tag="[ensemble] ")

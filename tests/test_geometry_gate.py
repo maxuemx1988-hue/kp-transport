@@ -141,9 +141,11 @@ def _rungs(case, rungs):
     p.write_text(json.dumps(data), encoding="utf-8")
 
 
-def test_g3_rungs_at_the_device_width_pass(tmp_path):
-    case = _case(tmp_path, 24.348)   # toy2band device is W=32
-    _rungs(case, ["L40W32", "L80W32", "L120W32"])
+def test_g3_paper_rungs_at_fixed_aspect_pass(tmp_path):
+    from test_size_protocol import paper_fixture
+    case = _case(tmp_path, 24.348)
+    _rungs(case, [])
+    paper_fixture(common.Ctx(case))
     status, detail, _ = checks.g3(common.Ctx(str(case)))
     assert status == common.PASS, detail
 
@@ -153,4 +155,4 @@ def test_g3_a_rung_at_another_width_fails(tmp_path):
     _rungs(case, ["L40W32", "L80W64"])
     status, detail, _ = checks.g3(common.Ctx(str(case)))
     assert status == common.FAIL, detail
-    assert "different device" in detail
+    assert 'paper' in detail

@@ -281,6 +281,7 @@ def main(argv=None):
         nk = NK_DEFAULT_3D
     res = collect(ctx, nk, args.sigma)
     jdump(ctx.results_dir / "fermi.json", res)
+    __import__("ledger").append(ctx, "fermi", {"file": "results/fermi.json"})
     msg = (f"fermi: {'PASS' if res['EF_in_band'] else 'FAIL'}  "
            f"dims={res['dims']} nk={res['nk']} "
            f"bands=[{res['band_min']:.3f}, {res['band_max']:.3f}] EF={res['EF']} "

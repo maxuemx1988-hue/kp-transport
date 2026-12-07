@@ -62,11 +62,13 @@ symmetry: {time_reversal: {broken: false}}   # 声明错误
 这不是失败，是"这个公式在这里不该被引用"——要断言就得注册正确的 `c_d` 作为锚点
 （`spec/anchors.json` 里 `delta_G` + 论文给的期望值）。
 
-> **注意操作（R10）。** `0.3651` 是 Lee-Stone 的**理论** UCF 值，不是任何论文的印刷数：
-> 注册时必须写 `kind: theory`（并且常常 `role: falsifier`——论文本身可能就在推翻它）。
+> **注意操作与注册语义（R10）。** `0.3651` 是 Lee-Stone 的**解析理论** UCF 值，不是任何
+> 论文的印刷数，也不是单个论文 CASE 的注册期望。它必须放在 `spec/theory_controls.json`
+> （`kind: theory`、`source`、`derivation`、`definition`），只作为独立控制；不能放进
+> `spec/anchors.json`，不能作为论文锚点 AGREE/DISAGREE，也不能单独使 CASE 完成。
 > 论文自己的 `ΔG` 往往是另一个**操作**（例如 Liu2014 是固定无序、扫 EF 的 rms），
-> 要注册成 `kind: paper` + verbatim `quote` + `from_claim`，`definition` 用
-> `delta_G.ef_sweep_clean_reference`（测于 `results/ef_sweep.json`）。
+> 必须注册成 `kind: paper` + verbatim `quote` + `from_claim`，`definition` 用
+> `delta_G.ef_sweep_clean_reference`（测于 `results/ef_sweep.json`），或保留图/表读数证据。
 > 两者不可混为一谈：把无序系综的 `delta_G` 当成"论文的 ΔG"，会被门 A4 判 NA。
 
 第 6 条不在上面的列表里，因为它只在有接触时出现：**`ΔG` 是涨落，接触会压低它**。

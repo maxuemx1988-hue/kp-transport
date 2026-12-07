@@ -18,7 +18,7 @@ import time
 from common import Ctx, SKILL_DIR, jdump, jload
 
 SPEC_FILES = ("model.yaml", "thresholds.json", "anchors.json", "plateau.json",
-              "sizes.json", "axes.json", "budget.json", "decisions.json", "extracted.json")
+              "sizes.json", "axes.json", "budget.json", "decisions.json", "extracted.json", "theory_controls.json", "task.json")
 
 
 def scaffold(into, case_id=None, force=False):

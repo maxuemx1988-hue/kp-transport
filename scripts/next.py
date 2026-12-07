@@ -13,13 +13,15 @@ import argparse
 
 import checks
 import ledger
-from common import BLOCKED, FAIL, INCOMPLETE, NA, PASS, Ctx
+from common import BLOCKED, FAIL, INCOMPLETE, NA, PASS, Ctx, jload
 
 CMD = {
     "none": "python3 {s}/scripts/init.py --into .",
     "spec": "python3 {s}/scripts/model.py --root .",
     "register": "python3 {s}/scripts/register.py --root .",
-    "build": "python3 {s}/scripts/wire.py --root .",
+    "build": "python3 {s}/scripts/principal_layer.py --root .",
+    "layers": "python3 {s}/scripts/symmetry_check.py --root .",
+    "symmetry": "python3 {s}/scripts/wire.py --root .",
     "wire": "python3 {s}/scripts/solve.py clean --root .",
     "clean": "python3 {s}/scripts/ensemble.py --root .",
     "ensemble": "python3 {s}/scripts/stats.py plateau --root .",
@@ -29,6 +31,7 @@ CMD = {
 }
 # A red gate that has its own producing script: print that script, not the next stage.
 GATE_CMD = {
+    "H1": "python3 {s}/scripts/principal_layer.py --root .",
     "B4": "python3 {s}/scripts/wire.py --root .",
     "M1": "python3 {s}/scripts/fermi.py --root .",
     "L1": "python3 {s}/scripts/localization.py --root .",
@@ -37,8 +40,10 @@ GATE_CMD = {
 }
 HINT = {
     "spec": "fill the four checklists in spec/model.yaml; the four gates C1-C4 name what is missing",
+    "build": "compile the paper model; then derive and certify its H00/H01 principal layer",
+    "layers": "inspect the physical geometry, H00/H01 reconstruction, edge termination, and QEP coupling rank",
+    "symmetry": "verify the declared symmetry class against the compiled Hamiltonian",
     "register": "register the anchors and the plateau window BEFORE producing numbers (R4)",
-    "build": "clean limit T = g*N_modes must be exact, otherwise the solver is wrong",
     "wire": "quasi-1D: subband edges and the quantised conductance staircase must agree (B4)",
     "clean": "the ensemble is the only producer of G; a curve is an ensemble, not a sample",
     "ensemble": "the plateau is judged inside the window registered in spec/plateau.json",
@@ -50,17 +55,66 @@ HINT = {
 def next_action(ctx):
     res = checks.run_all(ctx)
     stage = res["stage"]
+    if stage == "report":
+        import task_contract
+        if task_contract.completion(ctx, res)[0]:
+            from common import SKILL_DIR
+            return stage, [], f"python3 {SKILL_DIR}/scripts/audit.py --root . --complete-task", "Frozen task requirements met; unrelated diagnostic gates are not scientific acceptance."
     red = [g for g in res["gates"]
            if checks.STAGES.index(g["stage"]) <= checks.STAGES.index(stage)
            and g["status"] in (FAIL, INCOMPLETE, BLOCKED)]
     from common import SKILL_DIR
+    import pipeline
+    if pipeline.enabled(ctx):
+        events = ledger.entries(ctx)
+        if pipeline.pdf_required(ctx) and not pipeline.ocr_complete(ctx):
+            pdfs = sorted((ctx.root / 'sources').rglob('*.pdf'))
+            pdf = str(pdfs[0].relative_to(ctx.root)) if pdfs else 'sources/paper.pdf'
+            import shlex
+            return stage, red, f'python3 {SKILL_DIR}/scripts/pipeline.py --root . ocr --pdf {shlex.quote(pdf)}', 'Configured image OCR must cover the source PDF before model-1 interpretation.'
+        for phase in ('source', 'design'):
+            if not any(e['kind'] == 'model_decision' and e.get('phase') == phase
+                       and e.get('decision', {}).get('action') == 'proceed' for e in events):
+                return stage, red, f'python3 {SKILL_DIR}/scripts/pipeline.py --root . decide {phase}', 'Model 1 must interpret the source and design the model before numerical execution.'
+        phases = ['register', 'build', 'layers', 'symmetry']
+        import spec as S
+        sp = S.load(ctx.root)
+        if (sp['targets'].get('wire') or {}).get('enabled', True):
+            phases.append('wire')
+        import task_contract
+        mode = (task_contract.load(ctx) or {}).get('mode')
+        if mode != 'derivation':
+            phases += ['clean', 'backend']
+        if mode in task_contract.MEASURING_MODES:
+            phases += ['ensemble', 'stats']
+            if (jload(ctx.spec('sizes.json'), {}) or {}).get('rungs'):
+                phases.append('sizes')
+            if mode == 'ucf':
+                phases += ['rmt', 'wd']
+            phases.append('anchors')
+        phases.append('report')
+        for phase in phases:
+            runs = [e for e in events if e['kind'] == 'model_execution' and e.get('phase') == phase]
+            if runs:
+                if runs[-1]['returncode'] != 0:
+                    return stage, red, f'python3 {SKILL_DIR}/scripts/iterate.py --root . auto', 'Configured-model diagnosis required after a failed execution.'
+                continue
+            decisions = [e for e in events if e['kind'] == 'model_decision' and e.get('phase') == phase
+                         and e.get('decision', {}).get('action') == 'proceed']
+            if decisions:
+                try:
+                    pipeline.authorize(ctx, phase, decisions[-1]['n'])
+                    return stage, red, f"python3 {SKILL_DIR}/scripts/pipeline.py --root . run {phase} --decision {decisions[-1]['n']}", 'Execute the fixed trusted stage approved by model 1.'
+                except ValueError:
+                    pass
+            return stage, red, f'python3 {SKILL_DIR}/scripts/pipeline.py --root . decide {phase}', 'Ask model 1 for the phase decision; host executes and verifies only.'
     own = next((GATE_CMD[g["code"]] for g in red if g["code"] in GATE_CMD), None)
     cmd = (own or CMD.get(stage, "?")).format(s=SKILL_DIR)
     hint = HINT.get(stage, "")
     if red and (stage == "report" or any(g["status"] in (FAIL, BLOCKED) for g in red)):
         import iterate
         st = iterate.state(ctx)
-        action = "status" if st else "start"
+        action = "auto"
         cmd = f'python3 {SKILL_DIR}/scripts/iterate.py --root . {action}'
         if st and st["stopped"]:
             cmd = "cat reports/REPORT.md"

@@ -118,11 +118,13 @@ def run(ctx, E=None, params=None):
     except Exception as exc:  # noqa: BLE001
         out.update(status=BLOCKED, detail=f"kwant import failed: {type(exc).__name__}: {exc}")
         jdump(ctx.results_dir / "backend.json", out)
+        __import__("ledger").append(ctx, "backend", {"file": "results/backend.json", "status": out["status"]})
         ctx.log(f"backend: BLOCKED (kwant import: {type(exc).__name__})", tag="[backend] ")
         return out
     if len(a) != 2 or len(np.atleast_1d(geo.W)) != 1:
         out.update(status=BLOCKED, detail="this backend only knows 2D devices")
         jdump(ctx.results_dir / "backend.json", out)
+        __import__("ledger").append(ctx, "backend", {"file": "results/backend.json", "status": out["status"]})
         return out
     lat = kw.lattice.general([(a[0], 0.0), (0.0, a[1])], norbs=m.dim)
     sysb, onsite, hops, _ = _kwant_builder(kw, lat, m, geo, params)
@@ -154,6 +156,7 @@ def run(ctx, E=None, params=None):
                               "kwant takes the interface hopping from the central region's "
                               "boundary, i.e. leads.coupling: device"))
     jdump(ctx.results_dir / "backend.json", out)
+    __import__("ledger").append(ctx, "backend", {"file": "results/backend.json", "status": out["status"]})
     ctx.log(f"backend: kwant T={T_kw:.9f} vs rgf {T_ref:.9f} (rel {rel:.2e})", tag="[backend] ")
     return out
 

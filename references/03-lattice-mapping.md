@@ -1,6 +1,8 @@
 # 03 · 动量 → 格点：映射、几何、块结构
 
-这一步是把 H(k) 变成可以放进 RGF 的矩阵。三个常见错误，全都不会报错：
+这一步把 H(k) 或显式实空间晶格变成可放进 RGF 的矩阵。对直接给出 square/honeycomb 等晶格的论文，先由 `lattice.crystal` 声明平移矢量、基元坐标与键壳层，再运行 `principal_layer.py` 生成 H00/H01；禁止由晶格名称猜边界方向或键参数。完整输入约定见 `references/13-principal-layer-geometry.md`。
+
+三个常见错误，全都不会报错：
 
 1. 奇次幂写成 `cos`（丢掉 k → -k 的符号），
 2. 偶次幂写成 `cos`（小 k 极限差一个常数，能带整体平移到错位置），
@@ -44,6 +46,8 @@
 
 ## 3. 块结构与 RGF 约定
 
+`principal_layer.py` 在进入 wire/clean 前导出 H00/H01，并通过独立的三层实空间枚举检查块三对角重建。约定 `H[n,n+1] = H01`、`H[n+1,n] = H01†`。若使用真实晶格输入，结果还保存基元/轨道的物理坐标和边缘配位；H1 未通过时输运入口会阻断。详见 `references/13-principal-layer-geometry.md`。
+
 沿输运方向（x）把器件切成 L/p 个块，每块 p 层，横向 W 个格点，每个格点 dim 个轨道：
 
 ```
@@ -52,7 +56,7 @@ H_total = H0 ⊕ H0 ⊕ ... + V (相邻块) + V† (反向)
 
 约定（必须与 `rgf.py`、`leads.py` 一致）：
 
-- 块周期 `p = max|R_x|`，`L % p == 0`。
+- 块周期 `p = max(max|R_x|, lattice.crystal.principal_period_cells, 1)`，`L % p == 0`。
 - `H[i, i+1] = V`（块 i 到块 i+1 的耦合矩阵）。
 - 表面自能：`Sigma_L = V† g_L V`，`Sigma_R = V g_R V†`，`g` 是半无限链的表面格林函数。
 - 电导：`T = Tr[Gamma_L G Gamma_R G†]`，`Gamma_{L,R} = i(Sigma - Sigma†)`。

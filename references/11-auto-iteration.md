@@ -3,12 +3,174 @@
 ## Who executes
 
 The active agent follows this protocol automatically during a kp-transport task.
-It investigates, proposes bounded repairs, runs tools and verifies them; `iterate.py`
-archives state/evidence. The CLI is not a model runner or a background daemon.
+It sends task evidence/context to the default model `deepseek-v4.1-flash` through
+`scripts/model_call.py`, then executes and verifies bounded proposed repairs.
+`iterate.py auto` is the single orchestration entrypoint: it enters/resumes the
+archive session and calls the model, but it only *archives* the returned proposal
+(`begin`); it never executes a proposed command or patch. Model output is a
+proposal, never automatically executed.
+
+## Full-flow model decision entrypoint
+
+The host model is an executor/verifier, not the configured decision model. All main
+phases use model 1 from the shared key file through pipeline.py. The numerical
+scripts still perform the actual solves; the model interprets source evidence,
+proposes modeling/spec/code choices, authorizes phases and interprets results.
+
+```bash
+S=~/.pi/agent/skills/kp-transport/scripts
+python3 "$S/init.py" --into "$CASE"
+# Copy the source PDF into CASE/sources; no key/config in CASE.
+python3 "$S/pipeline.py" --root "$CASE" ocr --pdf sources/paper.pdf  # all pages
+python3 "$S/pipeline.py" --root "$CASE" decide source
+python3 "$S/pipeline.py" --root "$CASE" decide design --context sources/request.md
+# Host implements/reviews the model's plan, fills the frozen task/spec, then:
+python3 "$S/pipeline.py" --root "$CASE" decide register
+python3 "$S/pipeline.py" --root "$CASE" run register --decision N
+# For build/symmetry/wire/clean/backend/ensemble/stats/sizes/rmt/wd/anchors/report
+# and enabled optional analyses: decide PHASE -> review -> run PHASE --decision N.
+python3 "$S/pipeline.py" --root "$CASE" status
+python3 "$S/audit.py" --root "$CASE" --complete-task
+```
+
+N is the actual decision ledger position, never a handwritten approval. Input/evidence
+hashes expire an approval after changes. run executes only a fixed script allowlist,
+not model-generated commands. Source/design decisions must precede computations.
+D2 requires configured OCR page coverage, model-1 receipts and execution/output hashes;
+old CASEs without them remain INCOMPLETE. The main pipeline never uses model 2;
+iteration fallback state is separate. A model decision does not waive physical gates,
+user scope, compute budgets or review of changes. This protocol does not reconfigure
+the host Pi session model.
+
+## Model routing and failover
+
+Read configuration locally from `/public/home/maxue/RSI/kp-transport/key`. The file
+accepts `Base URL: ...`, `API Key: ...`, `model 1: deepseek-v4.1-flash`, and
+`model 2: gpt-6.1-sol` (ASCII or Chinese colons). Never put the key in messages,
+CASE archives, command arguments or source control. `--check-config` validates
+locally without exposing credentials or making a provider request. Missing keys
+are a configuration block, not a connection failure.
+
+For each iteration session, create a private working directory outside the CASE
+and use one persistent state path for every model call in that session. Build a
+JSON array of OpenAI-compatible messages containing the applicable skill rules,
+current audit, concise evidence, past actions and verified results. Include the
+conversation/iteration history on each request, including after failover: routing
+state deliberately stores neither prompts nor responses. Ask for a concise
+hypothesis, discriminator or patch proposal, not hidden deliberation.
+
+```bash
+S=~/.pi/agent/skills/kp-transport/scripts
+python3 "$S/model_call.py" --check-config
+# WORK is a private working directory for this iteration session, outside CASE.
+python3 "$S/model_call.py" --messages "$WORK/messages.json" \
+  --state "$WORK/model-state.json"
+```
+
+The client posts to `<Base URL>/chat/completions` with `stream: false` and an
+explicit output cap (`max_tokens`, default 4096). Per-attempt socket timeout is
+180 seconds by default: the gateway has been observed to delay even a short
+request for more than 60 seconds. Optional config lines `Timeout: 180` and
+`Max Tokens: 4096`, or CLI `--timeout` / `--max-tokens`, override these defaults.
+The timeout is a socket inactivity timeout, not a total wall-clock budget; long
+commands should run asynchronously with bounded monitoring by the host agent.
+Truncated responses (`finish_reason=length`) are explicitly rejected; increase
+the output cap or split the request rather than accepting a partial answer.
+Connection diagnostics record sanitized timeout/DNS/read categories and elapsed
+time, never raw server bodies or exception messages. Raw gateway fields such as
+`modelKey` and hidden reasoning are not included in CLI output.
+
+In iteration mode, model 1 is retried once; after two consecutive failed attempts,
+model 2 receives the same evidence/history and stays selected for the session.
+Count DNS/connect/TLS/read failures, timeouts, HTTP 408/429/5xx, truncated outputs,
+empty/malformed replies and schema-invalid proposals. A valid primary proposal resets
+the counter. Authentication/configuration failures stop without substitution.
+Physical gate FAIL and failed verification commands are diagnostic evidence, not
+model-call failure. One invocation has at most two primary attempts and one fallback;
+a failing fallback stops and remains selected. Main-flow mode allows no substitution. Image-OCR has its own configured fallback
+route and never uses the iteration model. Never replace a failed configured model by
+the host agent or reset state to evade the bound.
+
+Stdout is JSON with the actual requested model, content, usage and fallback flag.
+The state file records models, connection-failure counts and sanitized attempt
+statuses, never credentials or prompt/response bodies. Keep context and response
+artifacts private. Record the selected model, failover event and concise proposal
+in existing iteration notes where relevant; all tool execution, gate decisions,
+round limits and physical verification continue through the existing protocol.
 Do not stop at a red report if a cheap, authorized discriminator or software fix
 is available. Do not ask for permission for routine reversible implementation
 repairs within the requested task. Scientific input/registration decisions remain
 subject to the original CASE rules and the user's explicit authorization.
+
+## PDF / image OCR
+
+Use the independent OCR route for visual parsing of PDF page images, scans, formulas,
+tables and figure captions. The shared local config accepts
+`image ocr model 1: kimi-k3` and `image ocr model 2: gemini-3.8-flash`; the old
+single `image ocr model` field remains compatible and defaults to `kimi-k3`, with
+`gemini-3.8-flash` as fallback. OCR uses its own bounded primary/fallback state:
+empty, malformed, truncated, connection, 408/429 and 5xx failures get two primary
+attempts before switching to OCR model 2. Authentication and malformed-request
+errors (401/403/400) do not fail over; a missing model route (404) may switch to
+the configured OCR alternative. It never substitutes the iteration model. Use a distinct OCR state
+path and record the actual model in every page receipt.
+
+Render the selected PDF pages to PNG/JPEG with an available PDF renderer, retaining
+page numbers and crop coordinates. If no renderer is installed, report that
+dependency rather than pretending the PDF was inspected. Local text-layer
+extraction is allowed; visual recognition uses the configured OCR model. Build
+`ocr-messages.json` as an OpenAI-compatible multimodal message array, for example:
+
+```json
+[{"role":"user","content":[
+  {"type":"text","text":"Transcribe this paper page faithfully. Preserve equations, subscripts, superscripts, units and table columns; mark illegible text instead of guessing."},
+  {"type":"image_url","image_url":{"url":"data:image/png;base64,<base64 page image>"}}
+]}]
+```
+
+```bash
+python3 "$S/model_call.py" --task image-ocr \
+  --messages "$WORK/ocr-messages.json" --state "$WORK/ocr-state.json" --max-tokens 4096
+```
+
+For Kimi OCR, the CLI sends `thinking: {type: disabled}` to reserve output for
+the transcription; the Gemini fallback does not receive this Kimi-specific field.
+Start with a single page or verified crop; split dense pages when needed and retain
+the page/crop locator. Do not recover an empty final answer by exposing
+`reasoning_content`.
+
+The URL must contain real image data or an accessible image URL, not a local PDF
+path. Keep page images, locators and original OCR output as source evidence.
+Verify transcription against the image before promoting quotes/values to
+`spec/extracted.json`; model output alone does not establish a verified citation.
+Never put API keys in multimodal messages or OCR artifacts.
+
+## Automatic orchestration entrypoint
+
+Use `python3 scripts/audit.py --root CASE --auto` (equivalently `iterate.py --root
+CASE auto`) at CASE entry and after each failed audit. This command runs `enter`,
+starts/resumes only an eligible session, and when reached blockers exist requests
+one concise JSON proposal from the configured iteration model via the same
+persistent model state in a private working directory outside the CASE. It
+archives the proposal through `begin` and returns; it **never executes
+model-suggested commands or patches**. If `task_contract.completion()` already
+holds for the frozen task, it returns `task_complete` and calls no model -- report
+stage INCOMPLETE gates that the task mode does not require must not open a session.
+The active agent must review the proposal, execute a cheap authorized discriminator
+through `iterate.py run`, then apply/verify any permitted repair and close the
+round. Missing configuration, stopped sessions, pending rounds, and exhausted
+budgets are explicit non-call outcomes. Do not create a new model state path during
+a session. The agent still owns scientific judgment and final audit/report checks.
+
+`audit --auto --json` emits one object `{\"audit\": ..., \"auto\": ...}`; regular
+`audit --json` keeps its existing schema. Do not combine `--auto` with `--target`,
+`--complete-task`, or `--next`. Exit zero means progression (`continue_pipeline`,
+`task_complete`, `finish_round`, `proposal_archived`); model/config errors, invalid
+proposals, stopped sessions and exhausted limits return nonzero. A proposal is not
+scientific acceptance. Prompts include bounded JSON/YAML summaries and source hashes
+from the allowlisted CASE evidence files (recent ledger events, anchors, window,
+extracted quotes and relevant results); truncation is explicit. Never add keys/config
+files to that allowlist.
 
 ## Task loop
 
@@ -23,14 +185,16 @@ subject to the original CASE rules and the user's explicit authorization.
    still require agent review. Do not inspect only the already-red gates.
    Classify each issue: software defect, configuration mismatch, environment,
    missing evidence/budget, or possible physical disagreement.
-3. Run `iterate.py --root CASE enter` at task entry and after a failed audit.
-   It automatically starts a session for reached FAIL/BLOCKED gates (or a report
-   with missing evidence), leaves routine pipeline progress alone, and never
-   silently reopens a stopped session. Default limits: three proposed rounds, two
-   consecutive no-progress/reverted rounds. Also obey the CASE compute budget.
-4. Before changing anything, archive a single testable hypothesis, expected
-   effect, cheap discriminator, affected scope, rollback and evidence pointers.
-   Root cause is a hypothesis until the discriminator supports it.
+3. Run `iterate.py --root CASE auto` at task entry and after a failed audit.
+   It automatically starts/resumes an eligible session and asks the configured
+   model for one proposal only when reached FAIL/BLOCKED gates exist (or a report
+   has missing evidence). The proposal is archived automatically; no proposed
+   command or patch is executed. Routine pipeline progress is left alone and a
+   stopped session is never silently reopened. Default limits: three proposed
+   rounds, two consecutive no-progress/reverted rounds. Also obey the CASE budget.
+4. Review the archived proposal, then before changing anything run the cheapest
+   decisive discriminator and preserve a falsifiable hypothesis, expected effect,
+   affected scope and rollback. Root cause remains hypothetical until supported.
 5. Run the cheapest decisive experiment through `iterate.py run --timeout SECONDS
    -- executable args...`. Commands are direct argv (no implicit shell), chosen by
    the agent within task authorization, not read from a note. It captures stdout,
@@ -51,7 +215,21 @@ subject to the original CASE rules and the user's explicit authorization.
    duplicate hypothesis/discriminator/evidence/source attempts are refused across
    sessions; present genuinely new evidence rather than replaying the same round.
    If the hypothesis fails, revert only your own change and record the rejection.
-8. Repeat on new evidence, within limits. Stop on one of the conditions below,
+8. Before delivery, run report.py with its default figure generation. Inspect
+   reports/figures.json and reports/figure_check.json: every available result
+   needs its standard images, with readable PNGs and matching image/data/code
+   hashes. --no-figures may only reuse a verified complete set; it must not
+   bypass missing images. MISSING_DATA and NOT_REQUESTED explain absent analyses
+   as one plot per PNG with the exact listed names; a montage, contact sheet or
+   other composite is not a deliverable, and an unregistered PNG in the CASE
+   figures directory fails F5. Project-level index images stay under reports/ and
+   never reuse a standard figure name. F5 recomputes
+   this check during audit, including report image links; saved PASS is not
+   sufficient. Custom summary images do not replace the per-CASE standard set.
+   Deliver per-CASE REPORT.md, number registry, gates and iteration archive;
+   multi-CASE DOI projects also need a top-level REPORT.md linking the complete
+   reports, derivation and figures with source/ledger mappings for summary values.
+9. Repeat on new evidence, within limits. Stop on one of the conditions below,
    archive the conclusion, generate REPORT.md, then audit the generated report.
    If that audit exposes a new software/report defect, open a bounded continuation
    session rather than claiming completion. Update memory after verified lessons.
@@ -109,10 +287,10 @@ python3 "$S/iterate.py" --root "$CASE" begin --note proposal.json
 # Run discriminator, then scoped repair; capture post-edit checks:
 python3 "$S/iterate.py" --root "$CASE" run --timeout 60 -- python3 -m pytest /path/to/tests -q
 python3 "$S/iterate.py" --root "$CASE" end --note outcome.json --outcome improved
-python3 "$S/report.py" --root "$CASE" --no-figures
+python3 "$S/report.py" --root "$CASE"
 python3 "$S/audit.py" --root "$CASE" --target report
 python3 "$S/iterate.py" --root "$CASE" stop --reason cannot_attribute --note conclusion.json
-python3 "$S/report.py" --root "$CASE" --no-figures
+python3 "$S/report.py" --root "$CASE"
 python3 "$S/audit.py" --root "$CASE" --target report
 ```
 
@@ -147,3 +325,41 @@ report admission requires F4 PASS/NA. Reports remain generatable with open-sessi
 warnings for diagnosis, but are not accepted. F4's INCOMPLETE caused only by the
 current open session can be closed by `stop`; all other successful-stop conditions
 are still checked. Re-audit the final report after closing.
+
+## Optional model-2 second opinion (opt-in, not default)
+
+Default routing is unchanged: model 1 diagnoses physical FAILs and model 2 only takes
+over after two consecutive model-1 *call* failures. A physical FAIL alone never moves
+the session to model 2.
+
+For a narrow class of blockers an explicit second opinion is allowed. It is opt-in and
+bounded; it is not a replacement for model 1 and it never changes a scientific
+commitment:
+
+- **Eligible blockers**: software/report/provenance gates only (`F1`, `F2`, `F3`, `F5`,
+  `D2`, stale-code diagnostics). Scientific/scope blockers (empty pre-registered
+  `plateau.json`, task-contract mode/`deferred_to`, anchors, geometry, budget) are not
+  eligible: a second language model cannot decide them, and routing them would invite
+  model shopping.
+- **Eligibility**: a prior iteration round must have ended `no_progress` or `reverted`
+  (model 1 stalled) and the CASE must not already have used its second opinion.
+- **Cap**: at most one model-2 proposal per CASE, counted from `iteration_begin`
+  events whose `note.model` is the configured model 2.
+- **Mechanics**: start a NEW iteration session (never silently reopen a stopped one)
+  whose configured primary is model 2; archive exactly one proposal; return to the
+  host. The session's `primary` is recorded as model 2 in the ledger, so reports and
+  reviews must label it as a second opinion, not the main-flow decision model.
+- **Arbitration**: the host must run a deterministic discriminator through
+  `iterate.py run`, then `end`/`stop`. Model output is a hypothesis; the captured
+  command is the arbiter. Do not apply a model-2 proposal without a captured
+  verification, and do not let it touch anchors, the plateau window, thresholds,
+  budget, geometry or `g`.
+- **Evidence from the hyypaper2 batch**: one second opinion correctly diagnosed stale
+  report/figures and regenerating fixed `F2`/`F5` (real improvement); another produced
+  a plausible but falsified hypothesis (iteration-history numbers) that a read-only
+  check rejected. Net: useful for report/provenance work, not for scientific or
+  compute-limited blockers. Treat it as a candidate tool, not a default.
+
+A batch-level helper may implement this gate (`second_opinion.py <CASE> --dry-run`
+prints eligibility); it must derive the model-2 config from the shared key at runtime
+and remove it afterwards, never storing a second key copy.

@@ -299,7 +299,9 @@ def test_expectation_mismatch_is_t3(tmp_path):
 def test_size_ladder_sweeps_the_windows_W_per_rung(tmp_path, monkeypatch):
     """Each rung is a full W sweep, not one hand-picked W (R10, references/06)."""
     ctx = _ws_with_window(tmp_path, w=(1.25, 1.30, 1.35))
-    scales = {"L24W32": 0.45, "L40W32": 0.38, "L60W32": 0.37}
+    from test_size_protocol import paper_fixture
+    paper_fixture(ctx)
+    scales = {'L40W32': .45, 'L80W64': .38, 'L120W96': .37}
 
     def fake_run(ctx_, w_list=None, nconf=None, resume=True, jobs=None,
                  label="", geometry=None, pilot=False):
@@ -309,12 +311,16 @@ def test_size_ladder_sweeps_the_windows_W_per_rung(tmp_path, monkeypatch):
         rng = np.random.default_rng(sum(map(ord, label)))
         for W in w_list:
             data["G"][f"{W:.6f}"] = list(3.0 + scales[label] * rng.standard_normal(n))
+        common.jdump(ctx_.results_dir / f'ensemble_{label}.json', data)
         return common.PASS, data
 
     monkeypatch.setattr(ST.E, "run", fake_run)
     _, out = ST.sizes(ctx)
     assert out["w"] == [1.25, 1.30, 1.35]
-    assert [r["label"] for r in out["rows"]] == ["L24W32", "L40W32", "L60W32"]
+    assert [r['label'] for r in out['rows']] == ['L40W32', 'L80W64', 'L120W96']
+    # The smallest synthetic rung intentionally disagrees with the paper
+    # fixture; convergence of the two larger sizes does not excuse that mismatch.
+    assert out['paper_curve']['status'] == 'FAIL'
     for r in out["rows"]:
         assert len(r["per_w"]) == 3                 # the full window, every rung
         assert r["delta"] is not None and r["mean"] is not None
@@ -357,6 +363,8 @@ def test_loosening_a_tolerance_after_the_numbers_is_a_failure(tmp_path):
     spec["meta"]["source"] = {"locator": "synthetic", "verified": False}
     (tmp_path / "spec" / "model.yaml").write_text(yaml.safe_dump(spec), encoding="utf-8")
     ctx = common.Ctx(str(tmp_path))
+    from test_task_contract import ready
+    ready(ctx)
     R.register(ctx)
 
     def p7():

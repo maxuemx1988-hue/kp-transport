@@ -4,10 +4,10 @@
     python3 scripts/audit.py --target clean  # may we produce a clean number?
     python3 scripts/audit.py --next          # what is the one next action?
 
-Admission rule (deliberately strict, R3): every gate belonging to a *strictly
-earlier* stage must be PASS or NOT_APPLICABLE.  INCOMPLETE blocks (we did not
-finish the check), FAIL blocks, BLOCKED_ENV blocks unless the gate is optional
-(today only the second backend Q1).  A gate may not be "assumed fine".
+Stage entry checks strictly earlier stages. Final --target report checks every
+stage including all report outputs. --complete-task uses the frozen task scope.
+INCOMPLETE/FAIL block; full-pipeline optional backend environment exceptions do
+not turn a required solver-validation task into success.
 """
 from __future__ import annotations
 
@@ -24,7 +24,9 @@ NEXT = {
     "none": "python3 scripts/init.py --into .",
     "spec": "python3 scripts/model.py --root .   # compile, then re-audit",
     "register": "python3 scripts/register.py --root .",
-    "build": "python3 scripts/wire.py --root .",
+    "build": "python3 scripts/principal_layer.py --root .",
+    "layers": "python3 scripts/symmetry_check.py --root .",
+    "symmetry": "python3 scripts/wire.py --root .",
     "wire": "python3 scripts/solve.py clean --root .",
     "clean": "python3 scripts/ensemble.py --root .",
     "ensemble": "python3 scripts/stats.py plateau --root .",
@@ -51,14 +53,16 @@ def table(res: dict) -> str:
     return "\n".join(lines)
 
 
-def admit(res: dict, target: str) -> tuple[bool, list[str]]:
+def admit(res: dict, target: str, *, final: bool | None = None) -> tuple[bool, list[str]]:
+    """Entry checks preceding stages; report is final by default, checks all gates."""
     if target not in checks.STAGES:
         return False, [f"unknown stage {target!r}; choose from {checks.STAGES}"]
     ti = checks.STAGES.index(target)
+    final = target == 'report' if final is None else final
     bad = []
     for g in res["gates"]:
         gi = checks.STAGES.index(g["stage"])
-        if gi >= ti and not (target == "report" and g["code"] == "F4"):
+        if gi > ti or (gi == ti and not final):
             continue
         if g["status"] in (PASS, NA):
             continue
@@ -73,14 +77,32 @@ def main(argv=None):
     ap.add_argument("--root", default=None)
     ap.add_argument("--target", "--target-stage", dest="target", default=None,
                     help="stage to be admitted to (e.g. clean, ensemble, report)")
+    ap.add_argument('--entry', action='store_true', help='check entry to --target (earlier stages only)')
+    ap.add_argument('--complete-task', action='store_true', help='final acceptance against frozen task contract')
     ap.add_argument("--next", action="store_true", help="print the single next action")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--no-write", action="store_true")
+    ap.add_argument("--auto", action="store_true",
+                    help="after the gate table, run iterate.auto (may call the configured "
+                         "model once) and print its bounded action")
     a = ap.parse_args(argv)
+    if a.entry and (not a.target or a.complete_task):
+        ap.error('--entry requires --target and cannot combine with --complete-task')
+    if a.auto and (a.target or a.complete_task or a.next):
+        ap.error('--auto cannot combine with --target, --complete-task or --next')
     ctx = Ctx(a.root).require_spec()
     res = checks.run_all(ctx)
     # gates.json is owned by report.py: it is the snapshot the report was built from,
     # so F2 can tell a hand-edited report from a stale one.  audit only reads it.
+    if a.auto:
+        import iterate
+        out = iterate.auto(ctx)
+        if a.json:
+            print(json.dumps({"audit": res, "auto": out}, ensure_ascii=False, indent=2))
+        else:
+            print(table(res))
+            print(json.dumps(out, ensure_ascii=False, indent=2))
+        return iterate.auto_exit_code(out)
     if a.json:
         print(json.dumps(res, indent=2, ensure_ascii=False))
     elif a.next:
@@ -88,8 +110,13 @@ def main(argv=None):
         print(next_script.next_action(ctx)[2])
     else:
         print(table(res))
+    if a.complete_task:
+        import task_contract
+        ok, bad = task_contract.completion(ctx, res)
+        print(('COMPLETE task' if ok else 'INCOMPLETE task:\n  ' + '\n  '.join(bad)))
+        return 0 if ok else 1
     if a.target:
-        ok, bad = admit(res, a.target)
+        ok, bad = admit(res, a.target, final=False if a.entry else None)
         if ok:
             print(f"\nADMIT {a.target}")
             return 0

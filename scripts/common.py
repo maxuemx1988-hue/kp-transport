@@ -19,15 +19,15 @@ from pathlib import Path
 PASS, FAIL, INCOMPLETE, NA, BLOCKED = "PASS", "FAIL", "INCOMPLETE", "NOT_APPLICABLE", "BLOCKED_ENV"
 
 #: scripts whose bytes decide whether two numbers came from "the same code"
-PRODUCERS = ("common.py", "spec.py", "model.py", "discretize.py", "device.py", "leads.py",
+PRODUCERS = ("common.py", "spec.py", "model.py", "lattice_geometry.py", "principal_layer.py", "discretize.py", "device.py", "leads.py",
              "rgf.py", "kwant_backend.py", "solve.py", "ensemble.py", "ef_sweep.py", "sweep.py",
              "stats.py", "predict.py", "loclen.py", "plots.py", "report.py")
 
 # The subset that can move a number in results/*.json.  Editing a report template or
 # a gate must not invalidate a physics result (that would train people to ignore the
 # staleness warning); editing the solver must.
-PHYSICS = ("common.py", "spec.py", "model.py", "discretize.py", "device.py", "leads.py",
-           "rgf.py", "solve.py", "ensemble.py", "stats.py", "predict.py")
+PHYSICS = ("common.py", "spec.py", "model.py", "lattice_geometry.py", "principal_layer.py", "discretize.py", "device.py", "leads.py",
+           "rgf.py", "solve.py", "ensemble.py", "stats.py", "predict.py", "size_protocol.py")
 
 HERE = Path(__file__).resolve().parent
 SKILL_DIR = HERE.parent

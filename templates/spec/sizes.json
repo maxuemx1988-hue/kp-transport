@@ -1,9 +1,7 @@
 {
-  "_comment": "Three rungs, same disorder-seed base, same EF: only L changes (the transverse W may grow with L when the paper's device is square, but then say so — the tablet reports both). Each rung is a FULL W=plateau sweep: the window comes from spec/plateau.json unless overridden by `w` here. Delta G(L) is then a statement about the plateau amplitude, reported as (L, <G>, Delta G) at every W, not at one hand-picked W.",
-  "rungs": [
-    "L24W32",
-    "L40W32",
-    "L60W32"
-  ],
-  "_w": "optional explicit disorder W list; default = the registered plateau window"
+  "_comment": "No default size ladder. Extract the complete paper size series (named axes, unit cells, verbatim quote and locator) into extracted.json, then run size_protocol.py --root CASE --claim CLAIM before registration. All physical aspect ratios must stay fixed; add same-size numerical paper_curves with source hashes and preregistered uncertainty. Missing paper sizes or curves is INCOMPLETE, not an invented ladder.",
+  "source_claim": null,
+  "rungs": [],
+  "w": [],
+  "paper_curves": []
 }

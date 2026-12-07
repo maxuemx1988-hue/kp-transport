@@ -1,14 +1,14 @@
 ---
 name: kp-transport
 description: 从论文的低能有效哈密顿量（k·p 多项式 / 紧束缚参数）推导可计算的紧束缚格点模型，再求解量子输运电导（透射、量子化台阶、无序系综 ⟨G⟩(W)）与电导涨落（UCF 振幅 δG、P(s)、平台与尺寸收敛），并以门禁保证每个数字可核验、可追溯。当任务涉及「把 k·p 参数映射成 TB 模型」「RGF/Kwant 求解电导与台阶」「无序系综与 UCF 涨落」「结果对不上要归因」时使用。入口 A（已有 tb 模型）与入口 B（只有 k·p 多项式）都覆盖；不适用于纯解析推导或实验数据处理。
-version: 1.2.1
+version: 2.4.0
 ---
 
 # kp-transport
 
 把论文的**低能有效哈密顿量与参数**（k·p / 紧束缚）推导成**紧束缚格点模型**，
 再解出一串**可核验**的**电导与电子涨落**数字：`spec/` 是唯一入口，
-`scripts/` 是流水线，`reports/ledger.jsonl` 是不可篡改的历史，47 道门禁是准入。
+`scripts/` 是流水线，`reports/ledger.jsonl` 是不可篡改的历史，门禁是准入（计数见 `scripts/facts.py`）。
 
 核心主张只有一句：**任何写进报告的物理数字，都必须能回答"谁算的、用哪份代码、在哪个
 时刻、和哪个事前注册的期望比过"。** 回答不了的数字不写。
@@ -20,18 +20,21 @@ version: 1.2.1
 | 文件 | 作用 |
 |---|---|
 | `references/01-checklists.md` | **四张清单**：基矢 / H0(k) / 对称性破缺与外场 / 动量→格点与几何 |
-| `references/08-gates.md` | 47 道门禁的完整表，红了先查这里 |
+| `references/13-principal-layer-geometry.md` | square/honeycomb/自定义晶格 → H00/H01 与 H1 检查 |
+| `references/08-gates.md` | 门禁完整表（计数由 facts.py 输出），红了先查这里 |
 | `VERSION` | 与本文 frontmatter 的 `version` 必须一致（`scripts/facts.py` 会报） |
 
-## 1 · 九阶段流水线
+## 1 · 十一阶段流水线
 
 ```bash
 S=~/.pi/agent/skills/kp-transport/scripts
 python3 $S/init.py --into <CASE>          # 复制 spec/ 模板
 cd <CASE>
-python3 $S/register.py                    # register : 冻结锚点/窗口/预算（在算之前！）
+# 先填写 spec/task.json：原请求、任务模式、参数/EF/几何覆盖、交付物与排除项
+python3 $S/register.py                    # register : 冻结任务/锚点/窗口/预算（在算之前！）
 python3 $S/model.py                       # build    : spec -> build/model.json
-python3 $S/symmetry_check.py              # build    : 声明的对称类 == H(k) 真实对称类
+python3 $S/principal_layer.py             # layers   : 由晶格/跃迁生成并核验 H00/H01
+python3 $S/symmetry_check.py              # symmetry : 声明的对称类 == H(k) 真实对称类
 python3 $S/wire.py                       # wire     : 准一维子能带 + 电导台阶（门 B4）
 python3 $S/fermi.py                       # clean    : 可选：DOS/费米面预览（门 M1）
 python3 $S/solve.py clean                 # clean    : T = g*N_modes 必须精确成立
@@ -40,7 +43,7 @@ python3 $S/localization.py                # clean    : 可选：xi(W)（门 L1�
 python3 $S/ensemble.py --pilot            # clean    : 只测速，不产生任何结果数字
 python3 $S/ensemble.py --jobs 8           # ensemble : G(W, config)，可恢复
 python3 $S/stats.py plateau               # stats    : ⟨G⟩, ΔG, 四个判定
-python3 $S/stats.py sizes --jobs 8        # stats    : 3 档 L 的收敛
+python3 $S/stats.py sizes --jobs 8        # stats    : 完整论文尺寸、固定长宽比、逐 W/T5 数值曲线对照
 python3 $S/predict.py rmt                 # predict  : UCF 预言 vs 实测
 python3 $S/predict.py wd                  # predict  : P(s) 的 KS 分类
 python3 $S/scan.py --jobs 8               # ensemble : 可选：spec/axes.json 的多轴扫描（门 X1）
@@ -50,12 +53,83 @@ python3 $S/audit.py --target report       # 准入：全绿才算签收
 python3 $S/review_html.py --root .        # 可选：给专家的自包含 HTML（图内嵌、原文对照）
 ```
 
+论文直接给出 square/honeycomb 等实空间晶格时，在 `lattice.crystal` 声明超胞矢量、基元位置和跃迁壳层；`principal_layer.py` 先导出并重建校验 H00/H01，H1 通过后才能进入 wire/clean/ensemble。仅有 k·p 或显式 hoppings 的模型也会获得代数主层证书，但不标成已验证原子几何。输入示例与限制见 `references/13-principal-layer-geometry.md`。
+
 `python3 $S/next.py` 永远只给一条下一步（有红门先修红门）。
-`audit.py --json` 给机器可读状态；`audit.py --target clean|ensemble|stats|report` 做阶段准入。
+`audit.py --json` 给机器可读状态。`--target clean --entry` 检查阶段入口；
+`--target report` 是包括目标阶段全部门禁的最终流水线验收；
+`--complete-task` 按冻结任务类型验收，不能把诊断通过冒称 UCF 结论。
+新 CASE 必须填写 `spec/task.json`，草稿不能注册；D1 校验实际覆盖与冻结哈希。
+任务类型：`derivation`、`solver_validation`、`conductance_curve`、`ucf`。
+模式要按**论文的结论**选，不按哪个最快 COMPLETE：只要源论文有定量的电导/涨落结论
+（`ΔG`、平台、`G(W)`），就必须用 `conductance_curve`/`ucf`。已注册 `kind: paper` 的
+涨落锚点（`delta_G` 等）时，D1 会拒绝 `derivation`/`solver_validation` 模式；
+且被测模式的完成验收会强制要求 `A1–A4`（锚点确实比对过）和 `T1`（窗口确实平）。
+设备为方形 `L/W≈1` 时 `T2/R2` 只能 NA，故用 `conductance_curve`（只声称论文锚定的
+平台，不声称 RMT 普适性），不要用“先写成 derivation”回避。详见 §1 与
+`references/12-task-acceptance-provenance.md`。
+注册后不能缩减任务，历史无契约 CASE 保持 INCOMPLETE，不事后补写为已授权范围。
+多个 CASE 先在项目根 `project.json` 列出全部分支，填写各 CASE task 后，
+用 `task_contract.py --project ROOT --register-project` 在 CASE 注册前冻结项目覆盖。
+`task_contract.py --project ROOT` 逐 CASE 验收，删减项目分支不能变成完成。
+先读 `references/12-task-acceptance-provenance.md` 的任务示例与兼容策略。
 
-### 自动纠错与迭代（由当前 agent 执行）
+### 目录与命名（强制）
 
-**调用本 skill 即执行有界的自主诊断/修复循环，不要在第一次 FAIL 报告处直接结束。**
+- **一篇论文一个项目根目录**，放在 `/public/home/maxue/ucf/` 下（用户在任务里另行指定根目录时从其指定）。
+- 目录名**优先取论文 DOI**：把 `/` 转写为 `_`，例如 `10.1103/PhysRevB.96.134201`
+  → `10.1103_PhysRevB.96.134201`。**没有 DOI 时用文献标题**（去空格/标点，可保留
+  年份或第一作者短名；同一标题重复则加分支后缀）。
+- 同一篇论文的多个分支放 `cases/<branch>/` 子目录；项目根放 `project.json` 与顶层
+  `REPORT.md`。CASE 子目录名描述分支（如 `weyl-A2`、`nodal-B1.5`），不再重复 DOI。
+- 目录已存在时**不覆盖、不改写历史**：新契约版本放进新的 CASE 子目录，旧 CASE 原样
+  保留（历史无契约 CASE 记 INCOMPLETE，不追溯补写）。
+
+### 默认模型与故障接管
+
+**全流程决策必须使用配置中的 model 1，不能用宿主模型默默替代。** 路由配置唯一来源为
+`/public/home/maxue/RSI/kp-transport/key`（Base URL、API Key、model 1、model 2、image ocr model 1、image ocr model 2）。
+model 1 当前为 `deepseek-v4.1-flash`，由 `pipeline.py decide` 决定源文解释、建模/代码/spec 方案、
+各计算阶段及最终报告结论。宿主 agent 负责传递证据、执行固定工具、审核并落实方案与检查事实；
+不得把“宿主就是 GPT”说成 model 2 接管，也不能省略 model 1 调用。程序数值求解仍由 Python/Kwant/RGF 执行。
+
+新任务模板 `model_routing.required=true`。先 `pipeline.py ocr`，再依次 `decide source`、
+`decide design`；按 model 1 方案编写/核验输入后，对每个阶段 `decide PHASE`，取得 `n` 后
+`pipeline.py run PHASE --decision N`。run 只运行固定白名单脚本，禁止直接执行生成的 shell/补丁。
+输入/结果变化会使批准过期；决定不得重复使用。D2 检查 OCR、model 1 决策、执行及产物哈希。
+旧 CASE 不补调用记录冒充全流程；D2 INCOMPLETE 是历史限制。完整入口见 references/11。
+
+自纠错/自迭代使用独立路由状态：model 1 连续两次连接/服务失败、截断、空/无效响应或
+无效提案后自动由配置中的 model 2（当前 `gpt-6.1-sol`）接手，该会话保持备用模型。
+鉴权/配置错误明确阻塞；物理 FAIL、子进程报错本身不算模型调用失败，先由配置模型诊断。
+主流程不会因为自迭代切换而改用 model 2；主流程/OCR/每个迭代会话状态独立，同一会话不得重置失败计数。
+密钥不进入 prompt、CASE 或日志；配置缺失不得声称已调用。
+
+### PDF 解析与图像 OCR
+
+PDF 页面图像、扫描页、公式、表格和图注的视觉识别使用独立的双模型 OCR 路由。
+配置文件中的 `image ocr model 1: kimi-k3` 是主模型，`image ocr model 2: gemini-3.8-flash`
+是 OCR fallback；兼容旧的单字段 `image ocr model`，fallback 默认使用 `gemini-3.8-flash`。
+先调用 OCR model 1；空/非法/截断响应、连接错误和 HTTP 408/429/5xx 按 bounded failover
+重试两次后切换 OCR model 2。认证/配置错误不切换，两个 OCR 模型均失败时整页阻断。
+调用 `scripts/model_call.py --task image-ocr`；将 PDF 目标页渲染为图像，以多模态
+`image_url` 消息提交，不能把 PDF 文件路径当作图像传给接口。
+OCR 使用独立状态文件，不与自迭代共用；fallback 只属于 OCR 路由，不接管主流程 model 1
+或 iteration model 2。receipt 记录实际使用的 OCR 模型及两个 OCR 路由模型。
+Kimi OCR 默认关闭 thinking，显式限制输出为 4096 tokens；单次 socket 超时默认
+180 秒。可用 `--max-tokens` / `--timeout` 调整，截断输出不得当成完整转录。
+保留原始页图、页码/裁剪位置及 OCR 输出，人工或 agent 对照核验后再写入
+`spec/extracted.json`，特别核对公式符号、上下标、单位与表格列。
+PDF 文本层可作为辅助本地抽取，但全流程 source 解释前须经 `pipeline.py ocr --pdf sources/PAPER.pdf`
+将待解析 PDF 的全部页面交配置中的 image ocr model，逐页保存图像、哈希、原文输出与 ledger 记录。
+缺页/失败不能跳过或用宿主视觉替代。图像识别必须走上述模型。调用示例见
+`references/11-auto-iteration.md` 的 PDF/OCR 部分。
+
+### 自动纠错与迭代（自动提出、agent 审核执行）
+
+**调用本 skill 即执行有界的自主诊断/修复循环，不要在第一次 FAIL 报告处直接结束。** CASE 入口及每次失败 audit 后运行 `python3 $S/audit.py --root <CASE> --auto`（等价 `iterate.py --root <CASE> auto`）：它自动 enter/resume；任务已满足冻结契约时直接返回 `task_complete`、不调模型；只有遇到已到达的 FAIL/BLOCKED（或 report 阶段缺证据）且任务未完成、会话有额度时，才调用 model 1/2 路由并生成 RSI proposal，proposal 自动进入 `iterate.py begin` 归档。配置缺失时返回 `BLOCKED_ENV` 信息并继续诚实报告，不假称调用成功。无阻塞、已停止、已有待处理轮次或预算耗尽时不再调用模型。
+
+自动化边界：模型只能提供假设与判别建议；**不得自动执行模型生成的命令、代码补丁或科学承诺变更**。agent 审核 proposal 后，先 `iterate.py run` 捕获便宜判别命令，确定修改在用户授权范围内，才实施最小可逆修复、运行改后测试、`end` 归档结果；科学裁决仍须升级。沿用每会话最多三轮、连续两轮无进展停止、每轮最多八个捕获命令/会话一小时/F4 完整性与原计算预算限制。`auto` 工作目录在 CASE 外私有存放 messages/model state；key 不进入 prompt、CASE 或 ledger。
 先读 `references/11-auto-iteration.md`，检索相关长期记忆；复制 CASE 后、注册前必须逐项核对
 实际几何、plateau 元数据/操作定义、尺寸阶梯、引文单位及预算测量范围，不能只查红门或文件哈希。
 再按当前 audit 的证据提出
@@ -63,8 +137,7 @@ python3 $S/review_html.py --root .        # 可选：给专家的自包含 HTML�
 普通实现修复在用户任务授权内自行继续，不逐步请求确认；涉及科学裁决、改动注册承诺
 或超预算时才停止并解释。不要把每个物理 FAIL 都当作必须消除的 bug。
 
-任务入口/失败后先执行 `scripts/iterate.py --root <CASE> enter`；按当前状态自动开启或恢复诊断，
-已停止的会话不会静默重开。修改前用 `begin --note proposal.json` 登记假设，执行判别/测试用
+修改前确认 proposal，用
 `run --timeout 60 -- executable args...` 捕获实际输出和退出码；修改后用 `end` 自动生成 diff、
 关联命令日志并登记归因与新 audit。禁止用改前测试为改后代码背书；默认至多三轮，
 连续两轮无进展即停止。以 `expected / within_tolerance / cannot_attribute / no_progress /
@@ -77,6 +150,51 @@ F4 会阻断未关闭会话、证据丢失/改写及自动 diff/命令引用不�
 INCOMPLETE；不能移动锚点、窗口、g 或阈值去消红。无法归因/纠错无果时报告已验证结果、
 已排除假设、剩余不确定性、停止原因和最便宜的后续实验。归档简明的假设、实验依据和结论，
 不记录冗长的内部思维过程。
+
+### 图片交付核对（收尾必做）
+
+收尾必须运行 `report.py` 默认绘图入口并检查 `reports/figure_check.json`，
+不能用自定义汇总图替代标准图。根据已有结果生成：wire → `subbands.png`、
+`quantized_conductance.png`；ensemble → `G_vs_W.png`；stats → `dG_vs_W.png`、
+`dG_vs_G.png`；wigner → `wigner_ps.png`；scaling → `scaling.png`；
+clean sweep → `te_clean.png`。DOS/localization/scan 由已启用分析和结果决定。
+**每张标准图必须是一个独立 PNG 文件，放在该 CASE 的 `figures/`，文件名与上表逐一对应。**
+一个 PNG 只放一张图；禁止用 contact sheet、montage、九宫格或双面板合并图充当交付，
+也禁止用汇总文件名覆盖某个标准图名。CASE `figures/` 里出现未登记 PNG 即 F5 FAIL。
+项目级总览/索引图是可选附加物：只能放在项目 `reports/`（如 `reports/figures-index/`），
+使用不与标准图重名的文件名，并注明“辅助索引”，绝不替代上面任何一张逐 CASE PNG。
+源数据有多张面板时，就产出多张单图；`subbands.png`、`quantized_conductance.png` 等
+名称只属于各自那张单图。
+`reports/figures.json` 固定图片、数据和绘图代码哈希；报告内嵌通过核验的图。
+`--no-figures` 只复用已有图片，缺图、损坏、来源或绘图代码变更时返回失败。
+缺计算记 `MISSING_DATA`，未请求分析记 `NOT_REQUESTED`，不得制造空图或声称全部完成。
+涨落图必须保留零点，通道量子与电导单位由本 CASE 的 g 决定。
+最终答复逐项说明已交图片与缺项原因，并保留原有物理门禁的 FAIL/NA/INCOMPLETE。
+F5 在每次 `audit.py` 中独立复核图片存在、哈希、报告嵌入链接和请求计算缺项，
+不依赖上次 `figure_check.json` 的 PASS；删图或删报告链接即 FAIL。
+
+### 论文尺寸收敛（强制）
+
+不得使用 agent 预填的默认尺寸，也不得固定 W 只改变 L 冒称有限尺寸收敛。
+先从论文正文/图注/图例提取本分支的全部尺寸（含 Lx/Ly/Lz、单位、逐字引文和定位），
+写入 `extracted.json.size_series`；注册前用 `size_protocol.py --root CASE --claim CLAIM`
+生成 `sizes.json.rungs`。全过程固定各物理长宽比、EF、引线和无序定义；论文缺少尺寸序列时
+记录缺证据，不能编造。每档计算同一组 ΔG(W)，T4 同时检查最大两档窗口均值及逐 W 收敛；
+T5 对比每档同尺寸论文数值曲线，解析理论横线不能替代。缺最大尺寸或缺论文点不得 PASS。
+偏差先进入有界 RSI 判别/修复，报告必须列出理由与剩余不确定性；细则唯一来源为
+`references/06-plateau-scaling.md`，输入实现为 `scripts/size_protocol.py`。
+
+### 报告交付核对（收尾必做）
+
+每个 CASE 必须交付 `reports/REPORT.md`、`numbers.json`、`gates.json`、
+`figures.json`、`figure_check.json` 和 RSI ledger/档案；先生成后重跑报告阶段审计。
+报告必须说明计算范围与单位/无序约定、模型与求解器证据、统计误差和适用条件、
+注册锚点、所有门禁及缺项、标准图片、RSI 失败/修复/停止原因和后续最便宜实验。
+数值平坦而非扩散区不能称已建立 UCF 平台；精度超标必须写明，零值不能当缺失。
+多个 CASE 的 DOI 项目必须另交顶层 `REPORT.md` 作为统一入口，链接推导、
+各 CASE 完整报告与图片，并将汇总数字映射到原 JSON 字段和 ledger 条目；
+不得只交 VALIDATION.md 或图片画廊冒充完整报告。自包含 HTML 为可选展示，
+不替代 Markdown 报告、数值出处或审计。
 
 ## 2 · 三条铁律（红线）
 
@@ -92,7 +210,7 @@ INCOMPLETE；不能移动锚点、窗口、g 或阈值去消红。无法归因/�
 |---|---|---|
 | 模型门 | 我算的是我写的那个模型吗？ | C1–C4, B1–B4, C3b |
 | 求解器门 | 求解器算的是那个模型吗？ | K1/K1b–K2, Q1, E1–E2 |
-| 结论门 | 数字支持我写的那句话吗？ | T1–T4, R2–R3, A1–A2, F1–F3, W1 |
+| 结论门 | 数字支持我写的那句话吗？ | D1, T1–T4, R2–R3, A1–A2, F1–F5, W1 |
 | 可选分析 | 这个数字在这个器件里成立吗？ | M1（EF 在带内）、L1（L/xi）、X1（扫描点够数）、V1（幺正 + 2 倍） |
 
 **R4 锚点先注册，后比对。** `anchors.json` / `plateau.json` / `budget.json` 在第一个
@@ -106,8 +224,10 @@ INCOMPLETE；不能移动锚点、窗口、g 或阈值去消红。无法归因/�
 2 个 pilot 构型实测速率再外推，超支不开跑，实测值记入 ledger（E3）。
 
 **R7 数字不许手写。** `report.py` 的每个数字都经 `Num` 登记
-`(text, source, ledger_n)` 到 `reports/numbers.json`；门禁 F1 反查 REPORT.md 里的每个
-数字，凑不上就红。代码 / `model.yaml` / `thresholds.json` 的 sha 随每条 ledger 记录冻结
+`(text, value, json_path, source_sha256, ledger_n, event_sha256)` 到 schema-2
+`reports/numbers.json`。数字按具体出现位置绑定来源字段和生产时封存事件；
+F1/F3 验证值/类型、格式、文件与事件哈希，不以同值匹配猜来源。
+旧 schema 或未封存历史结果不自动升级为通过，报告渲染不得事后补生产事件。代码 / `model.yaml` / `thresholds.json` 的 sha 随每条 ledger 记录冻结
 （P6），改了物理代码旧数字立刻 stale——改报告模板则不失效（这是刻意的）。
 
 **R8 不可核验的引文不是证据。** `meta.source.verified: true` 必须配
@@ -152,7 +272,12 @@ INCOMPLETE；不能移动锚点、窗口、g 或阈值去消红。无法归因/�
 `count_modes` 的通道数必须等于实测平台、`G(E)` 在窗口内不许下降、最低子能带曲率必须为正。
 窗口取"E_F 附近最长的一段单调区间"：一整条带里可能有带隙（另一个带段），只有 E_F 所在
 那段支持单调台阶，段内的下降才是错、标出带隙的下降不是。`leads.mode: separate`（接触）
-与 BdG 判 NA，理由写进 `results/wire.json`。图只从 `results/wire.json` 画：
+不能作为漏掉量子化验证图的理由：B4/K3 改验中心材料匹配引线的辅助器件，原中心 Hamiltonian、
+L/W 和边界均不改；`wire.json.validation` 必须显式标注 auxiliary、匹配引线与费米能对齐，
+另存 `contact_curve` 表示论文实际接触器件的洁净扫描，后者不要求整数台阶。实际接触仍由
+K1b 验收，不能用辅助台阶冒充论文电导。BdG 只跳过正常态台阶、由 V1 校验。
+正常态 wire 启用时必须交两张标准图，即使 task 的文件列表漏列也不能跳过；F5 对空台阶数组
+记 MISSING_DATA，完成验收强制 B4/K3。图只从 `results/wire.json` 画：
 `figures/subbands.png` 与 `figures/quantized_conductance.png`（标题固定为**测试电导量子化**）。
 
 ## 5 · 示例（`examples/toy2band`，可直接跑）

@@ -1,4 +1,4 @@
 {
-  "_comment": "R8: only needed when source.poly.kind=paper. Every value carries a verbatim quote.",
+  "_comment": "R8: verified paper sources need verbatim quote + locator. Classify result items using kind=transport_fluctuation|conductance and metric/operation; use input|method for non-result claims. See references/12-task-acceptance-provenance.md.",
   "items": []
 }

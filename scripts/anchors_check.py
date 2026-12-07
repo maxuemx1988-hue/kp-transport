@@ -260,6 +260,8 @@ def check(ctx):
            "control_falsified": [r["id"] for r in ctrl if r.get("falsified_as_predicted")],
            "definition_mismatch": [r["id"] for r in rows if r.get("definition_mismatch")]}
     jdump(ctx.results_dir / "anchors.json", out)
+    import ledger
+    ledger.append(ctx, "anchor_comparison", {"file": "results/anchors.json", "status": status})
     ctx.log(f"anchors: paper {out['paper_agree']} agree / {out['paper_disagree']} disagree "
             f"of {out['n_paper']}; controls {out['n_control']} "
             f"(registered at ledger n={a_n})", tag="[anchors] ")

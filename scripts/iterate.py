@@ -117,11 +117,15 @@ def run_command(ctx, argv, timeout=60):
     if used >= 3600:
         raise ValueError("session command-time budget exhausted")
     timeout = min(timeout, 3600 - used)
+    import pipeline
+    before_outputs = {name: sha_file(ctx.root / name) for name in pipeline.OUTPUTS.values()
+                      if (ctx.root / name).is_file()}
     t0 = time.monotonic()
     timed_out = False
     try:
+        execution_env = dict(os.environ, KP_ITERATION_BEGIN=str(st['pending']['n']))
         proc = subprocess.Popen(argv, cwd=ctx.root, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, start_new_session=True)
+                                stderr=subprocess.PIPE, start_new_session=True, env=execution_env)
         try:
             stdout, stderr = proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -131,14 +135,17 @@ def run_command(ctx, argv, timeout=60):
         code = proc.returncode
     except OSError as exc:
         stdout, stderr, code = b"", str(exc).encode(), 127
-    record = {"source_hash": sha_obj(_sources(ctx)),
+    changed_outputs = {name: sha_file(ctx.root / name) for name in pipeline.OUTPUTS.values()
+                       if (ctx.root / name).is_file()
+                       and before_outputs.get(name) != sha_file(ctx.root / name)}
+    record = {"source_hash": sha_obj(_sources(ctx)), "outputs": changed_outputs,
               "argv": argv, "cwd": str(ctx.root), "timeout_s": timeout,
               "elapsed_s": time.monotonic() - t0, "returncode": code,
               "timed_out": timed_out, "stdout": stdout.decode("utf-8", "replace"),
               "stderr": stderr.decode("utf-8", "replace")}
     ref = _store(ctx, "command", record)
     return ledger.append(ctx, "iteration_command", {"begin_n": st["pending"]["n"],
-        "artifact": ref, **{k: record[k] for k in ("argv", "returncode", "timed_out", "elapsed_s", "source_hash")},
+        "artifact": ref, **{k: record[k] for k in ("argv", "returncode", "timed_out", "elapsed_s", "source_hash", "outputs")},
 
         "audit": _audit(ctx)})
 
@@ -188,6 +195,142 @@ def enter(ctx):
     event = start(ctx)
     return {"action": "propose_or_stop", "session_n": event["n"],
             "blockers": [g["code"] for g in blockers]}
+
+
+def auto_exit_code(result):
+    return 0 if result.get('action') in {
+        'task_complete', 'continue_pipeline', 'proposal_archived', 'finish_round'
+    } else 1
+
+
+def _evidence_summary(value, depth=0):
+    """Bound large result arrays while retaining scalar verdicts/parameters."""
+    if depth >= 5 and isinstance(value, (dict, list)):
+        return {"omitted": True, "count": len(value)}
+    if isinstance(value, dict):
+        summary = {k: _evidence_summary(v, depth + 1) for k, v in list(value.items())[:40]}
+        if len(value) > 40:
+            summary["_omitted_keys"] = len(value) - 40
+        return summary
+    if isinstance(value, list):
+        if len(value) > 12:
+            return {"count": len(value), "head": [_evidence_summary(v, depth + 1) for v in value[:6]],
+                    "tail": [_evidence_summary(v, depth + 1) for v in value[-3:]], "truncated": True}
+        return [_evidence_summary(v, depth + 1) for v in value]
+    return value[:1500] + " [truncated]" if isinstance(value, str) and len(value) > 1500 else value
+
+
+def auto(ctx, config_path=None, work_root=None):
+    """Enter/resume RSI and request exactly one bounded proposal when blocked.
+
+    Model output is archived as a proposal only. This function never executes
+    suggested edits or commands; the calling agent must inspect and act on it.
+    """
+    # A frozen task that already satisfies its own contract needs no diagnosis, even
+    # if unrelated report-stage gates are still INCOMPLETE.
+    import task_contract
+    if task_contract.completion(ctx, _audit(ctx))[0]:
+        return {"action": "task_complete", "model_called": False}
+    result = enter(ctx)
+    if result.get("action") != "propose_or_stop":
+        return {**result, "model_called": False}
+    st = state(ctx)
+    if not st or st["stopped"] or st["pending"]:
+        return {**result, "model_called": False}
+    if len(st["begins"]) >= st["start"].get("max_rounds", 3):
+        return {**result, "action": "stop_required", "model_called": False,
+                "reason": "round budget exhausted"}
+    from common import SKILL_DIR
+    import model_call
+    try:
+        config = model_call.load_config(Path(config_path or model_call.DEFAULT_CONFIG).expanduser())
+    except model_call.ModelError as exc:
+        return {**result, "action": "blocked_env", "model_called": False,
+                "reason": str(exc)}
+    audit = _audit(ctx)
+    evidence = []
+    evidence_payload = {}
+    for name in ("reports/gates.json", "spec/model.yaml", "spec/task.json",
+                 "spec/anchors.json", "spec/plateau.json", "spec/extracted.json", "spec/sizes.json",
+                 "results/clean.json", "results/ensemble.json", "results/stats.json",
+                 "results/scaling.json", "results/size_diagnostics.json",
+                 "results/predict.json", "reports/ledger.jsonl"):
+        path = ctx.root / name
+        if path.is_file():
+            evidence.append(name)
+            try:
+                if name.endswith('.json'):
+                    value = jload(path)
+                elif name.endswith('.jsonl'):
+                    value = ledger.entries(ctx)[-8:]
+                else:
+                    import yaml
+                    value = yaml.safe_load(path.read_text(encoding="utf-8"))
+                summary = _evidence_summary(value)
+                if len(json.dumps(summary, ensure_ascii=False)) > 12000:
+                    summary = {"truncated": True, "preview": json.dumps(summary, ensure_ascii=False)[:11500]}
+                evidence_payload[name] = {"sha256": sha_file(path), "summary": summary}
+            except (OSError, ValueError):
+                evidence_payload[name] = {"status": "unreadable"}
+    protocol = (SKILL_DIR / "references/11-auto-iteration.md").read_text(encoding="utf-8")
+    history = [{"kind": e["kind"], "round": e.get("round"),
+                "outcome": e.get("outcome"), "reason": e.get("reason"),
+                "note": e.get("note")}
+               for e in events(ctx) if e["kind"] in {"iteration_begin", "iteration_end", "iteration_stop"}]
+    messages = [{"role": "system", "content": (
+        "You are kp-transport RSI diagnostician. Return one concise JSON object with "
+        "fields problem,hypothesis,expected_effect,discriminator,scope,rollback,evidence. "
+        "Propose a falsifiable diagnosis/experiment, never execute code or change scientific commitments. "
+        "Do not reveal secrets or hidden reasoning. Follow this protocol:\\n" + protocol)},
+        {"role": "user", "content": json.dumps({"case": str(ctx.root), "audit": audit,
+            "blockers": result.get("blockers", []), "history": history,
+            "evidence_refs": evidence, "evidence": evidence_payload,
+            "task": jload(ctx.spec("task.json"), {})},
+            ensure_ascii=False)}]
+    work_root = Path(work_root or Path.home() / "RSI/kp-transport/work").expanduser()
+    session_id = st["start"]["n"]
+    session_dir = work_root / (ctx.root.name + "-" + sha_obj(str(ctx.root))[:12] + f"-session-{session_id}")
+    session_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(session_dir, 0o700)
+    messages_path = session_dir / "messages.json"
+    state_path = session_dir / "model-state.json"
+    messages_path.write_text(json.dumps(messages, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.chmod(messages_path, 0o600)
+    model_state = model_call.load_state(state_path, config)
+    def validate_proposal(content):
+        proposal = json.loads(content)
+        fields = ('problem', 'hypothesis', 'expected_effect', 'discriminator', 'scope', 'rollback')
+        if not isinstance(proposal, dict) or any(not isinstance(proposal.get(k), str)
+                                               or not proposal[k].strip() for k in fields):
+            raise ValueError('incomplete iteration proposal')
+    try:
+        response = model_call.call_model(messages, config, model_state,
+                                         response_validator=validate_proposal)
+    except model_call.ModelError as exc:
+        model_call.save_state(state_path, model_state)
+        return {**result, "action": "model_error", "model_called": True,
+                "reason": str(exc)}
+    model_call.save_state(state_path, model_state)
+    try:
+        proposal = json.loads(response["content"])
+    except (ValueError, TypeError):
+        return {**result, "action": "invalid_proposal", "model_called": True,
+                "model": response["model"], "content": response.get("content", "")}
+    required = ("problem", "hypothesis", "expected_effect", "discriminator", "scope", "rollback")
+    if not isinstance(proposal, dict) or any(not isinstance(proposal.get(k), str) or not proposal[k].strip() for k in required):
+        return {**result, "action": "invalid_proposal", "model_called": True,
+                "model": response["model"], "content": response.get("content", "")}
+    proposal["evidence"] = evidence
+    proposal["model"] = response["model"]
+    proposal['fallback_active'] = response.get('fallback_active', False)
+    proposal['model_attempts'] = model_state.get('attempts', [])
+    proposal_path = session_dir / "proposal.json"
+    proposal_path.write_text(json.dumps(proposal, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.chmod(proposal_path, 0o600)
+    event = begin(ctx, proposal_path)
+    return {**result, "action": "proposal_archived", "model_called": True,
+            "model": response["model"], "begin_n": event["n"],
+            "proposal": event["artifact"]}
 
 
 def _active(ctx):
@@ -382,6 +525,9 @@ def main(argv=None):
     p.add_argument("--no-progress-limit", type=int, default=2)
     sub.add_parser("status")
     sub.add_parser("enter")
+    p = sub.add_parser("auto", help="enter/resume RSI and archive one model proposal if blocked")
+    p.add_argument("--config", default=None, help="model config; defaults to RSI/kp-transport/key")
+    p.add_argument("--work-root", default=None, help="private model session directory outside the CASE")
     p = sub.add_parser("run")
     p.add_argument("--timeout", type=float, default=60)
     p.add_argument("argv", nargs=argparse.REMAINDER)
@@ -402,6 +548,8 @@ def main(argv=None):
             result = start(ctx, a.max_rounds, a.no_progress_limit)
         elif a.cmd == "enter":
             result = enter(ctx)
+        elif a.cmd == "auto":
+            result = auto(ctx, config_path=a.config, work_root=a.work_root)
         elif a.cmd == "run":
             argv = a.argv[1:] if a.argv[:1] == ["--"] else a.argv
             result = run_command(ctx, argv, a.timeout)
@@ -417,6 +565,8 @@ def main(argv=None):
             verify(ctx)
             result = state(ctx)
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        if a.cmd == 'auto':
+            return auto_exit_code(result)
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         ap.exit(1, f"iteration: {exc}\n")
     return 0

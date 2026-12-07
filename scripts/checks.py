@@ -24,7 +24,7 @@ import ledger
 import spec as S
 from common import (BLOCKED, Ctx, FAIL, INCOMPLETE, NA, PASS, jload, sha_file)
 
-STAGES = ("spec", "register", "build", "wire", "clean", "ensemble", "stats", "predict", "report")
+STAGES = ("spec", "register", "build", "layers", "symmetry", "wire", "clean", "ensemble", "stats", "predict", "report")
 
 # Ledger kinds that are physics claims.  "result" (clean limit, T(E) sweep) is not
 # one: T = g*N_modes is an identity of the solver, so it cannot bias an anchor and
@@ -68,6 +68,10 @@ def reached(ctx) -> str:
         st = "register"
     if (ctx.build_dir / "model.json").exists():
         st = "build"
+    if (ctx.results_dir / "principal_layer.json").exists():
+        st = "layers"
+    if (ctx.results_dir / "symmetry.json").exists():
+        st = "symmetry"
     if (ctx.results_dir / "wire.json").exists():
         st = "wire"
     if (ctx.results_dir / "clean.json").exists():
@@ -98,6 +102,18 @@ def _spec_problems(ctx, codes):
 
 
 # ------------------------------------------------------------------ process
+@gate("D1", "task contract is explicit, consistent and frozen", "spec", "R1")
+def d1(ctx):
+    import task_contract
+    return task_contract.gate(ctx)
+
+
+@gate('D2', 'model-1 full-flow decisions and configured PDF image-OCR are recorded', 'spec', 'R1')
+def d2(ctx):
+    import pipeline
+    return pipeline.gate(ctx)
+
+
 @gate("P1", "CASE exists: spec/ is the only entry point (R1)", "spec", "R1")
 def p1(ctx):
     return PASS, str(ctx.root), {}
@@ -128,6 +144,12 @@ def p3(ctx):
     for name, key in (("anchors.json", "anchors_sha"), ("plateau.json", "plateau_sha")):
         if not ctx.spec(name).is_file() or sha_file(ctx.spec(name)) != a.get(key):
             return FAIL, f"spec/{name} changed or missing after registration; use a fresh CASE", {}
+    if 'sizes_sha' in a and sha_file(ctx.spec('sizes.json')) != a['sizes_sha']:
+        return FAIL, 'spec/sizes.json changed after registration; use a fresh CASE', {}
+    if (jload(ctx.spec('sizes.json'), {}) or {}).get('rungs'):
+        frozen = (a.get('input_artifacts') or {}).get('spec/extracted.json')
+        if not frozen or sha_file(ctx.spec('extracted.json')) != frozen:
+            return FAIL, 'paper size extraction changed or was not frozen before production', {}
     if not res:
         return PASS, "registered, no production number yet", {"ledger_n": a["n"]}
     return PASS, f"anchors n={a['n']} < first result n={res[0]['n']}", {"ledger_n": a["n"]}
@@ -383,33 +405,29 @@ def g2(ctx):
 @gate("G3", "plateau metadata and finite-size rungs match the active device",
       "register", "R5")
 def g3(ctx):
-    """Check inherited plateau metadata as well as the fixed-width size protocol.
-
-    Byte freezing cannot detect an initially wrong label. Plateau geometry must
-    describe the actual device; this check also runs when no size rungs exist.
-    Existing rung validation retains the current skill's fixed-width convention.
-    """
+    """Check plateau geometry and the paper-derived fixed-aspect size protocol."""
     from consistency import plateau_problems
+    import size_protocol
     spec = S.load(ctx.root)
-    problems = plateau_problems(spec, jload(ctx.spec("plateau.json"), {}) or {})
+    plateau = jload(ctx.spec("plateau.json"), {}) or {}
+    problems = plateau_problems(spec, plateau)
+    problems.extend(size_protocol.problems(ctx))
     if problems:
         return FAIL, "; ".join(problems), {"cross_file_problems": problems}
     sz = jload(ctx.spec("sizes.json"), {}) or {}
     rungs = sz.get("rungs") or []
     if not rungs:
         return PASS, "plateau metadata consistent; no size rungs declared", {}
-    W = ((spec.get("targets") or {}).get("geometry") or {}).get("W")
-    if W is None:
-        return NA, "device has no W", {}
-    Wdev = int(W[0]) if isinstance(W, (list, tuple)) else int(W)
-    bad = []
+    ratio = None
+    parsed = []
+    from consistency import rung_dimensions
     for r in rungs:
-        m = re.search(r"W(\d+)", str(r))
-        if m and int(m.group(1)) != Wdev:
-            bad.append(f"{r}: W={m.group(1)} != device W={Wdev}")
-    if bad:
-        return FAIL, ("; ".join(bad) + " (the size scan would run a different device)"), {}
-    return PASS, f"{len(rungs)} rung(s) all at the device W={Wdev}", {}
+        q = rung_dimensions(r)
+        if q:
+            parsed.append(q)
+    if parsed and len(parsed[0]['W']) == 1:
+        ratio = parsed[0]['L'] / parsed[0]['W'][0]
+    return PASS, f"{len(rungs)} paper-backed rung(s), fixed L/W={ratio:g}" if ratio else f"{len(rungs)} paper-backed rung(s)", {}
 
 
 @gate("C1", "checklist 1: basis space, spinor order, degeneracy g", "spec", "C1")
@@ -432,7 +450,7 @@ def c4(ctx):
     return _spec_problems(ctx, {"S7", "S10"})
 
 
-@gate("C3b", "the declared symmetry class is the class H(k) actually has", "build", "C3")
+@gate("C3b", "the declared symmetry class is the class H(k) actually has", "symmetry", "C3")
 def c3b(ctx):
     d = jload(ctx.results_dir / "symmetry.json")
     if not d:
@@ -492,6 +510,12 @@ def b3(ctx):
     return (PASS if rel <= lim else FAIL), f"max_rel = {rel:.2e} (limit {lim:g})", {"continuum_rel": rel}
 
 
+@gate("H1", "principal layer H00/H01 is reconstructed and QEP-compatible", "layers", "C4")
+def principal_layer_gate(ctx):
+    import principal_layer
+    return principal_layer.gate(ctx)
+
+
 @gate("B4", "quasi-1D wire: subband edges and the conductance staircase agree (T = g*N)",
       "wire", "R3")
 def _b4(ctx):
@@ -513,9 +537,14 @@ def k3(ctx):
     d = jload(ctx.results_dir / "wire.json")
     if not d:
         return INCOMPLETE, "results/wire.json missing: run scripts/wire.py --root .", {}
+    sp = S.load(ctx.root)
+    if S.leads_cfg(sp)['mode'] == 'separate' and not (((sp.get('basis') or {}).get('factors') or {}).get('nambu')):
+        import wire
+        status, detail, _ = wire.gate(ctx)
+        if status != PASS:
+            return status, detail, {}
     if not d.get("applicable", True):
         return NA, d.get("reason") or "wire check does not apply to this CASE", {}
-    sp = S.load(ctx.root)
     g = float((sp.get("basis", {}).get("degeneracy") or {}).get("g", 1))
     th = jload(ctx.spec("thresholds.json"), {}) or {}
     tol = float(th.get("wire_step_rel", 0.01))
@@ -653,15 +682,20 @@ def e2(ctx):
 
 @gate("E3", "measured cost stayed inside the registered budget (R6)", "ensemble", "R6")
 def e3(ctx):
-    ens = ledger.last(ctx, "ensemble")
+    ensembles = ledger.of(ctx, "ensemble")
     a = ledger.first(ctx, "anchors")
-    if not ens or not a:
+    if not ensembles or not a:
         return INCOMPLETE, "no ensemble/anchors entry", {}
-    meas = float(ens.get("wall_s") or 0.0) / 3600.0
+    # A CASE may resume or recompute several ensemble artifacts. R6 covers the
+    # cumulative work of the CASE, not only its last checkpoint.
+    meas = ledger.ensemble_wall_s(ctx) / 3600.0
     cap = float(a.get("budget_total_cpuh") or 0.0)
+    factor = float(a.get("budget_cap_factor") or 2.0)
     if cap <= 0:
         return INCOMPLETE, "no cap registered", {}
-    return (PASS if meas <= cap * 4 else FAIL), f"wall {meas:.3g} CPU-h vs cap {cap:.3g}", {}
+    return (PASS if meas <= cap * factor else FAIL), \
+        (f"cumulative wall {meas:.3g} CPU-h over {len(ensembles)} ensemble event(s) "
+         f"vs cap {cap:.3g} x factor {factor:g}"), {}
 
 
 # ------------------------------------------------------------------- stats
@@ -694,7 +728,7 @@ def t2(ctx):
         f"(diffusive needs 1 << <G> << g*N/2){paper}", {}
 
 
-@gate("T3", "Delta G agrees with the registered plateau expectation", "stats", "R4")
+@gate("T3", "Delta G agrees with the registered theory/RMT expectation (paper claims are A1-A2)", "stats", "R4")
 def t3(ctx):
     d = jload(ctx.results_dir / "stats.json")
     if not d:
@@ -704,13 +738,90 @@ def t3(ctx):
               f"rel={d['plateau']['rel_err']}", {}
 
 
-@gate("T4", "Delta G stops moving as L grows (>= 3 rungs)", "stats", "C3")
+@gate("T4", "Delta G converges at fixed paper aspect ratio over the registered window", "stats", "C3")
 def t4(ctx):
-    d = jload(ctx.results_dir / "scaling.json")
+    d = jload(ctx.results_dir / 'scaling.json')
     if not d:
-        return INCOMPLETE, "results/scaling.json missing: run scripts/stats.py sizes", {}
-    return (PASS if d["converged"] else FAIL), \
-        ", ".join(f"{r['label']}={r['delta']:.4f}" for r in d["rows"] if r.get("delta")), {}
+        return INCOMPLETE, 'results/scaling.json missing: run stats.py sizes', {}
+    import size_protocol
+    errors = size_protocol.problems(ctx)
+    if errors:
+        return FAIL, '; '.join(errors), {}
+    if d.get('protocol_schema') != 2 or d.get('sizes_sha') != sha_file(ctx.spec('sizes.json')):
+        return INCOMPLETE, 'legacy/stale scaling evidence; recompute with paper size protocol', {}
+    import stats
+    sz = jload(ctx.spec('sizes.json'), {}) or {}
+    rows = d.get('rows', [])
+    if len(rows) != len(sz.get('rungs', [])):
+        return INCOMPLETE, 'not every paper size has a computed ensemble', {}
+    from consistency import dimensions
+    window = (jload(ctx.spec('plateau.json'), {}) or {}).get('items', [{}])[0].get('w', [])
+    audited = []
+    for row, rung in zip(rows, sz['rungs']):
+        path = (ctx.root / row.get('ensemble_file', '')).resolve()
+        if ctx.root not in path.parents or not path.is_file() or sha_file(path) != row.get('ensemble_sha'):
+            return FAIL, 'scaling source ensemble is missing or changed: ' + row.get('label', '?'), {}
+        data = jload(path)
+        expected_n = S.load(ctx.root)['targets']['ensemble']['nconf']
+        if data.get('nconf') != expected_n or any(
+                len(data.get('G', {}).get(f'{float(w):.6f}', [])) != expected_n
+                or any(x is None for x in data.get('G', {}).get(f'{float(w):.6f}', []))
+                for w in sz.get('w', [])):
+            return INCOMPLETE, 'size ensemble does not cover the registered sample count/grid', {}
+        if row.get('label') != rung.get('label'):
+            return FAIL, 'size row label/order differs from the paper series', {}
+        if dimensions(data.get('geometry')) != dimensions(rung):
+            return FAIL, 'computed ensemble geometry differs from paper size: ' + row.get('label', '?'), {}
+        if data.get('EF') != S.load(ctx.root)['targets']['energies']['EF']:
+            return FAIL, 'size ensemble uses a different EF', {}
+        values = stats.per_w(data)
+        points = {round(float(p['W']), 9): p.get('delta') for p in values}
+        want = [points.get(round(float(w), 9)) for w in window]
+        if not want or any(v is None for v in want):
+            return INCOMPLETE, 'size ensemble is missing convergence-window points', {}
+        audited.append(want)
+    import numpy as np
+    a, b = np.asarray(audited[-2]), np.asarray(audited[-1])
+    limit = float((jload(ctx.spec('thresholds.json'), {}) or {}).get('size_rel', .10))
+    mean_ok = abs(a.mean() - b.mean()) / max(a.mean(), b.mean(), 1e-12) <= limit
+    points_ok = bool(np.all(np.abs(a-b) / np.maximum(np.maximum(a,b), 1e-12) <= limit))
+    if bool(d.get('converged')) != bool(mean_ok and points_ok):
+        return FAIL, 'stored convergence flags differ from original ensemble statistics', {}
+    return (PASS if mean_ok and points_ok else FAIL), \
+        'source-checked fixed-aspect convergence: window_mean=' + str(bool(mean_ok)) + \
+        ', per-W=' + str(points_ok), {}
+
+
+@gate('T5', 'computed delta_G(W) agrees with same-size paper numerical curves', 'stats', 'R4')
+def t5(ctx):
+    sz = jload(ctx.spec('sizes.json'), {}) or {}
+    if not sz.get('rungs'):
+        return NA, 'no paper size reproduction requested', {}
+    d = jload(ctx.results_dir / 'scaling.json', {}) or {}
+    if not d or d.get('protocol_schema') != 2:
+        return INCOMPLETE, 'paper numerical curve comparison not produced', {}
+    import size_protocol
+    errors = size_protocol.problems(ctx)
+    if errors or d.get('sizes_sha') != sha_file(ctx.spec('sizes.json')):
+        return FAIL, '; '.join(errors) or 'sizes input changed after scaling', {}
+    import stats
+    from consistency import dimensions
+    raw_rows = []
+    for rung in sz['rungs']:
+        row = next((r for r in d.get('rows', []) if r.get('label') == rung['label']), None)
+        if not row:
+            return INCOMPLETE, 'missing computed paper geometry: ' + rung['label'], {}
+        path = (ctx.root / row.get('ensemble_file', '')).resolve()
+        if ctx.root not in path.parents or not path.is_file() or sha_file(path) != row.get('ensemble_sha'):
+            return FAIL, 'paper comparison ensemble missing or changed', {}
+        data = jload(path)
+        if dimensions(data.get('geometry')) != dimensions(rung):
+            return FAIL, 'paper curve and computed geometry differ', {}
+        raw_rows.append({'label': rung['label'], 'per_w': stats.per_w(data)})
+    expected = size_protocol.compare(sz, raw_rows)
+    if expected != d.get('paper_curve'):
+        return FAIL, 'stored paper comparison differs from independently recomputed residuals', {}
+    return expected['status'], 'same-geometry paper comparison: ' + expected['status'], expected
 
 
 # ----------------------------------------------------------------- predict
@@ -753,6 +864,13 @@ def f4(ctx):
 
 @gate("F1", "every number in REPORT.md came from a results file (R7)", "report", "R7")
 def f1(ctx):
+    import provenance
+    errors = provenance.verify(ctx)
+    return (FAIL if errors else PASS), "; ".join(errors), {"errors": errors}
+
+
+def _legacy_f1(ctx):
+    """Historical text-only checker, retained for reference; never used by F1."""
     nums = jload(ctx.reports_dir / "numbers.json")
     if not nums:
         return INCOMPLETE, "reports/numbers.json missing: run scripts/report.py", {}
@@ -811,7 +929,36 @@ def f2(ctx):
     missing, extra = sorted(want - present), sorted(present - want)
     if missing or extra:
         return FAIL, f"report gate table missing {missing} extra {extra}", {}
-    return PASS, f"all {len(want)} gates listed in the report", {}
+    snapshot = jload(ctx.reports_dir / "gates.json", {}) or {}
+    stored = {g["code"]: g["status"] for g in snapshot.get("gates", [])}
+    rendered = dict(re.findall(r"^\|\s*([A-Z]\d[bB]?)\s*\|[^|]*\|\s*([A-Z_]+)\s*\|", text, re.M))
+    if rendered != stored:
+        return FAIL, "rendered gate statuses differ from stored snapshot", {}
+    changed = [g.code for g in GATES if g.code != "F2" and
+               g.stage in STAGES[:STAGES.index(reached(ctx)) + 1] and
+               stored.get(g.code) != g.run(ctx)[0]]
+    if changed:
+        return FAIL, "gate snapshot stale: " + ", ".join(changed), {}
+    return PASS, f"all {len(want)} gates and current statuses listed", {}
+
+
+@gate('F5', 'report output is complete: current standard images exist and are embedded', 'report', 'R7')
+def f5(ctx):
+    report_path = ctx.reports_dir / 'REPORT.md'
+    if not report_path.exists():
+        return INCOMPLETE, 'reports/REPORT.md missing', {}
+    import plots
+    delivery = plots.check_figures(ctx)
+    if delivery['status'] != PASS:
+        return FAIL, '; '.join(delivery['errors']), delivery
+    text = report_path.read_text(encoding='utf-8')
+    missing = [i['file'] for i in delivery['items'] if i['status'] == PASS and
+               f'(../figures/{i["file"]})' not in text]
+    if missing:
+        return FAIL, 'images not embedded in report: ' + ', '.join(missing), delivery
+    if delivery['missing_data']:
+        return INCOMPLETE, 'requested images need computation: ' + ', '.join(delivery['missing_data']), delivery
+    return PASS, 'current source-backed figures verified and embedded; optional absences explicit', delivery
 
 
 @gate("F3", "the report cites the ledger entries behind its figures", "report", "R7")
@@ -820,8 +967,9 @@ def f3(ctx):
     if not rep.exists():
         return INCOMPLETE, "no report", {}
     text = rep.read_text(encoding="utf-8")
-    ok = "ledger" in text.lower() and "n=" in text
-    return (PASS if ok else FAIL), ("ledger references present" if ok else "no ledger references"), {}
+    import provenance
+    errors = provenance.verify(ctx)
+    return (FAIL if errors else PASS), ("; ".join(errors) if errors else "all numeric occurrences bind exact fields and sealed ledger events"), {}
 
 
 @gate("M1", "Fermi surface / DOS preview: EF is inside a band, DOS is current", "clean", "C4")

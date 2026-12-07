@@ -18,7 +18,10 @@ from init import scaffold
 
 @pytest.fixture
 def ctx(tmp_path):
-    return scaffold(tmp_path / 'case')
+    ctx = scaffold(tmp_path / 'case')
+    from test_task_contract import ready
+    ready(ctx)
+    return ctx
 
 
 def set_plateau(ctx, **fields):

@@ -85,6 +85,15 @@ lattice:
   mapping:
     rule: sine-cosine
     declared_powers: {x: 2, y: 2}
+  # 若论文直接给出实空间晶格，可改为以下入口（并清空 terms）：
+  # mapping: {rule: explicit-crystal, declared_powers: {x: 0, y: 0}}
+  # crystal:
+  #   preset: honeycomb_zigzag   # square | honeycomb_zigzag | honeycomb_armchair
+  #   bond_length: 1.42
+  #   hopping: -t
+  #   source: {kind: paper, quote: "论文的逐字晶格/跃迁引文", locator: "Sec. II, Fig. 1", from_claim: "lattice_nn"}
+  #   principal_period_cells: 1
+  # 完整自定义 vectors/sites/shells 格式见 references/13-principal-layer-geometry.md
 
 targets:
   transport_axis: x             # 器件顺序 = [transport, transverse...]；model.py 会按名字重排 R 与 a

@@ -138,6 +138,9 @@ def _permute(terms, a, axes):
 
 
 def compile_model(spec: dict, ctx: Ctx, write=True) -> dict:   # noqa: C901
+    if (spec.get('lattice') or {}).get('crystal') and '_crystal_geometry' not in spec:
+        from lattice_geometry import resolve
+        spec = resolve(spec)
     dim = int(spec["basis"]["dim"])
     dims = int(spec["lattice"]["dims"])
     a = spec["lattice"]["a"]
@@ -244,11 +247,24 @@ def compile_model(spec: dict, ctx: Ctx, write=True) -> dict:   # noqa: C901
                  "checks": checks}
 
     model["a"] = a
+    if spec.get('_crystal_geometry'):
+        model['crystal_geometry'] = spec['_crystal_geometry']
     model["axes"] = axes
     if model.get("hoppings"):
-        # route A: the permuted table is what the runtime sees
-        model["hoppings"] = [{"R": [int(x) for x in r], "expr": it["expr"]}
-                             for (r, _), it in zip(terms_rt, model["hoppings"])]
+        # Keep each expression attached to its original hopping while reordering
+        # only the integer vector into device axes. Zipping the sorted numerical
+        # matrices with source rows misassigned bonds whenever axes are permuted.
+        idx = [AXIS_NAMES.index(ax) for ax in axes]
+        remapped = []
+        for item in hoppings:
+            r = [int(x) for x in np.atleast_1d(item['R'])]
+            full = r + [0] * (3 - len(r))
+            dead = [AXIS_NAMES[i] for i, value in enumerate(full)
+                    if i not in idx and value]
+            if dead:
+                raise SystemExit(f'crystal hopping R={r} runs along unused axes {dead}')
+            remapped.append({'R':[full[i] for i in idx], 'expr':item['expr']})
+        model["hoppings"] = remapped
     model["case_id"] = (spec.get("meta") or {}).get("id")
     model["units"] = (spec.get("meta") or {}).get("units")
     model["transport_axis"] = (spec.get("targets") or {}).get("transport_axis", "x")
@@ -271,6 +287,7 @@ def compile_model(spec: dict, ctx: Ctx, write=True) -> dict:   # noqa: C901
     model["sha256"] = sha_obj({"dim": model["dim"], "dims": model["dims"], "a": model["a"],
                               "axes": model["axes"], "params": model["params"],
                               "monomials": model["monomials"], "hoppings": model["hoppings"],
+                              **({'crystal_geometry': model['crystal_geometry']} if 'crystal_geometry' in model else {}),
                               "lead": (None if model["lead"] is None else
                                        {"sha256": model["lead"]["model"]["sha256"],
                                         "EF": model["lead"]["EF"],
@@ -308,6 +325,7 @@ class Model:
         data = jload(ctx.build_dir / "model.json")
         if data is None:
             raise SystemExit(f"{ctx.build_dir}/model.json missing; run scripts/model.py --root {ctx.root}")
+        data['_root'] = str(ctx.root)
         return cls(data)
 
     def with_params(self, **over) -> "Model":
@@ -361,6 +379,8 @@ def main(argv=None):
     ap.add_argument("--print", action="store_true", help="print the model instead of writing")
     args = ap.parse_args(argv)
     ctx = Ctx(args.root).require_spec()
+    import pipeline
+    pipeline.guard(ctx, 'build')
     spec = specmod.load(ctx.root)
     # Never compile a spec that is already known to be wrong: without this a
     # misspelled operator becomes a symbol, the term vanishes, and the model looks

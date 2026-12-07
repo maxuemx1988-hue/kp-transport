@@ -243,6 +243,7 @@ def main(argv=None):
         print("andreev: NA  (no energies)")
         return 0
     jdump(ctx.results_dir / "andreev.json", res)
+    __import__("ledger").append(ctx, "andreev", {"file": "results/andreev.json"})
     print("andreev: " + ("PASS" if res["checks_ok"] else "FAIL") + "  " + ", ".join(
         f"E={r['E']:+.3f} G={r['G']:.3f} (T_ee={r['T_ee']:.3f} T_he={r['T_he']:.3f})"
         for r in res["rows"]))

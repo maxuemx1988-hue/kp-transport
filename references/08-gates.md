@@ -1,6 +1,6 @@
 # 08 · 门禁手册：每一道门在防什么
 
-47 道门，按阶段分组。**门禁不抛异常**：它返回四态之一，由 `audit.py` 准入。
+门禁按阶段分组，实际数量由 `scripts/facts.py` 输出。**门禁不抛异常**：它返回四态之一，由 `audit.py` 准入。
 
 | 态 | 含义 | 准入效果 |
 |---|---|---|
@@ -17,11 +17,12 @@
 ## 阶段顺序
 
 ```
-spec -> register -> build -> wire -> clean -> ensemble -> stats -> predict -> report
+spec -> register -> build -> layers -> symmetry -> wire -> clean -> ensemble -> stats -> predict -> report
 ```
 
-`audit.py --target <stage>` 要求**目标阶段之前的所有门**必须是 PASS 或 NA。
-目标是 `report` 时，任何红门都阻断。
+`audit.py --target <stage> --entry` 要求目标阶段之前的所有门 PASS 或 NA。
+`--target report` 是最终验收，包括目标阶段所有门禁；F1/F2/F3/F4/F5/W1 均不能跳过。
+`--complete-task` 按冻结的任务契约检查模式要求与交付文件，所有审计状态仍完整展示。
 
 ## 快速自检
 
@@ -38,6 +39,8 @@ python3 scripts/next.py --root .                  # 只给下一条命令
 
 | 门 | 阶段 | 规则 | 防的是什么 |
 |---|---|---|---|
+| **D1** | spec | R1 | spec/task.json 的模式、原请求、覆盖条件与当前输入一致，且注册后任务哈希未变；缺历史契约为 INCOMPLETE |
+| **D2** | spec | R1 | 主流程各阶段的 model 1 决策、固定脚本执行和产物哈希关联；PDF 全页有配置 image ocr model 的图像/输出证据；自纠错记录独立模型提案和捕获命令。缺历史路由记录为 INCOMPLETE，不追认。 |
 | **P1** | spec | R1 | 没有 `spec/` 就是没有 CASE：不许用命令行参数临时定义物理 |
 | **P2** | spec | R5 | ledger 哈希链必须验证通过：历史被改写立即红 |
 | **P3** | clean | R4 | 锚点注册必须在第一个产物数字之前；注册后的 anchors/plateau 文件字节不得变动，尚未生产时也检查（`pilot` 不算产物） |
@@ -47,7 +50,7 @@ python3 scripts/next.py --root .                  # 只给下一条命令
 | **P7** | register | R6 | `thresholds.json` 是注册时的字节（改过必须有 amend 记录） |
 | **G1** | register | R5 | 器件几何就是 CASE 声称复现的论文几何：`extracted.json` 里的 width/length(nm) 必须对得上 `model.yaml` 的 `L/W`；对不上必须有 `decisions.json` 的豁免条目，否则 FAIL（宽度决定模式数，是答案的一部分） |
 | **G2** | register | R5 | L 和 W 必须同比：要么都取论文值，要么用同一个因子缩放。只改一边就换了 `L/W`、换了物理区间，即使 G1 被豁免也 FAIL（豁免需决策里有 aspect/ratio/比例 字样） |
-| **G3** | register | R5 | plateau.geometry（若声明）及可解析器件标签必须匹配实际 L/W，窗口点必须在扫描列表内；再检查 sizes 各 rung 的 W。即使没有 size rung 也检查 plateau。与 register.py 共用跨文件校验，防复制旧 CASE 元数据 |
+| **G3** | register | R5 | plateau.geometry（若声明）及可解析器件标签必须匹配实际 L/W，窗口点必须在扫描列表内；再检查完整论文尺寸序列及全部物理长宽比，不允许固定 W 单改 L 冒称尺寸收敛。即使没有 size rung 也检查 plateau。与 register.py 共用跨文件校验，防复制旧 CASE 元数据 |
 
 P7 防的是最便宜的对齐方式：把 `ucf_rel` 从 0.30 放到 0.99，任何结果都能"通过"。
 所以判据文件和锚点一起冻结。合法的调整走 `register.py --amend --reason '...'`
@@ -66,7 +69,7 @@ leads、rgf、solve、ensemble、stats、predict）。改 `report.py` 或门禁�
 | **C2** | spec | 清单 2：每个 term 有 class/role、每个参数有 unit/source、H 逐元 Hermitian，且 H(k) 里**没有来历不明的符号**（拼错的算符会安静地消失，必须由 S4 抓） |
 | **C3** | spec | 清单 3：T/P/spin 三个声明齐全（含 mechanism）、零场也写出、RMT `predicted` 完整 |
 | **C4** | spec | 清单 4：`a > 0`、`declared_powers` 与 `dims` 一致、几何与能量在带内 |
-| **C3b** | build | 声明的对称类 == H(k) 验算出的对称类（`symmetry_check.py`） |
+| **C3b** | symmetry | 声明的对称类 == H(k) 验算出的对称类（`symmetry_check.py`） |
 
 C3b 是唯一"验算而非相信"的门禁。示例 CASE 就是被它抓住的（声明 T 保留，实际被 SOC 破坏）。
 
@@ -77,10 +80,11 @@ C3b 是唯一"验算而非相信"的门禁。示例 CASE 就是被它抓住的�
 | **B1** | `build/model.json` 的 `spec_sha256` == 当前 spec 的语义哈希；`max_range` 与声明一致 |
 | **B2** | 每个 `R` 都有 `T_R = T_-R†`（误差 < `model_herm`） |
 | **B3** | 小 k 极限 `H_lattice → H_continuum`（< `continuum_rel`） |
-| **B4** | 准一维子能带与电导台阶一致（`scripts/wire.py`）：平台是 `g` 的整数倍、每个上升沿落在子能带底、`count_modes` == 实测通道数、`G(E)` 在窗口内不降、最低子能带曲率 > 0；`leads.mode: separate`（接触）与 BdG 判 NA。生成 `results/wire.json`，图见 `figures/subbands.png` / `figures/quantized_conductance.png` |
+| **H1** | layers | `principal_layer.json` 绑定当前 spec/model/代码/阈值；H00 Hermitian，三层直接模型可由 H00/H01 重建，声明的二维 open-edge 配位匹配，左右 QEP 表面自能在引线能量可构造；H01 秩作为诊断量记录 | H00/H01 定义错、层周期不适用、边界切错或求解器无法构造 lead 模态；需修正有论文依据的超胞/主层后重跑 |
+| **B4** | 准一维子能带与电导台阶一致（`scripts/wire.py`）：平台是 `g` 的整数倍、每个上升沿落在子能带底、`count_modes` == 实测通道数、`G(E)` 在窗口内不降、最低子能带曲率 > 0；`leads.mode: separate` 时验中心材料匹配引线的明确标注辅助器件，同时保存实际接触曲线（不强求整数）；仅 BdG 的正常态台阶判 NA。生成 `results/wire.json`，图见 `figures/subbands.png` / `figures/quantized_conductance.png` |
 | **K3** | 电导台阶按 `g`（模式量子）量子化：`results/wire.json` 的每个台阶都是 `g` (e²/h) 的整数倍（`wire_step_rel`）。把论文的 4e²/h 单位与工具的 e²/h 之间的换算变成一个被检验的数字，而不是一句话 |
 
-B1 用**语义哈希**（排除 `_root`）：移动 CASE 目录不需要重编译。
+B1 用**语义哈希**（排除 `_root`）：移动 CASE 目录不需要重编译。H1 在 model build 后、wire/clean 前执行；晶格几何输入格式见 `references/13-principal-layer-geometry.md`。
 
 ## 清洁极限（K / Q）
 
@@ -127,7 +131,7 @@ B1 用**语义哈希**（排除 `_root`）：移动 CASE 目录不需要重编�
 |---|---|
 | **E1** | `nconf >= nconf_min`（默认 50）；`ensemble.json` 是 production 来源 |
 | **E2** | 每个构型有记录种子，且按 `(seed_base, w_index, i)` 可重算 |
-| **E3** | 实测 CPU·h 在注册预算内（且 pilot 外推也没有超 `caps.factor`） |
+| **E3** | 累计 ensemble 墙钟小时不超过注册预算 × `caps.factor`（预检计入已用额度）。新事件用 `run_wall_s` 增量；旧 checkpoint 按文件/代码版本求增量避免重复计费。字段历史命名 CPU·h，当前并行计数实际为墙钟而非进程 CPU 用量；旧重算若计数恰与上次相同无法可靠区分。 |
 
 ## 统计（T / R）
 
@@ -136,7 +140,8 @@ B1 用**语义哈希**（排除 `_root`）：移动 CASE 目录不需要重编�
 | **T1** | 窗口内 `spread/mean <= plateau_flat` | 无窗口 |
 | **T2** | 窗口内 `min <G> > 1`（扩散区） | 无窗口 |
 | **T3** | `|mean ΔG - expect|/expect <= tolerance_rel` | 未注册期望 |
-| **T4** | 至少 3 档尺寸，每档是完整 W=平台扫描；最大两档的窗口平均 `ΔG` 相对差 <= `size_rel` | 未注册 rungs |
+| **T4** | 从论文提取完整尺寸序列、固定全部长宽比；最大两档窗口均值及逐 W 的 ΔG 差 <= size_rel；源 sizes hash 匹配 | 未请求尺寸复现 |
+| **T5** | 每个尺寸的计算 ΔG(W) 与同尺寸论文数值点对照，单位/操作/源 artifact hash 正确、无缺点且在注册误差内 | 未请求尺寸复现 |
 | **R2** | `ΔG` 与 `sqrt(2/(15β))` 一致，或按区间判 NA | 弹道/局域化区 |
 | **R3** | `P(s)` 的 KS 最近类 == 注册 β | 能谱不足 |
 | **S1** | 若某锚点用 EF 扫描操作（metric 以 `delta_G_ef_sweep` 开头），它必须由 skill 的 `scripts/ef_sweep.py` 产出：`results/ef_sweep.json` 存在且带 `ef_sweep_code_sha`/`model_sha`，且 `targets.ef_sweep.enabled=true`。不允许用 CASE 本地脚本算完后冒充门禁内的数字 | 论文头号数字不在门禁覆盖内 |
@@ -166,15 +171,16 @@ AGREE/DISAGREE。
 
 | 门 | 查什么 | 防的是什么 |
 |---|---|---|
-| **F1** | REPORT.md 里每个数字都能在 `reports/numbers.json` 找到来源（text/数值/ledger n） | 手写数字 |
-| **F2** | 报告里的门禁表 == 实际门禁状态（没有静默跳过，也没有把红写成绿） | 只报想报的 |
-| **F3** | 报告引用了 ledger 条目（文件 + n） | 无出处的结论 |
+| **F1** | schema-2 每次数值出现的字段路径、值/类型/格式、文件哈希及封存事件精确匹配；旧 schema 不通过 | 同值猜出处或事后补封存 |
+| **F2** | 报告门禁代码/状态与快照及 fresh audit 一致；只出现代码名不够 | 过期快照或篡改状态 |
+| **F3** | 数字引用的原始事件实际封存对应文件哈希，事件与链均有效；不仅检查 ledger 字样 | 无效引用或报告自签来源 |
+| **F5** | 每次 audit 重新检查来源对应图片、图片/数据/代码哈希及报告嵌入链接；每个标准图必须是独立单图 PNG，`figures/` 中未登记 PNG（含 montage/contact sheet）判 FAIL；请求但缺计算为 INCOMPLETE | 旧 PASS、删图、漏嵌入或用合并图冒充逐图交付 |
 | **F4** | 迭代会话关闭、证据哈希/命令引用/快照 diff 一致；未完成为 INCOMPLETE，损坏为 FAIL | 自报日志冒充执行证据、缺失档案或未停止却宣称完成 |
 | **W1** | pilot 数字没有被当作 production 引用（出现 `pilot` 标签才允许） | 用 pilot 冒充结果 |
 
-F1 的实现细节：机器生成的表（`<!--gate-table-->` 区块）被剥离，因为那些数字来自
-门禁自己；引文 DOI 之类以原始字符串登记，其内部 token 视为已知。
-被检查的是**作者写下的每个数字**。
+F1 使用 schema-2 出现位置标记，每个字段有 JSON 路径、原值/类型、格式、来源哈希及
+原始 ledger 封存事件。门禁表由 F2 独立检查状态快照；普通整数、浮点数不能靠相同数值
+在别处出现而获得出处。详见 `12-task-acceptance-provenance.md`。
 
 ---
 

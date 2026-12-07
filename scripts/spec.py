@@ -42,7 +42,8 @@ def load(root=None) -> dict:
     with open(ctx.spec("model.yaml"), "r", encoding="utf-8") as f:
         spec = yaml.safe_load(f)
     spec["_root"] = str(ctx.root)
-    return spec
+    from lattice_geometry import resolve
+    return resolve(spec)
 
 
 def get_thresholds(ctx) -> dict:
@@ -99,7 +100,8 @@ def load_lead(spec: dict) -> dict | None:
                        "transverse_axes": tgt.get("transverse_axes")}
     lead["fields"] = {}
     lead.setdefault("meta", {})
-    return lead
+    from lattice_geometry import resolve
+    return resolve(lead)
 
 
 def validate_lead(lead: dict, dev: dict) -> list[tuple[str, str, str]]:

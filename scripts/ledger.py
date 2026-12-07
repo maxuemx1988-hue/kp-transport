@@ -60,6 +60,8 @@ def append(ctx, kind: str, payload: dict | None = None, tag: str = "") -> dict:
     ok, bad = verify(ctx)
     if not ok:
         raise RuntimeError("ledger chain is broken, refusing to append:\n  " + "\n  ".join(bad))
+    import pipeline
+    routing = pipeline.stamp(ctx, kind, payload)
     items = entries(ctx)
     prev = items[-1]["sha"] if items else "0" * 64
     body = {
@@ -68,7 +70,17 @@ def append(ctx, kind: str, payload: dict | None = None, tag: str = "") -> dict:
         "kind": kind,
         **{f"sha_{k}": v for k, v in _frozen(ctx).items()},
         **(payload or {}),
+        **routing,
     }
+    # Producer-time seal. Never backfill old events when rendering a report.
+    artifact = (payload or {}).get("file")
+    if not artifact and kind == "result" and (payload or {}).get("result"):
+        artifact = "results/" + str(payload["result"]) + ".json"
+    if isinstance(artifact, str):
+        path = (ctx.root / artifact).resolve()
+        if ctx.root in path.parents and artifact.startswith("results/") and path.is_file():
+            body["artifact_file"] = artifact
+            body["artifact_sha256"] = sha_file(path)
     if tag:
         body["tag"] = tag
     body["sha_prev"] = prev
@@ -102,6 +114,33 @@ def last(ctx, kind: str) -> dict | None:
 
 def of(ctx, kind: str) -> list[dict]:
     return [e for e in entries(ctx) if e["kind"] == kind]
+
+
+def ensemble_wall_s(ctx) -> float:
+    """Sum invocation costs; infer legacy cumulative checkpoint increments.
+
+    New events carry run_wall_s. For old producers, wall_s is cumulative per
+    artifact; same-generation checkpoints contribute only their increase. A
+    changed model/code fingerprint or a decreasing counter starts a new run.
+    Legacy restarts at exactly the same elapsed time cannot be distinguished.
+    """
+    previous = {}
+    total = 0.0
+    for event in of(ctx, 'ensemble'):
+        key = event.get('file', event.get('label', 'ensemble'))
+        generation = tuple(event.get(k) for k in ('sha_code', 'sha_model', 'sha_leads'))
+        wall = max(0.0, float(event.get('wall_s') or 0.0))
+        prior = previous.get(key)
+        if 'run_wall_s' in event:
+            total += max(0.0, float(event['run_wall_s']))
+        elif event.get('n_new') == 0:
+            pass
+        elif prior is None or prior[0] != generation or wall < prior[1]:
+            total += wall
+        else:
+            total += wall - prior[1]
+        previous[key] = (generation, wall)
+    return total
 
 
 def registered_before(ctx, kind: str, ref_n: int) -> dict | None:

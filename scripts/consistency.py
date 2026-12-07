@@ -22,6 +22,23 @@ def dimensions(geometry):
     return None
 
 
+def rung_dimensions(rung):
+    if isinstance(rung, dict):
+        label = rung.get('label')
+        L, W = rung.get('L'), rung.get('W')
+    else:
+        label, L, W = str(rung), None, None
+    if L is None or W is None:
+        parsed = dimensions(label)
+        if parsed is None:
+            return None
+        L, widths = parsed
+        W = widths[0] if len(widths) == 1 else list(widths)
+    widths = W if isinstance(W, (list, tuple)) else [W]
+    return {'label': label or f"L{L}W{''.join(str(x) for x in widths)}",
+            'L': int(L), 'W': tuple(int(x) for x in widths)}
+
+
 def plateau_problems(spec, plateau):
     target = (spec.get("targets") or {}).get("geometry") or {}
     actual = dimensions(target)

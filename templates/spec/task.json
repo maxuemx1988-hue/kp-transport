@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "mode": "ucf",
+  "model_routing": {"required": true, "pdf_required": true},
+  "request": "",
+  "objective": "",
+  "scope_basis": "",
+  "deferred_to": "",
+  "coverage": [],
+  "deliverables": [],
+  "excluded": []
+}

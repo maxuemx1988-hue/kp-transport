@@ -140,6 +140,8 @@ def main(argv=None):
     ap.add_argument("--root", default=None)
     a = ap.parse_args(argv)
     ctx = Ctx(a.root).require_spec()
+    import pipeline
+    pipeline.guard(ctx, 'symmetry')
     out = classify(ctx)
     print(f"symmetry: {out['status']}")
     trs_txt = ", ".join(f"{t['op']} (T^2={t['T2']:+d})" for t in out["trs"]) or "none"

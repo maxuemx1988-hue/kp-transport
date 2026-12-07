@@ -71,6 +71,39 @@ def green_1B(blocks, E, SL, SR, eta=1e-8, disorder=None):
     return G1B, G11, V
 
 
+def sparse_contacts(blocks, E):
+    SL, SR = _lead_sigma(blocks, E)
+    GL, GR = 1j * (SL - SL.conj().T), 1j * (SR - SR.conj().T)
+    values, vectors = sla.eigh(GR)
+    keep = values > max(1e-12, float(values.max()) * 1e-10)
+    return SL, SR, GL, vectors[:, keep] * np.sqrt(values[keep])[None, :]
+
+
+def sparse_transmission(blocks, E, eta=0.0, disorder=None, contacts=None):
+    """Independent sparse LU of the full block chain, projected onto open modes.
+
+    This is the same finite Hamiltonian/self-energies as RGF, with no fitting.
+    Hermitian positive lead broadening supplies a low-rank right-hand side.
+    """
+    import scipy.sparse as sparse
+    from scipy.sparse.linalg import splu
+    SL, SR, GL, rhs_block = contacts if contacts is not None else sparse_contacts(blocks, E)
+    if not rhs_block.shape[1]:
+        return 0.0
+    hlist = list(blocks.onsite_by_block(disorder))
+    N, B = blocks.N, len(hlist)
+    A = sparse.block_diag([(E + 1j * eta) * sparse.eye(N) - h for h in hlist], format='csc')
+    A += sparse.kron(sparse.diags(np.ones(B - 1), 1, shape=(B, B)), -blocks.V, format='csc')
+    A += sparse.kron(sparse.diags(np.ones(B - 1), -1, shape=(B, B)), -blocks.V.conj().T, format='csc')
+    A = A.tolil()
+    A[:N, :N] -= SL
+    A[-N:, -N:] -= SR
+    rhs = np.zeros((N * B, rhs_block.shape[1]), complex)
+    rhs[-N:] = rhs_block
+    X = splu(A.tocsc()).solve(rhs)[:N]
+    return float(np.trace(X.conj().T @ GL @ X).real)
+
+
 def transmission(blocks, E, eta=1e-8, disorder=None, return_gamma=False):
     """Landauer transmission (sum over channels) through the block chain."""
     H0d = np.asarray(blocks.H0.todense(), dtype=complex)
@@ -83,6 +116,10 @@ def transmission(blocks, E, eta=1e-8, disorder=None, return_gamma=False):
 
     Hlist = list(blocks.onsite_by_block(disorder))
     B = len(Hlist)
+    # Scalar parabolic bands have diagonal inter-slice V. Elementwise scaling
+    # is exactly V† g V / G V and avoids two dense matrix products per slice.
+    diag_v = np.diag(V)
+    diagonal = np.count_nonzero(V - np.diag(diag_v)) == 0
     g_prev = None
     G1B = None
     for i, Hb in enumerate(Hlist):
@@ -90,14 +127,15 @@ def transmission(blocks, E, eta=1e-8, disorder=None, return_gamma=False):
         if i == 0:
             A = A - SL
         else:
-            A = A - V.conj().T @ g_prev @ V
+            A = A - (diag_v.conj()[:, None] * g_prev * diag_v[None, :]
+                     if diagonal else V.conj().T @ g_prev @ V)
         if i == B - 1:
             A = A - SR
         g = sla.inv(A)
         if i == 0:
             G1B = g.copy()
         else:
-            G1B = G1B @ V @ g
+            G1B = (G1B * diag_v[None, :] if diagonal else G1B @ V) @ g
         g_prev = g
     T = float(np.real(np.trace(GL @ G1B @ GR @ G1B.conj().T)))
     if return_gamma:

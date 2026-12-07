@@ -14,7 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from common import Ctx, jload, sha_file  # noqa: E402
+from common import Ctx, jdump, jload, sha_file  # noqa: E402
 
 FIGS = []
 
@@ -104,6 +104,14 @@ def te(ctx):
     return _save(fig, ctx, "te_clean.png")
 
 
+def _w_label(ctx):
+    import spec as S
+    disorder = (S.load(ctx.root).get('targets') or {}).get('disorder') or {}
+    if disorder.get('paper_mapping'):
+        return 'W_tool  (' + str(disorder['paper_mapping']) + ')'
+    return 'W'
+
+
 def g_vs_w(ctx):
     d = jload(ctx.results_dir / "ensemble.json")
     if not d:
@@ -117,7 +125,7 @@ def g_vs_w(ctx):
     big = _size_curves(ctx)[1:]
     for r in big:
         ax.plot(r["W"], r["mean"], "s--", ms=3, lw=1, alpha=0.85, label=r["label"])
-    ax.set_xlabel("W")
+    ax.set_xlabel(_w_label(ctx))
     ax.set_ylabel(r"$\langle G\rangle$ $(e^2/h)$")
     ax.set_title(f"EF={d['EF']}, nconf={d['nconf']}" + ("  (dashed: larger L)" if big else ""))
     if big:
@@ -129,9 +137,10 @@ def dg_vs_w_and_g(ctx):
     d = jload(ctx.results_dir / "stats.json")
     if not d:
         return None, None
-    w = [r["W"] for r in d["per_w"] if r.get("delta")]
-    dg = [r["delta"] for r in d["per_w"] if r.get("delta")]
-    g = [r["mean"] for r in d["per_w"] if r.get("delta")]
+    rows = [r for r in d['per_w'] if r.get('delta') is not None]
+    w = [r['W'] for r in rows]
+    dg = [r['delta'] for r in rows]
+    g = [r['mean'] for r in rows]
     win = d["window"]
     fig, ax = plt.subplots(figsize=(5.2, 3.6))
     ax.plot(w, dg, "o-", ms=4, label=r"$\Delta G$ (main ensemble)")
@@ -145,7 +154,7 @@ def dg_vs_w_and_g(ctx):
                    label=f"RMT expect {p['expect']:.3f}")
     ax.axhline(p["delta_mean"], ls=":", lw=1, color="C0",
                label=f"window mean {p['delta_mean']:.3f}")
-    ax.set_xlabel("W")
+    ax.set_xlabel(_w_label(ctx))
     ax.set_ylabel(r"$\Delta G$ $(e^2/h)$")
     ax.set_title("Delta G vs W" + ("  (dashed: larger L)" if big else ""), fontsize=10)
     ax.legend(frameon=False, fontsize=7)
@@ -188,23 +197,25 @@ def scaling(ctx):
     if not d:
         return None
     ws = d.get("w") or []
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(8.4, 3.4))
-    for r in d["rows"]:
-        pw = [q for q in (r.get("per_w") or []) if q.get("delta")]
+    fig, ax = plt.subplots(figsize=(6.6, 4.1))
+    for r in d['rows']:
+        pw = [q for q in (r.get('per_w') or []) if q.get('delta') is not None]
         if ws and pw:
-            ax.plot([q["W"] for q in pw], [q["delta"] for q in pw], "o-",
-                    label=r["label"])
-    ax.set_xlabel("W")
-    ax.set_ylabel(r"$\Delta G$ $(e^2/h)$")
-    ax.set_title(r"$\Delta G(W)$ per size")
+            line, = ax.plot([q['W'] for q in pw], [q['delta'] for q in pw], 'o-',
+                            ms=3, label='computed ' + r['label'])
+            curves = (d.get('paper_curve') or {}).get('curves', [])
+            paper = next((c for c in curves if c['label'] == r['label']), None)
+            if paper and paper.get('points'):
+                ax.plot([p['W'] for p in paper['points']],
+                        [p['paper_delta_G'] for p in paper['points']],
+                        'x--', color=line.get_color(), ms=4, lw=1,
+                        label='paper numerical ' + r['label'])
+    ax.set_xlabel('W (disorder strength)')
+    ax.set_ylabel(r'$\Delta G$ $(e^2/h)$')
+    ax.set_ylim(bottom=0)
+    ax.set_title('Fixed-aspect paper sizes: numerical curves vs computation')
     if ws:
-        ax.legend(frameon=False, fontsize=7)
-    L = [r["L"] for r in d["rows"] if r.get("delta")]
-    dg = [r["delta"] for r in d["rows"] if r.get("delta")]
-    ax2.plot(L, dg, "s-")
-    ax2.set_xlabel("L")
-    ax2.set_ylabel(r"window $\langle\Delta G\rangle$ $(e^2/h)$")
-    ax2.set_title("size convergence")
+        ax.legend(frameon=False, fontsize=7, ncol=2)
     fig.tight_layout()
     return _save(fig, ctx, "scaling.png")
 
@@ -308,7 +319,17 @@ def quantized_conductance(ctx):
     E = np.asarray(d["energies"], dtype=float)
     ch = np.asarray(d["G"], dtype=float)            # G is already in units of G0 (= g*T)
     fig, ax = plt.subplots(figsize=(6.0, 3.8))
-    ax.step(E, ch, where="post", color="C0", lw=1.5)
+    auxiliary = bool((d.get('validation') or {}).get('auxiliary'))
+    ax.step(E, ch, where='post', color='C0', lw=1.5,
+            label='Matched-lead auxiliary G(E)' if auxiliary else 'Matched-device G(E)')
+    counts = d.get('mode_counts') or []
+    if len(counts) == len(E):
+        ax.step(E, d['g'] * np.asarray(counts), where='post', color='0.25',
+                ls=':', lw=1, label='Independent strip mode count: g N(E)')
+    contact = d.get('contact_curve') or {}
+    if auxiliary and contact.get('G'):
+        ax.plot(contact['energies'], contact['G'], color='C3', lw=1,
+                label='Actual paper contact (lead EF fixed; not quantised)')
     for b in (d.get("clusters") or []):
         ax.axvline(b, color="0.85", ls=":", lw=0.6, zorder=0)
     for i, lv in enumerate(d.get("ef_levels") or []):
@@ -318,15 +339,129 @@ def quantized_conductance(ctx):
     ax.axvline(d["EF"], color="k", ls=":", lw=1.0,
                label=f"E_F = {d['EF']:.3g}  ({d['n_channels_at_EF']} ch)")
     ax.set_xlabel("E_F (model units)")
-    ax.set_ylabel(r"$G / G_0$   (channels)")
+    ax.set_ylabel(r"$G$ $(e^2/h)$")
     ax.set_title("测试电导量子化")
-    ax.text(0.975, 0.06, "W = 0 (clean), ballistic, aligned leads\n"
-            r"one step = one channel $G_0 = 2e^2/h$",
+    ax.text(0.975, 0.06, ('Auxiliary matched leads; not the paper contact\n' if auxiliary else '')
+            + 'W = 0 (clean), ballistic, aligned leads\n'
+            + f"one channel = g e^2/h = {d['g']:g} e^2/h",
             transform=ax.transAxes, ha="right", va="bottom", fontsize=7,
             bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="0.7", alpha=0.85))
-    if d.get("ef_levels"):
-        ax.legend(frameon=False, fontsize=7, loc="upper left")
-    return _save(fig, ctx, "quantized_conductance.png")
+    ax.legend(frameon=False, fontsize=7, loc='upper left')
+    return _save(fig, ctx, 'quantized_conductance.png')
+
+
+# Source-backed output contract. Missing computations are explicit; no placeholder
+# plot is manufactured to make the delivery checklist appear complete.
+FIGURE_SOURCES = {
+    'te_clean.png': 'te.json', 'G_vs_W.png': 'ensemble.json',
+    'dG_vs_W.png': 'stats.json', 'dG_vs_G.png': 'stats.json',
+    'wigner_ps.png': 'wigner.json', 'scaling.png': 'scaling.json',
+    'dos.png': 'fermi.json', 'localization.png': 'localization.json',
+    'scan.png': 'scan.json', 'subbands.png': 'wire.json',
+    'quantized_conductance.png': 'wire.json',
+}
+
+
+def figure_inventory(ctx):
+    import spec as S
+    sp = S.load(ctx.root)
+    targets = sp.get('targets') or {}
+    entries = []
+    for name, source in FIGURE_SOURCES.items():
+        data = jload(ctx.results_dir / source, {}) or {}
+        enabled, reason = True, ''
+        if source in ('fermi.json', 'localization.json'):
+            enabled = bool((targets.get('fermi' if source == 'fermi.json' else 'localization') or {}).get('enabled')) or bool(data)
+            reason = 'optional analysis disabled and no result exists'
+        elif source == 'scan.json':
+            enabled = bool((jload(ctx.spec('axes.json'), {}) or {}).get('axes')) or bool(data)
+            reason = 'no scan axes declared and no result exists'
+        elif source == 'scaling.json':
+            enabled = bool((jload(ctx.spec('sizes.json'), {}) or {}).get('rungs')) or bool(data)
+            reason = 'no size ladder declared and no scaling result exists'
+        elif source == 'wire.json':
+            enabled = bool((targets.get('wire') or {}).get('enabled', True))
+            nambu = bool(((sp.get('basis') or {}).get('factors') or {}).get('nambu'))
+            if name == 'quantized_conductance.png' and nambu:
+                enabled = False
+                reason = 'BdG normal-state staircase is not applicable; V1 validates Andreev conductance'
+            else:
+                reason = 'wire analysis explicitly disabled'
+        elif source == 'te.json':
+            enabled = bool(data) or 'T_steps' in (targets.get('deliverables') or [])
+            reason = 'optional clean energy sweep not requested and no result exists'
+        # A frozen task determines requested work; existing source data still
+        # requires its standard figure even when it came from extra diagnostics.
+        import task_contract
+        task = task_contract.load(ctx)
+        if isinstance(task, dict) and task.get('status') == 'ready' and task.get('mode') in task_contract.MODE_FILES:
+            requested = set(task_contract.MODE_FILES[task['mode']] + task.get('deliverables', []))
+            if not data and 'figures/' + name not in requested:
+                enabled, reason = False, 'outside declared task mode; no result exists'
+            elif 'figures/' + name in requested:
+                enabled, reason = True, 'explicit task deliverable'
+        # A normal wire analysis always delivers both subbands and staircase,
+        # including a separate-contact CASE's matched auxiliary. Old NA data
+        # does not mean usable conductance data exists.
+        if source == 'wire.json' and bool((targets.get('wire') or {}).get('enabled', True)):
+            if name == 'subbands.png' or not bool(((sp.get('basis') or {}).get('factors') or {}).get('nambu')):
+                enabled = True
+        available = bool(data)
+        if name == 'quantized_conductance.png' and enabled:
+            available = bool(data.get('energies')) and bool(data.get('G'))
+        required = enabled
+        status = 'PENDING' if enabled and available else ('MISSING_DATA' if enabled else 'NOT_REQUESTED')
+        sources = ['spec/model.yaml', 'results/' + source]
+        if name in ('G_vs_W.png', 'dG_vs_W.png', 'dG_vs_G.png') and (ctx.results_dir / 'scaling.json').exists():
+            sources.append('results/scaling.json')
+        entries.append({'file': name, 'sources': sources, 'required': required,
+                        'data_available': available, 'status': status,
+                        'reason': ('source available: render and verify' if available and enabled else
+                                   ('missing usable results/' + source if enabled else reason))})
+    return entries
+
+
+def check_figures(ctx):
+    """Recheck image bytes and data/code provenance, including --no-figures runs."""
+    manifest = jload(ctx.reports_dir / 'figures.json', {}) or {}
+    recorded = {i['file']: i for i in manifest.get('inventory', [])}
+    items, errors = [], []
+    # Delivery contract: one standard figure per PNG, exact filenames. A montage or
+    # contact sheet dropped next to them is an unregistered figure, not a shortcut.
+    if ctx.figures_dir.is_dir():
+        for path in sorted(ctx.figures_dir.glob('*.png')):
+            if path.name not in FIGURE_SOURCES:
+                errors.append(path.name + ': unregistered figure file (standard figures are '
+                              'one plot per PNG with the listed names; no montages/composites)')
+    for expected in figure_inventory(ctx):
+        item = dict(expected)
+        if item['required'] and item['data_available']:
+            path = ctx.figures_dir / item['file']
+            old = recorded.get(item['file'], {})
+            problems = []
+            if not path.is_file():
+                problems.append('missing image')
+            else:
+                if old.get('image_sha256') != sha_file(path):
+                    problems.append('image missing from manifest or bytes changed')
+                try:
+                    image = plt.imread(path)
+                    if image.ndim < 2 or min(image.shape[:2]) < 32 or float(np.nanstd(image)) < 1e-4:
+                        problems.append('empty or invalid image')
+                except Exception:
+                    problems.append('unreadable PNG')
+            if manifest.get('plot_code_sha256') != sha_file(__file__):
+                problems.append('plot code changed: regenerate')
+            for source in item['sources']:
+                if (old.get('source_sha256') or {}).get(source) != sha_file(ctx.root / source):
+                    problems.append('source changed or not recorded: ' + source)
+            item['status'] = 'FAIL' if problems else 'PASS'
+            item['reason'] = '; '.join(problems) if problems else 'PNG and source/code hashes verified'
+            errors.extend(item['file'] + ': ' + p for p in problems)
+        items.append(item)
+    return {'status': 'FAIL' if errors else 'PASS', 'errors': errors,
+            'missing_data': [i['file'] for i in items if i['status'] == 'MISSING_DATA'],
+            'items': items}
 
 
 def all_figures(ctx):
@@ -337,17 +472,31 @@ def all_figures(ctx):
                fermi=fermi(ctx), localization=localization(ctx), scan=scan(ctx),
                subbands=subbands(ctx), quantized_conductance=quantized_conductance(ctx))
     ctx.log(f"figures: {', '.join(FIGS) if FIGS else 'none'}", tag="[plots] ")
-    return {"figures": FIGS, "written": out}
+    entries = figure_inventory(ctx)
+    for item in entries:
+        path = ctx.figures_dir / item['file']
+        if item['required'] and item['data_available'] and item['file'] in FIGS:
+            item['status'] = 'WRITTEN'
+            item['image_sha256'] = sha_file(path)
+            item['source_sha256'] = {name: sha_file(ctx.root / name) for name in item['sources']}
+    return {'figures': list(FIGS), 'written': out, 'inventory': entries,
+            'plot_code_sha256': sha_file(__file__)}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=None)
+    ap.add_argument('--check', action='store_true', help='verify existing images and source/code hashes')
     a = ap.parse_args(argv)
     ctx = Ctx(a.root).require_spec()
-    res = all_figures(ctx)
-    print("figures: " + (", ".join(res["figures"]) or "none"))
-    return 0
+    if not a.check:
+        res = all_figures(ctx)
+        jdump(ctx.reports_dir / 'figures.json', res)
+        print("figures: " + (", ".join(res["figures"]) or "none"))
+    check = check_figures(ctx)
+    jdump(ctx.reports_dir / 'figure_check.json', check)
+    print('figure delivery: ' + check['status'])
+    return 1 if check['status'] == 'FAIL' else 0
 
 
 if __name__ == "__main__":

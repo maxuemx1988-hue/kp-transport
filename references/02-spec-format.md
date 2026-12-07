@@ -4,20 +4,41 @@
 
 ```
 case/
-  spec/      model.yaml thresholds.json anchors.json plateau.json sizes.json
-             axes.json budget.json decisions.json extracted.json
+  spec/      model.yaml task.json thresholds.json anchors.json plateau.json sizes.json
+             axes.json budget.json decisions.json extracted.json leads.yaml (optional)
   build/     model.json            （scripts/model.py 编译）
-  results/   clean.json te.json symmetry.json backend.json ensemble.json pilot.json
-             stats.json scaling.json predict.json wigner.json anchors.json
-  reports/   REPORT.md gates.json numbers.json figures.json ledger.jsonl register.json
-  figures/   *.png
+  results/   clean.json te.json wire.json symmetry.json backend.json ensemble.json pilot.json
+             principal_layer.json stats.json scaling.json predict.json wigner.json anchors.json
+             fermi.json localization.json scan.json andreev.json ef_sweep.json
+             independent_validation.json
+  reports/   REPORT.md gates.json numbers.json figures.json figure_check.json
+             ledger.jsonl register.json iterations/（RSI 档案）
+  figures/   每张标准图一个 *.png（标准文件名固定，禁止合并图/contact sheet）
+  runs/                            （外部日志/长任务的原始输出）
   LOG.md                           （每个脚本追加一行，append-only）
   archive/                         （init.py --reset 留下的历史）
 ```
 
 `scripts/init.py --into DIR` 从 `templates/spec/` 复制一份可运行的起点。
 
+### 项目根目录命名
+
+一篇论文 = 一个项目根目录。根目录名**优先取论文 DOI**（`/` 写成 `_`，如
+`10.1103/PhysRevB.96.134201` → `10.1103_PhysRevB.96.134201`）；**没有 DOI 时用文献标题**
+（去空格/标点，可保留年份或第一作者短名）。默认放在 `/public/home/maxue/ucf/` 下，
+用户另行指定时从其指定。同一论文的多个分支放 `cases/<branch>/` 子目录，项目根放
+`project.json` 与顶层 `REPORT.md`；CASE 子目录名描述分支，不再重复 DOI。目录已存在时
+不覆盖、不改写历史：新契约版本放进新的 CASE 子目录，旧 CASE 原样保留（历史无契约
+CASE 记 INCOMPLETE，不追溯补写）。
+
 ---
+
+## spec/task.json（v1.3.0 起必需）
+
+`init.py` 创建 draft，必须先填写原请求、任务模式、参数/EF/几何覆盖条件、交付物及
+排除项，设为 ready 后才能注册。注册冻结哈希，任务缩减需要新 CASE；旧 CASE 不
+回填新范围。多 CASE 项目先注册根目录 project.json 的完整分支集合。
+完整字段、任务验收和历史兼容见 `12-task-acceptance-provenance.md`。
 
 ## spec/model.yaml
 
@@ -73,6 +94,37 @@ hamiltonian:
   `t0 tx ...`、`m*`、`n*`，参数名（`hamiltonian.params` 的键）。
 - 数字可以写 `0.5`，可以写 `1j`；标量项可以省略算符（自动当 `I*expr`）。
 - 参数名会被映射成 sympy 符号；小写开头（`C0` 可以，`c0` 也可以）。
+
+### lattice.crystal：实空间晶格与跃迁
+
+当论文直接给出方格、蜂窝等实空间格点模型时，在 lattice 下声明 vectors、sites 与 shells；该配置生成 TB hoppings，并在后续 layers 阶段形成 H00/H01。不能仅靠晶格名称推测键长、取向或边缘。完整坐标约定、preset 与门 H1 见 `references/13-principal-layer-geometry.md`。
+
+```yaml
+lattice:
+  dims: 2
+  a: [1.0, 1.0]                   # resolver 会用晶格矢量长度覆盖
+  mapping: {rule: explicit-crystal, declared_powers: {x: 0, y: 0}}
+  crystal:
+    preset: honeycomb_zigzag      # square | honeycomb_zigzag | honeycomb_armchair
+    bond_length: 1.42
+    hopping: -t
+    basis_order: [s0, s1, s2, s3]
+    source: {kind: paper, quote: "论文中晶格/跃迁的逐字描述", locator: "Sec. II, Fig. 1", from_claim: "lattice_nn"}
+    principal_period_cells: 1     # QEP 不兼容时，依据冻结物理选择更宽主层
+```
+
+也可用自定义几何：`vectors` 是行向量；`sites` 提供超胞内 Cartesian 坐标；`basis_order` 必须逐项匹配 `basis.order`，采用 site-major 再按轨道编号的顺序；`shells` 提供实际键长、局域 hopping 矩阵及可选的每位点 coordination。晶格入口与手写 `hamiltonian.hoppings` 互斥。每个晶格源要声明 `source.kind`、逐字 quote 和 locator；`kind: paper` 还必须用 `from_claim` 指向 `spec/extracted.json` 中 quote/locator 完全相同的断言。原文解释仍须经 model-1/OCR 流程。
+
+```yaml
+crystal:
+  vectors: [[2.0, 0.0], [0.0, 1.0]]
+  sites: [{id: A, position: [0.0, 0.0]}, {id: B, position: [1.0, 0.0]}]
+  orbitals_per_site: 1
+  shells: [{distance: 1.0, expr: -t, coordination: 4}]
+  source: {kind: paper, quote: "逐字引文", locator: "Fig. 1", from_claim: "lattice_nn"}
+```
+
+主层证书 `results/principal_layer.json` 封存 H00、H01、site 行映射、三层矩阵重建误差及哈希。H1 在 wire/clean/ensemble 前强制通过。旧 k·p 输入也会做代数 H00/H01 重建，但没有 `lattice.crystal` 时不能声称已核验原子几何。
 
 ### fields
 
@@ -205,7 +257,7 @@ targets:
 | `backend_rel` | 1e-5 | Q1：两后端相对差上限（1e-6 在 40 层器件上低于双精度舍入底噪） |
 | `nconf_min` | 50 | E1：构型数下限 |
 | `plateau_flat` | 0.25 | T1：窗口内 `ΔG` 的 `spread/mean` 上限 |
-| `size_rel` | 0.10 | T4：最大两档的**窗口平均** `ΔG` 的相对差上限 |
+| `size_rel` | 0.10 | T4：固定长宽比的完整论文尺寸序列；最大两档窗口均值及逐 W 的 `ΔG` 相对差上限 |
 | `ucf_rel` | 0.30 | R2：UCF 幅度的相对误差上限 |
 | `localization_safe` | 0.5 | L1：`L/xi` 上限（超过 = 不是金属） |
 | `andreev_double_rel` | 0.10 | V1：`G(0)/N_particle` 偏离 2 的上限 |
@@ -232,13 +284,15 @@ targets:
 ]}
 ```
 
-每个锚点必填 `kind`（R9）：
+`spec/anchors.json` 每个锚点必填 `kind`（R9），但只允许论文数值或方法恒等式：
 
 - `paper`：论文的断言。必须有 verbatim `quote`（不许含省略号/拼接）、`locator`、
-  `from_claim`（指向 `spec/extracted.json` 里的一条 `claim`）。
-- `theory`：RMT/GOE 等独立理论预言，是**对照**，不是论文值。`role: falsifier` 表示
-  作者预期它不成立（"证伪了才正常"）。
+  `from_claim`（指向 `spec/extracted.json` 里的一条 `claim`），或明确的图/表读数证据。
 - `algorithmic`：方法恒等式（如 `T=gN`），不是论文数。
+- **解析/RMT 理论值不能放进 `anchors.json`**。例如 `sqrt(2/(15 beta))=0.3651`
+  不是 Liu2014 的单 CASE 论文数值；应放进 `spec/theory_controls.json`，字段包括
+  `kind: theory`、`source`、`derivation`、`definition`，只作为独立控制，不参与论文锚点的
+  AGREE/DISAGREE，也不能单独使 CASE 完成。
 
 每个锚点还应带 `definition`（R10）——它比较的那个**操作**。若与 metric 实际测的操作
 不符，`anchors_check` 判 NA（绝不许写成 AGREE/DISAGREE）。
@@ -271,9 +325,13 @@ targets:
   pilot 只写 `results/pilot.json`，ledger 里是 `kind=pilot`，报告里标 "not a result"。
 
 ```yaml
-# sizes.json —— 至少三档，只改 L；每档跑同一组 W（默认取 spec/plateau.json 窗口，
-# 可用 "w" 显式覆盖），跨档种子一一对应。输出逐 (L, W) 的 ⟨G⟩/ΔG + 窗口平均。
-{"rungs": ["L24W32", "L40W32", "L60W32"], "_comment": "只改 L；W 扫平台窗口"}
+# sizes.json —— 不提供 agent 自选默认阶梯。先从论文提取完整尺寸序列；保持全部物理长宽比。
+{"source_claim":"paper-size-series", "rungs":[], "w":[], "paper_curves":[]}
+# extracted.json.items 中的对应记录：
+# {claim, locator, quote, size_unit:"cells", size_series:[{y:40,z:40},{y:80,z:80},...]}
+# 注册前：python3 scripts/size_protocol.py --root CASE --claim paper-size-series
+# paper_curves 每档含 label/definition/unit/source{kind,locator,artifacts[{path,sha256}]}/
+# points[{W,delta_G}]/tolerance{abs,rel,basis}。理论横线不能作为 numerical paper_curves。
 ```
 
 ```yaml

@@ -9,8 +9,8 @@ for an uninteresting reason that has nothing to do with the material:
   diffusive ⟨G⟩ > 1 inside the window, otherwise RMT has nothing to say
   converged ΔG of the two largest L agree within size_rel
 
-Nothing here reruns a solve: stats.py only reads results/*.json, so a statistics
-number can never appear without a ledger entry for the ensemble behind it.
+plateau reads existing ensembles; sizes invokes the ensemble producer for each
+paper geometry, then seals statistics and the per-rung ensemble references.
 """
 from __future__ import annotations
 
@@ -176,9 +176,13 @@ def sizes(ctx, nconf=None, jobs=None):
     sp = S.load(ctx.root)
     th = jload(ctx.spec("thresholds.json"), {})
     sz = jload(ctx.spec("sizes.json"), {})
-    rungs = sz.get("rungs") or []
+    import size_protocol
+    errors = size_protocol.problems(ctx, sz)
+    if errors:
+        raise SystemExit('invalid paper size protocol: ' + '; '.join(errors))
+    rungs = sz.get('rungs') or []
     if len(rungs) < 3:
-        raise SystemExit("spec/sizes.json needs >= 3 rungs for a convergence statement")
+        raise SystemExit('paper must supply >=3 sizes for this convergence claim')
     pl = _item(jload(ctx.spec("plateau.json"), {}))
     # Each rung is a full W=plateau sweep (R10): a size-convergence statement is a
     # statement about the plateau amplitude, so every rung must cover the same
@@ -188,42 +192,55 @@ def sizes(ctx, nconf=None, jobs=None):
     if not w_list:
         raise SystemExit("no W sweep: put 'w' in spec/sizes.json or a window in "
                          "spec/plateau.json")
-    size_rel = float(th.get("size_rel", 0.10))
+    size_rel = float(th.get('size_rel', 0.10))
+    window = [float(w) for w in pl['w']]
+    if not all(any(abs(w - x) < 1e-9 for x in w_list) for w in window):
+        raise SystemExit('size sweep must contain every registered convergence-window W')
     out_rows = []
+    original = D.geometry_from_spec(sp)
     for r in rungs:
-        r = _rung(r)
-        geo = D.Geometry(r["label"], r["L"], r["W"])
+        geo = D.Geometry(r['label'], r['L'], r['W'], original.transverse_bc,
+                         original.dims, original.flux)
         status, data = E.run(ctx, w_list=w_list, nconf=nconf, resume=True, jobs=jobs,
                              label=r["label"], geometry=geo)
         rows = per_w(data)
         by = {round(row["W"], 6): row for row in rows}
         per_w_rows = [by[round(w, 6)] for w in w_list if round(w, 6) in by]
-        row = {"label": r["label"], "L": int(r["L"]), "W": int(r["W"]),
-               "status": status, "n_w": len(w_list), "per_w": per_w_rows}
-        row.update(_window_avg(rows, w_list))
+        row = {"label": r["label"], "L": int(r["L"]), "W": r['W'],
+               "status": status, "n_w": len(w_list), "per_w": per_w_rows,
+               "geometry": geo.to_json(), "ensemble_file": f"results/ensemble_{r['label']}.json",
+               "ensemble_sha": sha_file(ctx.results_dir / f"ensemble_{r['label']}.json")}
+        row.update(_window_avg(rows, window))
         out_rows.append(row)
-    ok = [r for r in out_rows if r.get("delta")]
+    ok = [r for r in out_rows if r.get('delta') is not None and r['status'] == PASS
+          and len(r.get('per_w', [])) == len(w_list)]
     converged = None
     per_w_cmp = []
     if len(ok) >= 2:
         a, b = ok[-1]["delta"], ok[-2]["delta"]
-        converged = abs(a - b) / max(a, b) <= size_rel
-        # Per-W convergence of the two largest rungs: the window average can hide
-        # a trend that still moves at some W.  Reported, not (yet) a gate.
+        converged = abs(a - b) / max(a, b, 1e-12) <= size_rel
+        # Both the window average and every sampled disorder point must agree.
         large = {round(q["W"], 6): q for q in ok[-1].get("per_w", [])}
         prev = {round(q["W"], 6): q for q in ok[-2].get("per_w", [])}
-        for w in w_list:
+        for w in window:
             lw, pv = large.get(round(w, 6)), prev.get(round(w, 6))
-            if lw and pv and lw.get("delta") and pv.get("delta"):
-                rel = abs(lw["delta"] - pv["delta"]) / max(lw["delta"], pv["delta"])
+            if lw and pv and lw.get('delta') is not None and pv.get('delta') is not None:
+                rel = abs(lw['delta'] - pv['delta']) / max(lw['delta'], pv['delta'], 1e-12)
                 per_w_cmp.append({"W": float(w), "delta_large": float(lw["delta"]),
                                   "delta_prev": float(pv["delta"]), "rel": float(rel),
                                   "converged": bool(rel <= size_rel)})
-    per_w_converged = all(q["converged"] for q in per_w_cmp) if per_w_cmp else None
-    status = PASS if converged else FAIL
-    out = {"kind": "scaling", "w": w_list, "W": w_list[len(w_list) // 2],
+    per_w_converged = (len(per_w_cmp) == len(window) and all(q['converged'] for q in per_w_cmp))
+    mean_converged = converged
+    converged = bool(mean_converged and per_w_converged and len(ok) == len(rungs))
+    paper_cmp = size_protocol.compare(sz, out_rows)
+    status = (INCOMPLETE if len(ok) != len(rungs) or paper_cmp['status'] == INCOMPLETE
+              else PASS if converged and paper_cmp['status'] == PASS else FAIL)
+    out = {"kind": "scaling", "protocol_schema": 2,
+           "sizes_sha": sha_file(ctx.spec('sizes.json')),
+           "source_claim": sz['source_claim'], "mean_converged": mean_converged,
+           "w": w_list, "window": window, "W": window[len(window) // 2],
            "EF": sp["targets"]["energies"]["EF"],
-           "rows": out_rows, "per_w": per_w_cmp,
+           "rows": out_rows, "per_w": per_w_cmp, "paper_curve": paper_cmp,
            "converged": converged, "per_w_converged": per_w_converged,
            "status": status, "criterion_rel": size_rel}
     jdump(ctx.results_dir / "scaling.json", out)
