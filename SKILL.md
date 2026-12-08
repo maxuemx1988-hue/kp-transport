@@ -196,6 +196,24 @@ T5 对比每档同尺寸论文数值曲线，解析理论横线不能替代。�
 不得只交 VALIDATION.md 或图片画廊冒充完整报告。自包含 HTML 为可选展示，
 不替代 Markdown 报告、数值出处或审计。
 
+### 汇报站点同步（收尾必做，只重建不写回）
+
+每个 CASE 交付后重建 `/public/home/maxue/RSI/site` 的只读汇报页，让结果立刻可查：
+
+```bash
+[ -d ~/RSI/site ] && python3 ~/RSI/site/build.py --check   # 重建 out/ 并跑站点门禁 S1-S4
+```
+
+- 生成器只写 `~/RSI/site/out/`，**绝不**写回 CASE、skill、`results/` 或 `spec/`。
+- 站点门禁失败**不影响**本任务签收（签收只认 `audit.py --target report`），修好再重建即可；
+  失败通常意味着 `tasks.yaml` 指向的目录被改名/删除，或渲染数字失去来源。
+- 新 CASE 出现在 `~/RSI/cases/**` 或带 `spec/task.json` 的 `~/ucf/<doi>/cases/**` 会自动入站，
+  同一 DOI 项目下的分支自动并进同一张卡（只展开 `role: current` 那版，其余折叠）。
+- 首页“文献一览”的正式文献名来自 `~/RSI/site/tasks.yaml` 的 `paper:` 字段（只写元数据、不写数字）；
+  没写时页面会用 CASE 标题代替，并在首页挂“待补文献名”的提示。
+- 首页“完成情况”按物理目标判：G / ΔG 是否求到、E_F 的子能带与量化台阶两项验证是否过；
+  `results/wire.json` 若缺 `T_at_EF` / `n_modes_at_EF` 会标成“未判”并提示改读法，别让它冒充“未过”。
+
 ## 2 · 三条铁律（红线）
 
 **R1 spec 是唯一入口。** 命令行不能临时定义物理：`--root` 之外没有物理参数。
