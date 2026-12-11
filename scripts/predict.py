@@ -53,6 +53,9 @@ def wd_cdf(s, beta):
 
 def ucf(beta, s_deg=1, k_channels=1) -> dict:
     """Predicted rms of G in units of e^2/h."""
+    if beta not in (1,2,4):raise ValueError('beta must be 1,2,4')
+    if s_deg!=1 or k_channels!=1:
+        raise ValueError('multi-block UCF requires an explicit covariance model; scalar helper accepts one block only')
     var = 2.0 / (15.0 * beta)
     return {"beta": beta, "s": s_deg, "k_channels": k_channels,
             "var": var, "rms": float(np.sqrt(var)),
@@ -84,7 +87,7 @@ def rmt(ctx):
         raise SystemExit("results/stats.json is missing: run scripts/stats.py plateau")
     p = st["plateau"]
     beta = int(pred["beta"])
-    u = ucf(beta, int(pred.get("s", 1)), int(pred.get("k_channels", 1)))
+    u = ucf(beta)
     measured = p["delta_mean"]
     rel_err = abs(measured - u["rms"]) / u["rms"]
     diffusive = st["plot"] and p["mean_G_min"] > 1.0
@@ -100,15 +103,43 @@ def rmt(ctx):
     quasi_1d = aspect >= 2.0
     enough = all(r["n"] >= th.get("nconf_min", 50) for r in st["per_w"]
                  if any(abs(r["W"] - w) < 1e-9 for w in st["window"]))
+    # The scalar quasi-1D formula is for one coherent block. Degeneracy/channel
+    # covariance cannot be inferred from s or k: independent variances add;
+    # deterministic G=gT scales Var by g^2. Without a registered covariance model,
+    # only the single-block case has a quantitative theory prediction.
+    covariance=pred.get('block_covariance')
+    covariance_factor=(covariance.get('variance_factor') if isinstance(covariance,dict) else None)
+    covariance_declared=(isinstance(covariance,dict) and isinstance(covariance_factor,(int,float))
+                         and np.isfinite(covariance_factor) and covariance_factor>0
+                         and bool(covariance.get('source')) and bool(covariance.get('derivation')))
+    covariance_applicable=(int(pred.get('s',1))==1 and int(pred.get('k_channels',1))==1) or covariance_declared
+    if covariance_declared:
+        u['var']*=float(covariance_factor);u['rms']=float(np.sqrt(u['var']))
+        u['formula']+='; registered coherent-block covariance factor'
+    elif not covariance_applicable:
+        u['applicability_note']='multi-block/channel covariance unspecified; no block scaling inferred'
+    # g is the deterministic multiplier used by ensemble.py, so its variance
+    # multiplier is g^2; independent block sums belong in covariance_factor.
+    g=float(sp['basis']['degeneracy']['g'])
+    u['var']*=g*g;u['rms']=float(np.sqrt(u['var']))
+    u.update(s=pred.get('s',1),k_channels=pred.get('k_channels',1),conductance_multiplier=g)
+    rel_err=abs(measured-u['rms'])/u['rms']
+    if __import__('study').platform(ctx):
+        evidence=__import__('regime').evaluate(ctx,jload(ctx.results_dir/'ensemble.json'),st['window'])
+        diffusive=evidence['status']==PASS
+        shape=__import__('study').physical_shape(sp)
+        aspect=shape['physical_lengths'][0]/max(shape['physical_lengths'][1:])
+        theory=(__import__('study').policy(ctx) or {}).get('theory') or {}
+        # Raw aspect alone cannot establish a quasi-1D diffusion metric in an
+        # anisotropic medium. Explicit applicability/source is required.
+        quasi_1d=bool(theory.get('regime')=='quasi_1d' and theory.get('applicability_basis') and aspect>=float(theory.get('min_aspect',5.)))
     # The RMT coefficient's validity is a property of the *device*, but whether it is
     # the right thing to quote for a given CASE is a property of the *paper*: if the
     # paper's own ribbon is not quasi-1D either, the comparison is unavailable for a
     # reason worth saying out loud, not hiding behind a bare NA (issue: a paper whose
     # device is L/W < 2 otherwise never gets its UCF checked at all).
     paper_aspect = _paper_aspect(sp, ctx)
-    if not diffusive:
-        verdict = NA
-    elif not quasi_1d:
+    if not diffusive or not quasi_1d or not covariance_applicable:
         verdict = NA
     elif not enough:
         verdict = INCOMPLETE
@@ -120,7 +151,9 @@ def rmt(ctx):
            "flags": {"diffusive": bool(diffusive), "ensemble_enough": bool(enough),
                      "quasi_1d": bool(quasi_1d), "aspect_L_over_W": aspect,
                      "paper_aspect_L_over_W": paper_aspect,
-                     "paper_is_quasi_1d": (paper_aspect >= 2.0) if paper_aspect else None},
+                     "paper_is_quasi_1d": (paper_aspect >= 2.0) if paper_aspect else None,
+                     "block_covariance_declared":covariance_declared,
+                     "block_variance_scaling_applicable":covariance_applicable},
            "registered": {"beta": beta, "s": pred.get("s"), "k": pred.get("k_channels"),
                           "basis": pred.get("basis")},
            "sha_ensemble": st.get("sha_ensemble")}
@@ -128,16 +161,10 @@ def rmt(ctx):
     ledger.append(ctx, "predict", {"file": "results/predict.json", "verdict": verdict,
                                    "beta": beta, "pred_delta": u["rms"],
                                    "measured_delta": measured, "rel_err": rel_err})
-    if not quasi_1d:
-        extra = (f"; the paper's own ribbon is L/W={paper_aspect:.2f}, also < 2, so "
-                 f"2/(15 beta) is not this paper's regime and the comparison is "
-                 f"unavailable, not merely unchecked" if paper_aspect else
-                 "; the paper's geometry is not in extracted.json, so this is a device "
-                 "limitation only")
-        ctx.log(f"rmt: NOT_APPLICABLE -- L/W={aspect:.2f} < 2: 2/(15 beta)={u['rms']:.4f} is "
-                f"the quasi-1D coefficient; for this aspect the field-theory value differs "
-                f"by O(20%) (2D square beta=1: 0.431), so register the right c_d as an "
-                f"anchor instead{extra}", tag="[predict] ")
+    if not quasi_1d or not covariance_applicable:
+        extra = (f"; aspect {aspect:.2f} is outside the quasi-1D regime" if not quasi_1d else
+                 "; symmetry block/channel covariance is not declared, so no degeneracy scaling is assumed")
+        ctx.log(f"rmt: NOT_APPLICABLE -- {extra}; scalar 2/(15 beta) value={u['rms']:.4f}; no platform result is rejected", tag="[predict] ")
     ctx.log(f"rmt: beta={beta} pred={u['rms']:.4f} measured={measured:.4f} "
             f"rel_err={rel_err:.3f} -> {verdict}", tag="[predict] ")
     return verdict, out

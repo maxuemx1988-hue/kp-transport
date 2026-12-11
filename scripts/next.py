@@ -31,6 +31,7 @@ CMD = {
 }
 # A red gate that has its own producing script: print that script, not the next stage.
 GATE_CMD = {
+    "G3": "python3 {s}/scripts/size_protocol.py --root . --generate-internal  # then register",
     "H1": "python3 {s}/scripts/principal_layer.py --root .",
     "B4": "python3 {s}/scripts/wire.py --root .",
     "M1": "python3 {s}/scripts/fermi.py --root .",
@@ -43,7 +44,7 @@ HINT = {
     "build": "compile the paper model; then derive and certify its H00/H01 principal layer",
     "layers": "inspect the physical geometry, H00/H01 reconstruction, edge termination, and QEP coupling rank",
     "symmetry": "verify the declared symmetry class against the compiled Hamiltonian",
-    "register": "register the anchors and the plateau window BEFORE producing numbers (R4)",
+    "register": "the mandatory fixed-aspect size ladder was created during registration preflight; verify its frozen geometries and full-study budget before production (R4/R6)",
     "wire": "quasi-1D: subband edges and the quantised conductance staircase must agree (B4)",
     "clean": "the ensemble is the only producer of G; a curve is an ensemble, not a sample",
     "ensemble": "the plateau is judged inside the window registered in spec/plateau.json",
@@ -86,10 +87,14 @@ def next_action(ctx):
         if mode != 'derivation':
             phases += ['clean', 'backend']
         if mode in task_contract.MEASURING_MODES:
-            phases += ['ensemble', 'stats']
+            phases += ['ensemble']
+            if __import__('study').platform(ctx):phases.append('regime')
+            phases.append('stats')
             if (jload(ctx.spec('sizes.json'), {}) or {}).get('rungs'):
                 phases.append('sizes')
-            if mode == 'ucf':
+            if mode == 'ucf' and not __import__('study').platform(ctx):
+                phases += ['rmt', 'wd']
+            elif mode == 'ucf' and ((task_contract.load(ctx).get('study') or {}).get('theory') or {}).get('required'):
                 phases += ['rmt', 'wd']
             phases.append('anchors')
         phases.append('report')

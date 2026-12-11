@@ -1,0 +1,2385 @@
+{
+  "dataset_version": "ucf-verified-2026-12-04-v6",
+  "items": [
+    {
+      "entry_id": "tex:2503.18091",
+      "url": "http://10.200.69.244:31037/validation/tex:2503.18091",
+      "title": "Fermi energy sensitive universal conductance fluctuations in anisotropic materials",
+      "fetched_at": "2026-12-10T03:10:50.749300+00:00",
+      "page_sha256": "bf260bd2bc7052ed28f28c79450c7b522befbd38e3c904fcd925d7e6c8012dd5",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.dispersion",
+          "C0",
+          "-0.0145",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L278 $C_0=-0.0145 ~eV$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.dispersion",
+          "C1",
+          "10.59",
+          "eV A^2",
+          "output/source_mirror/2503.18091/main.tex · L278 $C_1=10.59 ~eV\\overset{\\circ}{A^2}$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.dispersion",
+          "C2",
+          "11.5",
+          "eV A^2",
+          "output/source_mirror/2503.18091/main.tex · L278 $C_2=11.5 ~eV\\overset{\\circ}{A^2}$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.mass",
+          "M0",
+          "0.0205",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L278 $M_0=0.0205 ~eV$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.mass",
+          "M1",
+          "-18.77",
+          "eV A^2",
+          "output/source_mirror/2503.18091/main.tex · L278 $M_1=-18.77 ~eV\\overset{\\circ}{A^2}$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.mass",
+          "M2",
+          "-13.5",
+          "eV A^2",
+          "output/source_mirror/2503.18091/main.tex · L278 $M_2=-13.5 ~eV\\overset{\\circ}{A^2}$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.soc",
+          "A",
+          "0.889",
+          "eV A",
+          "output/source_mirror/2503.18091/main.tex · L278 $A=0.889 ~eV\\overset{\\circ}{A}$",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "3.0",
+          "A",
+          "output/source_mirror/2503.18091/main.tex · L278 $a=b=3 ~\\overset{\\circ}{A}, c=5 ~\\overset{\\circ}{A}$",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "3.0",
+          "A",
+          "output/source_mirror/2503.18091/main.tex · L278 $a=b=3 ~\\overset{\\circ}{A}, c=5 ~\\overset{\\circ}{A}$",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "5.0",
+          "A",
+          "output/source_mirror/2503.18091/main.tex · L278 $a=b=3 ~\\overset{\\circ}{A}, c=5 ~\\overset{\\circ}{A}$",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "sine-cosine",
+          "",
+          "output/source_mirror/2503.18091/main.tex · L278 $a=b=3 ~\\overset{\\circ}{A}, c=5 ~\\overset{\\circ}{A}$",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "2",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "1",
+          "",
+          "single Weyl block; full Dirac would double G and DeltaG",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "output/source_mirror/2503.18091/main.tex · L278 The Fermi energy in the lead is set equal to that in the central region",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "same as central",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L278 The Fermi energy in the lead is set equal to that in the central region",
+          "ok"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "z",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L308-309 for the transport along the $z$ direction, the average is taken within $W\\in[1.2, 2.8]$ below the Dirac point.",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "20",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L308-309 for the transport along the $z$ direction, the average is taken within $W\\in[1.2, 2.8]$ below the Dirac point.",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "20",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L308-309 for the transport along the $z$ direction, the average is taken within $W\\in[1.2, 2.8]$ below the Dirac point.",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L308-309 for the transport along the $z$ direction, the average is taken within $W\\in[1.2, 2.8]$ below the Dirac point.",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "variable 0.6-4.5",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L308-309 for the transport along the $z$ direction, the average is taken within $W\\in[1.2, 2.8]$ below the Dirac point.",
+          "ok"
+        ],
+        [
+          "targets",
+          "size_sequence",
+          "10, 15, 20",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L308-309 for the transport along the $z$ direction, the average is taken within $W\\in[1.2, 2.8]$ below the Dirac point.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "scalar",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L109 $\\varepsilon(\\mathbf{r})$ distributed uniformly within $[\\frac{-W}{2}, \\frac{W}{2}]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "U[-W/2,W/2]",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L109 $\\varepsilon(\\mathbf{r})$ distributed uniformly within $[\\frac{-W}{2}, \\frac{W}{2}]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "unknown",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L109 $\\varepsilon(\\mathbf{r})$ distributed uniformly within $[\\frac{-W}{2}, \\frac{W}{2}]$",
+          "missing"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "1200",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L109 $\\varepsilon(\\mathbf{r})$ distributed uniformly within $[\\frac{-W}{2}, \\frac{W}{2}]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "onsite",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L109 $\\varepsilon(\\mathbf{r})$ distributed uniformly within $[\\frac{-W}{2}, \\frac{W}{2}]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "not reported",
+          "eV",
+          "output/source_mirror/2503.18091/main.tex · L109 $\\varepsilon(\\mathbf{r})$ distributed uniformly within $[\\frac{-W}{2}, \\frac{W}{2}]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "output/source_mirror/2503.18091/main.tex · L113 calculated over an ensemble of more than 1200 disorder configurations",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）textTeXSymPy\nCd3As2 Weyl Hamiltonian in basis |+>, |-> (2x2): H(k) = (C0 + C1 kz^2 + C2(kx^2+ky^2)) I + (M0 + M1 kz^2 + M2(kx^2+ky^2)) sigma_z + A (kx sigma_x - ky sigma_y), with sigma_0=I. Only one Weyl block is used; the full Dirac Hamiltonian consists of two time-reversal-related Weyl blocks and doubles the conductance and its fluctuation (paper states this explicitly).\nH^\\prime_0(\\mathbf{k})=\\varepsilon_0(\\mathbf{k})\\sigma_0+M(\\mathbf{k})\\sigma_z+A(k_x\\sigma_x-k_y\\sigma_y),\\quad \\varepsilon_0=C_0+C_1k_z^2+C_2(k_x^2+k_y^2),\\quad M=M_0+M_1k_z^2+M_2(k_x^2+k_y^2).\nMatrix([[C0 + C1*kz**2 + C2*(kx**2 + ky**2) + M0 + M1*kz**2 + M2*(kx**2 + ky**2), A*(kx + I*ky)],[A*(kx - I*ky), C0 + C1*kz**2 + C2*(kx**2 + ky**2) - M0 - M1*kz**2 - M2*(kx**2 + ky**2)]])\n来源：output/source_mirror/2503.18091/main.tex · L253-261 (Eq. cd3as2_h) \\begin{equation}\\label{cd3as2_h}\nH^\\prime_0 = \\varepsilon_0(\\vec{k})\\otimes\\sigma_0 + M(\\vec{k})\\otimes\\sigma_z + A ( k_x\\otimes\\sigma_x - k_y\\otimes\\sigma_y )\n\\end{equation}\nwhere\n\\begin{align}\n\\varepsilon_0(\\vec{k}) &= C_0 + C_1k_z^2 + C_2(k_x^2+k_y^2)\\\\\nM(\\vec{k}) &= M_0 + M_1k_z^2 + M_2(k_x^2 + k_y^2),\n\\end{align}\nHamiltonian · 离散（discrete）textTeXSymPy\nReal-space tight-binding form, same Weyl model (paper's Cd3As2 discretization): H' = V' sum_r a'^dag_r a'_r + (sum_{r,alpha} T'_alpha a'^dag_r a'_{r+delta_alpha} + H.c.); V' = (C0 + 2C1/c^2 + 2C2/a^2 + 2C2/b^2) sigma_0 + (M0 + 2M1/c^2 + 2M2/a^2 + 2M2/b^2) sigma_z, T'_x = -C2/a^2 sigma_0 - M2/a^2 sigma_z + A/(2 i a) sigma_x, T'_y = -C2/b^2 sigma_0 - M2/b^2 sigma_z + A/(2 i b) sigma_y, T'_z = -C1/c^2 sigma_0 - M1/c^2 sigma_z. The paper also lattices its single-band free-electron model (Eq. h0_discrete, L99-114) with onsite V = M0 + 2Mx/a^2 + 2My/b^2 + 2Mz/c^2 and hoppings T_x = Mx/a^2, T_y = My/b^2, T_z = Mz/c^2 (the generic sine-cosine discretization reproduced in the sympy single-band block below).\nH^\\prime_0=V^{\\prime}\\sum_\\mathbf{r}a^{\\prime\\dagger}_\\mathbf{r}a^\\prime_\\mathbf{r}+\\Big(\\sum_{\\mathbf{r},\\alpha=x,y,z}T^{\\prime}_\\alphaa^{\\prime\\dagger}_\\mathbf{r}a^\\prime_{\\mathbf{r}+\\delta\\boldsymbol{\\alpha}}+H.c.\\Big);\\ V^\\prime=(C_0+\\tfrac{2C_1}{c^2}+\\tfrac{2C_2}{a^2}+\\tfrac{2C_2}{b^2})\\sigma_0+(M_0+\\tfrac{2M_1}{c^2}+\\tfrac{2M_2}{a^2}+\\tfrac{2M_2}{b^2})\\sigma_z;\\ T^\\prime_x=-\\tfrac{C_2}{a^2}\\sigma_0-\\tfrac{M_2}{a^2}\\sigma_z+\\tfrac{A}{2ia}\\sigma_x,\\ T^\\prime_y=-\\tfrac{C_2}{b^2}\\sigma_0-\\tfrac{M_2}{b^2}\\sigma_z+\\tfrac{A}{2ib}\\sigma_y,\\ T^\\prime_z=-\\tfrac{C_1}{c^2}\\sigma_0-\\tfrac{M_1}{c^2}\\sigma_z.\\ \\text{(generic single band: }V=M_0+\\tfrac{2M_x}{a^2}+\\tfrac{2M_y}{b^2}+\\tfrac{2M_z}{c^2},\\ T_x=\\tfrac{M_x}{a^2},T_y=\\tfrac{M_y}{b^2},T_z=\\tfrac{M_z}{c^2}\\text{)}\nTuple(V + 2*Tx*cos(kx*a) + 2*Ty*cos(ky*b) + 2*Tz*cos(kz*c),Matrix([[C0 + 2*C1/c**2 + 2*C2/a**2 + 2*C2/b**2 + M0 + 2*M1/c**2 + 2*M2/a**2 + 2*M2/b**2, 0],[0, C0 + 2*C1/c**2 + 2*C2/a**2 + 2*C2/b**2 - M0 - 2*M1/c**2 - 2*M2/a**2 - 2*M2/b**2]]),Matrix([[-(C2 + M2)/a**2, A/(2*I*a)],[A/(2*I*a), -(C2 - M2)/a**2]]),Matrix([[-(C2 + M2)/b**2, -A/(2*b)],[A/(2*b), -(C2 - M2)/b**2]]),Matrix([[-(C1 + M1)/c**2, 0],[0, -(C1 - M1)/c**2]]))\nlattice: cubic; a=b=3 A, c=5 A (paper Cd3As2); generic model a=b=c=1; sine-cosine k^2 -> (2/a^2)(1-cos k a)\n来源：output/source_mirror/2503.18091/main.tex · L264-280 (Eq. cd3as2_h_discretize + V',T'_alpha) H^\\prime_0 = V^{\\prime}\\sum_\\mathbf{r}a^{\\prime\\dagger}_\\mathbf{r} a^\\prime_\\mathbf{r} + \\Big(\\sum_{\\mathbf{r},\\alpha=x,y,z}T^{\\prime}_\\alpha a^{\\prime\\dagger}_\\mathbf{r} a^\\prime_{\\mathbf{r}+\\delta\\boldsymbol{\\alpha}} + H.c.\\Big) \\label{cd3as2_h_discretize}\n\\end{equation}\nwith\n\\begin{align}\nV^\\prime &= (C_0+\\frac{2C_1}{c^2}+\\frac{2C_2}{a^2}+\\frac{2C_2}{b^2})\\cdot\\sigma_0\\\\ \\notag\n&+ (M_0+\\frac{2M_1}{c^2}+\\frac{2M_2}{a^2}+\\frac{2M_2}{b^2})\\cdot\\sigma_z\n\\end{align}\n\\begin{align}\nT^\\prime_x &= \\frac{-C_2}{a^2}\\cdot\\sigma_0 + \\frac{-M_2}{a^2}\\cdot\\sigma_z + \\frac{A}{2ia}\\cdot\\sigma_x\\\\\nT^\\prime_y &= \\frac{-C_2}{b^2}\\cdot\\sigma_0 + \\frac{-M_2}{b^2}\\cdot\\sigma_z + \\frac{A}{2ib}\\cdot\\sigma_y\\\\\nT^\\prime_z &= \\frac{-C_1}{c^2}\\cdot\\sigma_0 + \\frac{-M_1}{c^2}\\cdot\\sigma_z\n\\end{align}\nwhere $a^\\prime_\\mathbf{r}(a^{\\prime\\dagger}_\\mathbf{r})$ represents the two-component electron annihilation(creation) operators on the site $\\mathbf{r}$. Based on the parameters of the real material given in~\\cite{chen2021quantum}, we set the parameters as $C_0=-0.0145 ~eV, C_1=10.59 ~eV\\overset{\\circ}{A^2}, C_2=11.5 ~eV\\overset{\\circ}{A^2}$, $M_0=0.0205 ~eV, M_1=-18.77 ~eV\\overset{\\circ}{A^2}, M_2=-13.5 ~eV\\overset{\\circ}{A^2}$, the SOC strength $A=0.889 ~eV\\overset{\\circ}{A}$, and the lattice constant along the three directions is $a=b=3 ~\\overset{\\circ}{A}, c=5 ~\\overset{\\circ}{A}$. These parameters apply to both the central region and the two leads. The Fermi energy in the lead is set equal to that in the central region to ensure state alignment. Open boundary conditions are applied in the conductance calculations. The onsite disorder is added and averaged over at least 1200 ensembles to calculate $\\Delta G$. In the following, $eV$ and $\\overset{\\circ}{A}$ are taken as units of energy and length, respectively.\n\\subsection{UCF versus Fermi energy along y and z transport directions}\\label{yzTransport}",
+      "inputs_sha256": "fd400d090e3019432d99e6f5d5ff5e8bb44b598dab4f958f1d56780bc81a3c6f"
+    },
+    {
+      "entry_id": "tex:1708.05212",
+      "url": "http://10.200.69.244:31037/validation/tex:1708.05212",
+      "title": "Numerical Study of Universal Conductance Fluctuation in Three-dimensional Topological Semimetals",
+      "fetched_at": "2026-12-10T03:10:50.752528+00:00",
+      "page_sha256": "c7d97e3f821ba6ff6f9b8efe4b08fb253ad3877a8eed765c2955fe56e5347a56",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.mass",
+          "M0",
+          "-0.4",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L95 we fix $M_0=-0.4, M_z=M_x=M_y=-0.5$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.mass",
+          "Mx",
+          "-0.5",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L95 we fix $M_0=-0.4, M_z=M_x=M_y=-0.5$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.mass",
+          "My",
+          "-0.5",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L95 we fix $M_0=-0.4, M_z=M_x=M_y=-0.5$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.mass",
+          "Mz",
+          "-0.5",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L95 we fix $M_0=-0.4, M_z=M_x=M_y=-0.5$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.soc",
+          "A",
+          "1",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · Fig.3 caption (L135) $L_x=10,L_y=20,L_z=100$, $A=1$, $E_F=0.01$",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.soc",
+          "B",
+          "unknown",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L95 $A$ and $B$ are the strength of SOC coupling inverted bands $\\pm M(\\textbf{k})$, while $D$ is the SOC strength coupling two $M(\\textbf{k})$ orbits.",
+          "missing"
+        ],
+        [
+          "model.hamiltonian.soc",
+          "D",
+          "unknown",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L95 $D$ is the SOC strength coupling two $M(\\textbf{k})$ orbits",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "1",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L174 we set $a=b=c=1$ in the numerical calculation",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "1",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L174 we set $a=b=c=1$ in the numerical calculation",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "1",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L174 we set $a=b=c=1$ in the numerical calculation",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "sine-cosine",
+          "",
+          "output/source_mirror/1708.05212/Newversion1.tex · L174 we set $a=b=c=1$ in the numerical calculation",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "4",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "1",
+          "",
+          "spin included in 4x4 basis",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "output/source_mirror/1708.05212/Newversion1.tex · L95 The topological semimetal is connected to two infinite ideal leads at $z<0$ and $z>L_z$, which is also modeled by the clean Hamiltonian $H_0$.",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "output/source_mirror/1708.05212/Newversion1.tex · L95 The topological semimetal is connected to two infinite ideal leads at $z<0$ and $z>L_z$, which is also modeled by the clean Hamiltonian $H_0$.",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "z",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L135 $L_x=10,L_y=20,L_z=100$, $A=1$, $E_F=0.01$",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "100",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L135 $L_x=10,L_y=20,L_z=100$, $A=1$, $E_F=0.01$",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "10",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L135 $L_x=10,L_y=20,L_z=100$, $A=1$, $E_F=0.01$",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L135 $L_x=10,L_y=20,L_z=100$, $A=1$, $E_F=0.01$",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "0.01",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L135 $L_x=10,L_y=20,L_z=100$, $A=1$, $E_F=0.01$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "scalar",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L82 where $U(\\textbf{r})$ is a random potential uniformly distributed on $[-W,W]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "U[-W,W] (full width 2W)",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L82 where $U(\\textbf{r})$ is a random potential uniformly distributed on $[-W,W]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "unknown",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L82 where $U(\\textbf{r})$ is a random potential uniformly distributed on $[-W,W]$",
+          "missing"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "400",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L82 where $U(\\textbf{r})$ is a random potential uniformly distributed on $[-W,W]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "onsite",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L82 where $U(\\textbf{r})$ is a random potential uniformly distributed on $[-W,W]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "not reported",
+          "model unit",
+          "output/source_mirror/1708.05212/Newversion1.tex · L82 where $U(\\textbf{r})$ is a random potential uniformly distributed on $[-W,W]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "output/source_mirror/1708.05212/Newversion1.tex · L111 averaged over at least 400 ensembles",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）textTeXSymPy\n4-band k.p H_0(k), basis (|+,up>,|+,down>,|-,up>,|-,down>): diagonal M(k),-M(k),M(k),-M(k); off-diagonal [A k_+ + iB k_z, D k_-, ...], M(k)=M0 - Mz kz^2 - Mx kx^2 - My ky^2, k_pm = kx +/- i ky. A,B are inter-band SOC strengths, D couples the two M(k) orbitals.\nH_0(\\mathbf{k})=\\begin{pmatrix} M & Ak_++iBk_z & Dk_- & 0\\\\ Ak_--iBk_z & -M & 0 & 0\\\\ Dk_+ & 0 & M & -Ak_-+iBk_z\\\\ 0 & 0 & -Ak_+-iBk_z & -M\\end{pmatrix},\\quad M=M_0-M_zk_z^2-M_xk_x^2-M_yk_y^2,\\ k_\\pm=k_x\\pm ik_y.\nMatrix([[M, A*(kx + I*ky) + I*B*kz, D*(kx - I*ky), 0],[A*(kx - I*ky) - I*B*kz, -M, 0, 0],[D*(kx + I*ky), 0, M, -A*(kx - I*ky) + I*B*kz],[0, 0, -A*(kx + I*ky) - I*B*kz, -M]]).subs(M, M0 - Mz*kz**2 - Mx*kx**2 - My*ky**2)\n来源：output/source_mirror/1708.05212/Newversion1.tex · L83-95 (Eq. socH0) \\begin{align}\\label{socH0}\n\\setlength{\\leftskip}{-12pt}\n\\mspace{-45mu} \\nonumber &H_0(\\textbf{k}) = \\\\\n\\mspace{-45mu} &\\left(\n\\begin{array}{cccc}\nM(\\textbf{k}) & A\\textbf{k}_++iB\\textbf{k}_z &  D\\textbf{k}_- & 0 \\\\\nA\\textbf{k}_--iB\\textbf{k}_z & -M(\\textbf{k}) &  0 & 0 \\\\\nD\\textbf{k}_+ & 0 &M(\\textbf{k}) & -A\\textbf{k}_-+iB\\textbf{k}_z \\\\\n0  & 0 &  -A\\textbf{k}_+-iB\\textbf{k}_z &  -M(\\textbf{k})\n\\end{array}\n\\right),\n\\end{align}\nwhere $M(\\textbf{k})=M_0-M_zk_{z}^{2}-M_xk_{x}^{2}-M_yk_{y}^{2}$, $k_{\\pm}=k_x\\pm ik_y$. $A$ and $B$ are the strength of SOC coupling inverted bands $\\pm M(\\textbf{k})$, while $D$ is the SOC strength coupling two $M(\\textbf{k})$ orbits. Throughout the paper, we fix $M_0=-0.4, M_z=M_x=M_y=-0.5$ and we consider UCF for Dirac/Weyl semimetal($B=0$) and nodal line semimetal($B\\neq0$ and $A=D=0$), respectively\\cite{RN541}. The topological semimetal is connected to two infinite ideal leads at $z<0$ and $z>L_z$, which is also modeled by the clean Hamiltonian $H_0$.\nHamiltonian · 离散（discrete）textTeXSymPy\nDiscretized minimal block H_up(k) on a cubic lattice (sine-cosine): H_up(k) = M(k) sigma_z + (A/a)[sin(kx a) sigma_x - sin(ky b) sigma_y] + (B/c) sin(kz c) sigma_y, with M(k) = M0 - (2Mz/c^2)[1-cos(kz c)] - (2Mx/a^2)[1-cos(kx a)] - (2My/b^2)[1-cos(ky b)]; a=b=c=1 in the numerics.\nH_\\uparrow(\\mathbf{k})=\\mathcal{M}(\\mathbf{k})\\sigma_z+\\tfrac{A}{a}[\\sin(k_xa)\\sigma_x-\\sin(k_yb)\\sigma_y]+\\tfrac{B}{c}\\sin(k_zc)\\sigma_y,\\quad\\mathcal{M}(\\mathbf{k})=M_0-\\tfrac{2M_z}{c^2}[1-\\cos(k_zc)]-\\tfrac{2M_x}{a^2}[1-\\cos(k_xa)]-\\tfrac{2M_y}{b^2}[1-\\cos(k_yb)].\nMatrix([[M0 - (2*Mz/c**2)*(1 - cos(kz*c)) - (2*Mx/a**2)*(1 - cos(kx*a)) - (2*My/b**2)*(1 - cos(ky*b)), (A/a)*sin(kx*a) - I*(-(A/a)*sin(ky*b) + (B/c)*sin(kz*c))],[(A/a)*sin(kx*a) + I*(-(A/a)*sin(ky*b) + (B/c)*sin(kz*c)), -(M0 - (2*Mz/c**2)*(1 - cos(kz*c)) - (2*Mx/a**2)*(1 - cos(kx*a)) - (2*My/b**2)*(1 - cos(ky*b)))]])\nlattice: cubic, a=b=c=1 (numerics)\n来源：output/source_mirror/1708.05212/Newversion1.tex · L165-174 (Eq. Hsink2dB1/B2/B3) \\begin{align}\n\\label{Hsink2dB2}  H_\\uparrow(\\mathbf{k}) &= \\mathcal{M}(\\textbf{k})\\sigma_z    +\\frac{A}{a}[\\sin(k_xa)\\sigma_x-\\sin(k_yb)\\sigma_y] \\\\\n\\nonumber &+\\frac{B}{c}\\sin(k_zc)\\sigma_y\\,,  \\\\\n\\label{Hsink2dB3} \\mathcal{M}(\\textbf{k}) &=M_0-\\frac{2M_z}{c^2}[1-\\cos(k_zc)] \\\\\n\\nonumber &-\\frac{2M_x}{a^2}[1-\\cos (k_xa)]-\\frac{2M_y}{b^2}[1-\\cos(k_yb)]\\,,\n\\end{align}\n\\end{subequations}\nwhere we set $a=b=c=1$ in the numerical calculation. For Weyl semimetals $(B=0)$, the Fermi surface in momentum space satisfies $\\cos(k_z)=[Q_1\\pm \\sqrt{E_F-A^2(\\sin^2(k_x)+\\sin^2(k_y))}]/(-2M_z)$, with $Q_1=-2M_z-2M_x-2M_y+M_0+2M_x\\cos(k_x)+2M_y\\cos(k_y)$. For nodal line semimetals $(A=0)$, the Fermi surface satisfies $\\cos(k_z)=(-2M_zQ_1+\\sqrt{Q_2})/(4M_z^2-B^2)$, with $Q_2=4M_z^2Q_1^2-(4M_z^2-B^2)(Q_1^2+B^2-E_F^2)$.",
+      "inputs_sha256": "f6b2ebcbc5ed7bdee36f23e672f4b3919d69fdbe7826f47344ccb0675c52cc10"
+    },
+    {
+      "entry_id": "tex:1110.3883",
+      "url": "http://10.200.69.244:31037/validation/tex:1110.3883",
+      "title": "Disorder induced quantized conductance with fractional value and universal conductance fluctuation in three-dimensional topological insulators",
+      "fetched_at": "2026-12-10T03:10:50.730398+00:00",
+      "page_sha256": "0797f9e23689efb57c5e04899ab46766caeb908f1a231f76b3fba0f1125eb8d6",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.TB",
+          "A1",
+          "unknown",
+          "eV A",
+          "output/source_mirror/1110.3883/3D_TI.tex · L103-105 $A_1, A_2, B_1, B_2, C, D_1, D_2$ and $M$ are system's parameters taken from Ref.\\onlinecite{Zhang}.",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "5.0",
+          "A",
+          "output/source_mirror/1110.3883/3D_TI.tex · L143 cubic sample with $L=20$ and the lattice constant $a=5$ {\\AA}",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "unknown",
+          "A",
+          "output/source_mirror/1110.3883/3D_TI.tex · L143 cubic sample with $L=20$ and the lattice constant $a=5$ {\\AA}",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "unknown",
+          "A",
+          "output/source_mirror/1110.3883/3D_TI.tex · L143 cubic sample with $L=20$ and the lattice constant $a=5$ {\\AA}",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "direct TB",
+          "",
+          "output/source_mirror/1110.3883/3D_TI.tex · L143 cubic sample with $L=20$ and the lattice constant $a=5$ {\\AA}",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "4",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "1",
+          "",
+          "four orbitals per site (paper)",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "无来源",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "z",
+          "eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L143 a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "20",
+          "eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L143 a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "20",
+          "eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L143 a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L143 a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "inside gap",
+          "eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L143 a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "scalar",
+          "lattice/eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L107 Static Anderson type disorder is added to the on-site energy with a uniform distribution in the interval $[-W/2,W/2]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "U[-W/2,W/2]",
+          "lattice/eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L107 Static Anderson type disorder is added to the on-site energy with a uniform distribution in the interval $[-W/2,W/2]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "unknown",
+          "lattice/eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L107 Static Anderson type disorder is added to the on-site energy with a uniform distribution in the interval $[-W/2,W/2]$",
+          "missing"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "1000",
+          "lattice/eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L107 Static Anderson type disorder is added to the on-site energy with a uniform distribution in the interval $[-W/2,W/2]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "onsite",
+          "lattice/eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L107 Static Anderson type disorder is added to the on-site energy with a uniform distribution in the interval $[-W/2,W/2]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "not reported",
+          "lattice/eV",
+          "output/source_mirror/1110.3883/3D_TI.tex · L107 Static Anderson type disorder is added to the on-site energy with a uniform distribution in the interval $[-W/2,W/2]$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "output/source_mirror/1110.3883/3D_TI.tex · L173 1000 samples are collected in each point on the phase diagram",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）\nunknown（论文未给显式表达式，不得伪造）\n原因：论文未给显式连续 H(k)：正文只引用 Ref. Zhang 的连续 H_TI 并直接格点化，未写出 k 空间矩阵。\n来源：output/source_mirror/1110.3883/3D_TI.tex · L80-82 Hamiltonian $H_{TI}$ in Ref.\\onlinecite{Zhang} on the square\nlattice:\n\\begin{eqnarray}\nHamiltonian · 离散（discrete）textTeXSymPy\n3D TI tight-binding on a square lattice, basis (|P1+z,up>,|P2-z,up>,|P1+z,down>,|P2-z,down>): H_TI = sum_i Psi^dag_i H_ii Psi_i + sum_{alpha=(dx,dy,dz),i} Psi^dag_i H_{i,alpha} Psi_{i+alpha} + H.c.; H_ii = (C + 2D1/a^2 + 4D2/a^2) I + (M - 2B1/a^2 - 4B2/a^2) Gamma0; H_{i,dx} = -D2/a^2 I + B2/a^2 Gamma0 - iA2/(2a) I^a_4; H_{i,dy} = -D2/a^2 I + B2/a^2 Gamma0 - iA2/(2a) Gamma1; H_{i,dz} = -D1/a^2 I + B1/a^2 Gamma0 - iA1/(2a) Gamma2; Gamma_{0,1,2} = (I x sz, sy x I^a, sz x I^a), I^a anti-diagonal identity.\nH_{TI}=\\sum_{\\mathbf i}\\Psi^\\dagger_{\\mathbf i}H_{\\mathbf{ii}}\\Psi_{\\mathbf i}+\\sum_{\\vec\\alpha=(\\vec\\delta x,\\vec\\delta y,\\vec\\delta z),\\mathbf i}\\Psi^\\dagger_{\\mathbf i}H_{\\mathbf i,\\vec\\alpha}\\Psi_{\\mathbf i+\\vec\\alpha}+H.c.;\\ H_{\\mathbf{ii}}=(C+\\tfrac{2D_1}{a^2}+\\tfrac{4D_2}{a^2})I_{4\\times4}+(M-\\tfrac{2B_1}{a^2}-\\tfrac{4B_2}{a^2})\\Gamma_0;\\ H_{\\mathbf i,\\vec\\delta x}=-\\tfrac{D_2}{a^2}I+B_2/a^2\\Gamma_0-\\tfrac{iA_2}{2a}I^a_{4\\times4},\\ H_{\\mathbf i,\\vec\\delta y}=-\\tfrac{D_2}{a^2}I+\\tfrac{B_2}{a^2}\\Gamma_0-\\tfrac{iA_2}{2a}\\Gamma_1,\\ H_{\\mathbf i,\\vec\\delta z}=-\\tfrac{D_1}{a^2}I+\\tfrac{B_1}{a^2}\\Gamma_0-\\tfrac{iA_1}{2a}\\Gamma_2.\nTuple(Matrix([[C + 2*D1/a**2 + 4*D2/a**2 + M - 2*B1/a**2 - 4*B2/a**2,0,0,0],[0, C + 2*D1/a**2 + 4*D2/a**2 - M + 2*B1/a**2 + 4*B2/a**2,0,0],[0,0, C + 2*D1/a**2 + 4*D2/a**2 + M - 2*B1/a**2 - 4*B2/a**2,0],[0,0,0, C + 2*D1/a**2 + 4*D2/a**2 - M + 2*B1/a**2 + 4*B2/a**2]]),(-D2/a**2)*eye(4) + (B2/a**2)*Matrix([[1,0,0,0],[0,-1,0,0],[0,0,1,0],[0,0,0,-1]]), + (-I*A2/(2*a))*Matrix([[0,0,0,1],[0,0,1,0],[0,1,0,0],[1,0,0,0]]),(-D2/a**2)*eye(4) + (B2/a**2)*Matrix([[1,0,0,0],[0,-1,0,0],[0,0,1,0],[0,0,0,-1]]), + (-I*A2/(2*a))*Matrix([[0,0,0,-I],[0,0,-I,0],[0,I,0,0],[I,0,0,0]]),(-D1/a**2)*eye(4) + (B1/a**2)*Matrix([[1,0,0,0],[0,-1,0,0],[0,0,1,0],[0,0,0,-1]]), + (-I*A1/(2*a))*Matrix([[0,1,0,0],[1,0,0,0],[0,0,0,-1],[0,0,-1,0]]))\nlattice: square lattice, lattice constant a (z normal to quintuple layer)\n来源：output/source_mirror/1110.3883/3D_TI.tex · L83-105 (Eq. Ham + H_ii/hoppings) H_{TI} = \\sum_{{\\bf i}}\\Psi^{\\dagger}_{{\\bf i}}H_{{\\bf ii}}\\Psi_{{\\bf i}}\n+\\sum_{\\vec{\\alpha}=(\\vec{\\delta} x,\\vec{\\delta} y,\\vec{\\delta} z),{\\bf i}}\\Psi^{\\dagger}_{{\\bf i}}\nH_{{\\bf i},\\vec{\\alpha}}\\Psi_{{\\bf i}+\\vec{\\alpha}}+\\emph{H.c.}\\label{Ham}\n\\end{eqnarray}\nwhere ${\\bf i}=(ix,iy,iz)$ is the site index and $\\vec{\\delta}\nx,\\vec{\\delta} y,\\vec{\\delta} z$ are unit vectors along $x,y$ and\n$z$ directions where z is the normal direction of quintuple layer of\n3D TI. $\\Psi_{{\\bf i}}=(a_{\\bf i},b_{\\bf i},c_{\\bf i},d_{\\bf i})^T$,\nand $a_{\\bf i},b_{\\bf i},c_{\\bf i},d_{\\bf i}$ represents the four\nannihilation operators of electron on the site ${\\bf i}$ with the\nstate indices\n$|P1^+_z,\\uparrow\\rangle,|P2^-_z,\\uparrow\\rangle,|P1^+_z,\\downarrow\\rangle,|P2^-_z,\\downarrow\\rangle$.\nIn Eq.(\\ref{Ham}), $H_{{\\bf ii}}$ and $H_{{\\bf i},\\vec{\\delta} x}$\nare $4\\times4$ Hamiltonian that are given by $H_{{\\bf\nii}}=(C+2D_1/a^2+4D_2/a^2)I_{4\\times4}+(M-2B_1/a^2-4B_2/a^2)\\Gamma_0$,\n$H_{{\\bf i},\\vec{\\delta}\nx}=-D_2/a^2I_{4\\times4}+B_2/a^2\\Gamma_0-iA_2/(2a)I^a_{4\\times4},\nH_{{\\bf i},\\vec{\\delta}\ny}=-D_2/a^2I_{4\\times4}+B_2/a^2\\Gamma_0-iA_2/(2a)\\Gamma_{1}, H_{{\\bf\ni},\\vec{\\delta}\nz}=-D_1/a^2I_{4\\times4}+B_1/a^2\\Gamma_0-iA_1/(2a)\\Gamma_{2}$, where\n$\\Gamma_{0,1,2}\\equiv (I_{2\\times2}\\otimes s_z,s_y\\otimes\nI^a_{2\\times2},s_z\\otimes I^a_{2\\times2})$ and $I^a$ is",
+      "inputs_sha256": "c942f125ab9f4d8da802561d6932f682c85f5b40d38989d2d13a16a1d862a01f"
+    },
+    {
+      "entry_id": "tex:1809.08466",
+      "url": "http://10.200.69.244:31037/validation/tex:1809.08466",
+      "title": "Conductance Peak Density in Nanowires",
+      "fetched_at": "2026-12-10T03:10:50.742190+00:00",
+      "page_sha256": "6922827435227cf4f0e6c765b9af684237d0c61ce710c84ff08d4177a15735dd",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.TB",
+          "t",
+          "1.0",
+          "t (unit)",
+          "output/source_mirror/1809.08466/peakwire.tex · L92 $t=\\hbar^2/(2m_{ef}a^2)$ is the nearest neighbor hopping energy",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "unknown",
+          "lattice",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 square lattice with length $L=310 a$ and width $W=25 a$",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "unknown",
+          "lattice",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 square lattice with length $L=310 a$ and width $W=25 a$",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "unknown",
+          "lattice",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 square lattice with length $L=310 a$ and width $W=25 a$",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "direct TB",
+          "",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 square lattice with length $L=310 a$ and width $W=25 a$",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "1",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "2",
+          "",
+          "spin degeneracy (Landauer 2e^2/h)",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "无来源",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "x",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 square lattice with length $L=310 a$ and width $W=25 a$",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "310",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 square lattice with length $L=310 a$ and width $W=25 a$",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "25",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 square lattice with length $L=310 a$ and width $W=25 a$",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 square lattice with length $L=310 a$ and width $W=25 a$",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "1.5",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 square lattice with length $L=310 a$ and width $W=25 a$",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "scalar electrostatic",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 the disorder in the square lattice is realized by an electrostatic potential $U$ which varies randomly from site to site uniformly distributed in the interval $\\left(-U/2,U/2\\right)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "U[-U/2,U/2]",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 the disorder in the square lattice is realized by an electrostatic potential $U$ which varies randomly from site to site uniformly distributed in the interval $\\left(-U/2,U/2\\right)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "0.65",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 the disorder in the square lattice is realized by an electrostatic potential $U$ which varies randomly from site to site uniformly distributed in the interval $\\left(-U/2,U/2\\right)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "15000",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 the disorder in the square lattice is realized by an electrostatic potential $U$ which varies randomly from site to site uniformly distributed in the interval $\\left(-U/2,U/2\\right)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "onsite",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 the disorder in the square lattice is realized by an electrostatic potential $U$ which varies randomly from site to site uniformly distributed in the interval $\\left(-U/2,U/2\\right)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "not reported",
+          "t",
+          "output/source_mirror/1809.08466/peakwire.tex · L99 the disorder in the square lattice is realized by an electrostatic potential $U$ which varies randomly from site to site uniformly distributed in the interval $\\left(-U/2,U/2\\right)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "output/source_mirror/1809.08466/peakwire.tex · L113 obtained from 15,000 disorder realizations",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）textTeXSymPy\nDisordered quasi-1D nanowire continuum model: H = (1/2m_eff)(p - eA)^2 + mu B.sigma + U(r), A the vector potential of the perpendicular field, B the magnetic field, mu the magnetic moment, sigma the Pauli vector, U(r) the electrostatic disorder potential.\n\\mathcal{H}=\\tfrac{1}{2m_{eff}}\\big(\\mathbf p-e\\mathbf A\\big)^2+\\mu\\mathbf B\\cdot\\mathbf\\sigma+U(\\mathbf r).\nhbar**2/(2*m_eff)*(kx**2 + ky**2 + kz**2) + mu*(Bx*sx + By*sy + Bz*sz) + U\n来源：output/source_mirror/1809.08466/peakwire.tex · L64-67 (Eq. continuum H) \\begin{eqnarray}\n\\mathcal{H}=\\frac{1}{2m_{eff}}\\bigg({\\bf p}-e{\\bf A}\\bigg)^2 + \\mu{\\bf B}\\cdot \\mathbf{\\sigma}+U({\\bf r}),\n\\end{eqnarray}\nwhere  ${\\bf A}$ is the potential vector corresponding to the component of the magnetic field perpendicular to  the nanowire, ${\\bf B}$ is the magnetic field, $\\mu$ is the magnetic moment, $m_{eff}$ is the effective mass, $\\mathbf{\\sigma}=\\left(\\sigma_x,\\sigma_y,\\sigma_z\\right)$ is the vector of Pauli matrix, and $U({\\bf r})$ is the electrostatic disorder potential.\nHamiltonian · 离散（discrete）textTeXSymPy\nTight-binding Hamiltonian of the nanowire on a square lattice: H = -t sum_<ij> e^{i theta_ij} c_i^dag c_j + (4t + mu B.sigma) sum_i c_i^dag c_i, t = hbar^2/(2 m_ef a^2), theta_ij = -(e/hbar) integral_i^j A.dl.\n\\mathcal{H}=-t\\sum_{ij}e^{i\\theta_{ij}}c_i^\\dagger c_j+\\big(4t+\\mu\\mathbf B\\cdot\\mathbf\\sigma\\big)\\sum_i c_i^\\dagger c_i,\\quadt=\\hbar^2/(2m_{ef}a^2).\n4*t + mu*(Bx*sx + By*sy + Bz*sz) - 2*t*(cos(kx*a) + cos(ky*a))\nlattice: square lattice, lattice constant a\n来源：output/source_mirror/1809.08466/peakwire.tex · L89-93 (Eq. TB) \\begin{eqnarray}\n\\mathcal{H}=-t \\sum_{ij}  e^{i\\theta_{ij}} c_i^\\dagger c_j + \\left(4t + \\mu  {\\bf B}\\cdot \\mathbf{\\sigma}\\right) \\sum_{i} c_i^\\dagger c_i,\\label{TB}\n\\end{eqnarray}\nwhere $t=\\hbar^2/(2m_{ef}a^2)$ is the nearest neighbor hopping energy, $a$ is the square lattice constant, and $\\theta_{ij}$ is obtained from vector potential as following $\\theta_{ij}=-e/\\hbar \\int_i^j {\\bf A}\\cdot d{\\bf l}$.",
+      "inputs_sha256": "9394011a4f3a9a4bd9182eb28ec44660724648a634b3772b423ff5d71ef319a8"
+    },
+    {
+      "entry_id": "tex:cond-mat0612446",
+      "url": "http://10.200.69.244:31037/validation/tex:cond-mat0612446",
+      "title": "Anomalously large conductance fluctuations in weakly disordered graphene",
+      "fetched_at": "2026-12-10T03:10:50.814281+00:00",
+      "page_sha256": "cba6eb41bf80686408784326b2362aac8fcdbf5b81ef9294e9f1bd8df16fd3e9",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.TB",
+          "tau",
+          "1.0",
+          "unit",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L50 The hopping matrix element $\\tau_{ij}=-\\tau$ if the orbitals $|i\\rangle$ and $|j\\rangle$ are nearest neigbors (with $\\tau\\approx3\\,{\\rm eV}$), otherwise $\\tau_{ij}=0$.",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "unknown",
+          "a (honeycomb)",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L42 The orientation of the honeycomb lattice is such that the edges at $y=0$ and $y=W$ are in the zigzag configuration. We vary $L$ and $W$ at fixed aspect ratio (mostly taking a rather large ratio $W/L=3$ to minimize the effects of edge states).",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "unknown",
+          "a (honeycomb)",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L42 The orientation of the honeycomb lattice is such that the edges at $y=0$ and $y=W$ are in the zigzag configuration. We vary $L$ and $W$ at fixed aspect ratio (mostly taking a rather large ratio $W/L=3$ to minimize the effects of edge states).",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "unknown",
+          "a (honeycomb)",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L42 The orientation of the honeycomb lattice is such that the edges at $y=0$ and $y=W$ are in the zigzag configuration. We vary $L$ and $W$ at fixed aspect ratio (mostly taking a rather large ratio $W/L=3$ to minimize the effects of edge states).",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "direct TB",
+          "",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L42 The orientation of the honeycomb lattice is such that the edges at $y=0$ and $y=W$ are in the zigzag configuration. We vary $L$ and $W$ at fixed aspect ratio (mostly taking a rather large ratio $W/L=3$ to minimize the effects of edge states).",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "1",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "2",
+          "",
+          "Landauer G=(2e^2/h)Tr[tt^dag] (spin)",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "separate",
+          "",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L40 connected to ballistic leads at x=0 and x=L",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L40 connected to ballistic leads at x=0 and x=L",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "x",
+          "hopping",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L85 Open symbols are for $L=40\\,a$, filled symbols for $L=72\\,a$ (at fixed aspect ratio $W/L=3$).",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "40a or 72a",
+          "hopping",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L85 Open symbols are for $L=40\\,a$, filled symbols for $L=72\\,a$ (at fixed aspect ratio $W/L=3$).",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "3L",
+          "hopping",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L85 Open symbols are for $L=40\\,a$, filled symbols for $L=72\\,a$ (at fixed aspect ratio $W/L=3$).",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "hopping",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L85 Open symbols are for $L=40\\,a$, filled symbols for $L=72\\,a$ (at fixed aspect ratio $W/L=3$).",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "mu0=0 or tau/2",
+          "hopping",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L85 Open symbols are for $L=40\\,a$, filled symbols for $L=72\\,a$ (at fixed aspect ratio $W/L=3$).",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "smooth scalar potential",
+          "K0 (dimensionless)",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L48 We generate a realization of the disorder potential by randomly choosing $N_{\\rm imp}$ lattice sites $\\bm{R}_{1},\\bm{R}_{2},\\ldots \\bm{R}_{N_{\\rm imp}}$ out of the total number $N_{\\rm tot}=\\frac{4}{3}\\sqrt{3}\\,LW/a^{2}$ of sites in the disordered strip, and by randomly choosing the potential amplitude $U_{n}$ at the $n$-th site in the interval $(-\\delta,\\delta)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "U_imp(r)=Σ_n U_n exp(-|r-R_n|^2/2ξ^2); disorder strength = K0 correlator (dimensionless), not W",
+          "K0 (dimensionless)",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L48 We generate a realization of the disorder potential by randomly choosing $N_{\\rm imp}$ lattice sites $\\bm{R}_{1},\\bm{R}_{2},\\ldots \\bm{R}_{N_{\\rm imp}}$ out of the total number $N_{\\rm tot}=\\frac{4}{3}\\sqrt{3}\\,LW/a^{2}$ of sites in the disordered strip, and by randomly choosing the potential amplitude $U_{n}$ at the $n$-th site in the interval $(-\\delta,\\delta)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "unknown",
+          "K0 (dimensionless)",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L48 We generate a realization of the disorder potential by randomly choosing $N_{\\rm imp}$ lattice sites $\\bm{R}_{1},\\bm{R}_{2},\\ldots \\bm{R}_{N_{\\rm imp}}$ out of the total number $N_{\\rm tot}=\\frac{4}{3}\\sqrt{3}\\,LW/a^{2}$ of sites in the disordered strip, and by randomly choosing the potential amplitude $U_{n}$ at the $n$-th site in the interval $(-\\delta,\\delta)$.",
+          "missing"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "300-3000",
+          "K0 (dimensionless)",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L48 We generate a realization of the disorder potential by randomly choosing $N_{\\rm imp}$ lattice sites $\\bm{R}_{1},\\bm{R}_{2},\\ldots \\bm{R}_{N_{\\rm imp}}$ out of the total number $N_{\\rm tot}=\\frac{4}{3}\\sqrt{3}\\,LW/a^{2}$ of sites in the disordered strip, and by randomly choosing the potential amplitude $U_{n}$ at the $n$-th site in the interval $(-\\delta,\\delta)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "strip",
+          "K0 (dimensionless)",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L48 We generate a realization of the disorder potential by randomly choosing $N_{\\rm imp}$ lattice sites $\\bm{R}_{1},\\bm{R}_{2},\\ldots \\bm{R}_{N_{\\rm imp}}$ out of the total number $N_{\\rm tot}=\\frac{4}{3}\\sqrt{3}\\,LW/a^{2}$ of sites in the disordered strip, and by randomly choosing the potential amplitude $U_{n}$ at the $n$-th site in the interval $(-\\delta,\\delta)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "not reported",
+          "K0 (dimensionless)",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L48 We generate a realization of the disorder potential by randomly choosing $N_{\\rm imp}$ lattice sites $\\bm{R}_{1},\\bm{R}_{2},\\ldots \\bm{R}_{N_{\\rm imp}}$ out of the total number $N_{\\rm tot}=\\frac{4}{3}\\sqrt{3}\\,LW/a^{2}$ of sites in the disordered strip, and by randomly choosing the potential amplitude $U_{n}$ at the $n$-th site in the interval $(-\\delta,\\delta)$.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L78 By repeating the calculation for some 300--3000 realizations",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）\nunknown（论文未给显式表达式，不得伪造）\n原因：论文未给显式连续 H(k)：只给出 honeycomb 格点 tight-binding 与 Dirac/有效质量讨论，未写出 k 空间矩阵。\n来源：output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L40-42 We consider a disordered strip of graphene in the $x-y$ plane, connected to ballistic leads at $x=0$ and $x=L$ (see Fig.\\ \\ref{fig_device}). The orientation of the honeycomb lattice is such that the edges at $y=0$ and $y=W$ are in the zigzag configuration. We vary $L$ and $W$ at fixed aspect ratio (mostly taking a rather large ratio $W/L=3$ to minimize the effects of edge states). The lattice Hamiltonian is\n\\begin{equation}\\label{Hdef}\nH=\\sum_{i,j}\\tau_{ij}|i\\rangle\\langle j|+\\sum_{i}\\bigl[U_{\\rm gate}(\\bm{r}_{i})+U_{\\rm imp}(\\bm{r}_{i})\\bigr]|i\\rangle\\langle i|.\nHamiltonian · 离散（discrete）textTeXSymPy\nHoneycomb (graphene) lattice tight-binding: H = sum_{ij} tau_ij |i><j| + sum_i [U_gate(r_i) + U_imp(r_i)] |i><i|, with tau_ij = -tau for nearest neighbours (tau ~ 3 eV), else 0.\nH=\\sum_{i,j}\\tau_{ij}|i\\rangle\\langle j|+\\sum_{i}\\big[U_{\\rm gate}(\\bm r_i)+U_{\\rm imp}(\\bm r_i)\\big]|i\\rangle\\langle i|,\\quad \\tau_{ij}=-\\tau\\ \\text{(nn)},\\ \\tau\\approx3\\,{\\rm eV}.\nMatrix([[U, -tau*(exp(I*kx*a) + exp(I*ky*a) + 1)],[-tau*(exp(-I*kx*a) + exp(-I*ky*a) + 1), U]])\nlattice: honeycomb, lattice constant a=0.246 nm; zigzag edges\n来源：output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L41-42 (Eq. Hdef) \\begin{equation}\\label{Hdef}\nH=\\sum_{i,j}\\tau_{ij}|i\\rangle\\langle j|+\\sum_{i}\\bigl[U_{\\rm gate}(\\bm{r}_{i})+U_{\\rm imp}(\\bm{r}_{i})\\bigr]|i\\rangle\\langle i|.",
+      "inputs_sha256": "048251abd9137689d15085beae1f380a1fbb0ed76da1076a2c9e2ec0ebaf49e5"
+    },
+    {
+      "entry_id": "haina:parse-ucf_paper1:54",
+      "url": "http://10.200.69.244:31037/validation/haina:parse-ucf_paper1:54",
+      "title": "Qiao2010-UCF-mesoscopic-metal-insulator-crossover",
+      "fetched_at": "2026-12-10T03:10:50.831673+00:00",
+      "page_sha256": "388908f5aff022310492362ef032ef63c9d07075a8d0fe05eef0dc915384b1eb",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.TB",
+          "t",
+          "unknown",
+          "energy",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · Eq.(1) \\(t=\\hbar^{2}/2\\mu a^{2}\\) is the hopping energy",
+          "missing"
+        ],
+        [
+          "model.hamiltonian.TB",
+          "t_so",
+          "unknown",
+          "energy",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · Eq.(1) \\(t_{so}=\\alpha_{so}/2a\\) is the effective Rashba spin-orbit coupling",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 \\(40 \\times 2000\\) for \\(\\beta=1,2\\) [Figs. 1(a) and 1(b)] and \\(40 \\times 800\\) for \\(\\beta=4\\)",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 \\(40 \\times 2000\\) for \\(\\beta=1,2\\) [Figs. 1(a) and 1(b)] and \\(40 \\times 800\\) for \\(\\beta=4\\)",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 \\(40 \\times 2000\\) for \\(\\beta=1,2\\) [Figs. 1(a) and 1(b)] and \\(40 \\times 800\\) for \\(\\beta=4\\)",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "direct TB",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 \\(40 \\times 2000\\) for \\(\\beta=1,2\\) [Figs. 1(a) and 1(b)] and \\(40 \\times 800\\) for \\(\\beta=4\\)",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "2",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "1",
+          "",
+          "spin explicit in basis (2e^2/h in G=(2e^2/h)T)",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 \\(G=(2e^{2}/h)T\\) , where the transmission coefficient T is given by \\(T=\\operatorname{Tr}(\\Gamma_{R}G^{\\prime}\\Gamma_{L}G^{a})\\)",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 \\(G=(2e^{2}/h)T\\) , where the transmission coefficient T is given by \\(T=\\operatorname{Tr}(\\Gamma_{R}G^{\\prime}\\Gamma_{L}G^{a})\\)",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "x",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 the size of quasi-1D systems is chosen to be \\(40 \\times 2000\\) for \\(\\beta=1,2\\)",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "2000",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 the size of quasi-1D systems is chosen to be \\(40 \\times 2000\\) for \\(\\beta=1,2\\)",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "40",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 the size of quasi-1D systems is chosen to be \\(40 \\times 2000\\) for \\(\\beta=1,2\\)",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 the size of quasi-1D systems is chosen to be \\(40 \\times 2000\\) for \\(\\beta=1,2\\)",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "E=3.8 (energy unit t)",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 the size of quasi-1D systems is chosen to be \\(40 \\times 2000\\) for \\(\\beta=1,2\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "Anderson scalar",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 with a uniform distribution in the interval \\([-W/2,W/2]\\) , where W characterizes the strength of the disorder",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "U[-W/2,W/2]",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 with a uniform distribution in the interval \\([-W/2,W/2]\\) , where W characterizes the strength of the disorder",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "unknown",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 with a uniform distribution in the interval \\([-W/2,W/2]\\) , where W characterizes the strength of the disorder",
+          "missing"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "9000",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 with a uniform distribution in the interval \\([-W/2,W/2]\\) , where W characterizes the strength of the disorder",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "onsite",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 with a uniform distribution in the interval \\([-W/2,W/2]\\) , where W characterizes the strength of the disorder",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "not reported",
+          "t",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 with a uniform distribution in the interval \\([-W/2,W/2]\\) , where W characterizes the strength of the disorder",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/54/result/54.md · p.1 (Fig.1 discussion) Each point in Fig. 1 is obtained by averaging 9000 configurations for \\(\\beta=1\\) and 15 000 configurations for \\(\\beta=2,4\\)",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）\nunknown（论文未给显式表达式，不得伪造）\n原因：论文未给连续 H(k)：只给出 real-space tight-binding（Eq.(1)）。\n来源：output/haina_mirror/parse-ucf_paper1/54/result/54.md · L33 \\[ \\begin{array}{l} H = \\sum_ {n m \\sigma} \\epsilon_ {n n ^ {\\prime}} c _ {n m \\sigma} ^ {\\dagger} c _ {n m \\sigma} - t \\sum_ {n m \\sigma} \\\\ \\times [ c _ {n + 1, n \\sigma} ^ {\\dagger} c _ {n m \\sigma} e ^ {- i m \\phi} + c _ {n, n - 1 \\sigma} ^ {\\dagger} c _ {n m \\sigma} + H . c . ] - t _ {s o} \\sum_ {n m \\sigma \\sigma^ {\\prime}} \\\\ \\times [ c _ {n, n + 1 \\sigma} ^ {\\dagger} (i \\sigma_ {x}) _ {\\sigma \\sigma^ {\\prime}} c _ {n m \\sigma^ {\\prime}} - c _ {n + 1, n \\sigma} ^ {\\dagger} (i \\sigma_ {y}) _ {\\sigma \\sigma^ {\\prime}} c _ {n m \\sigma^ {\\prime}} e ^ {- i m \\phi} \\\\ + H . c . ], \\end{array}\\]\nHamiltonian · 离散（discrete）textTeXSymPy\nDisordered 2D tight-binding with Rashba SOC and magnetic flux: H = sum_{nm sigma} epsilon_{nn'} c^dag c - t sum [ c^dag_{n+1,m,sigma} c_{n,m,sigma} e^{-i m phi} + c^dag_{n,m-1,sigma} c_{n,m,sigma} + H.c. ] - t_so sum [ c^dag_{n,m+1,sigma}(i sigma_x) c_{n,m,sigma'} - c^dag_{n+1,m,sigma}(i sigma_y) c_{n,m,sigma'} e^{-i m phi} + H.c. ], with onsite epsilon=4t, t=hbar^2/(2 mu a^2), t_so=alpha_so/(2a), flux phi=hbar omega_c/(2t), omega_c=eB/(mu c).\nH=\\sum_{nm\\sigma}\\epsilon_{nn'}c^\\dagger_{nm\\sigma}c_{nm\\sigma}-t\\sum_{nm\\sigma}[c^\\dagger_{n+1,m\\sigma}c_{nm\\sigma}e^{-im\\phi}+c^\\dagger_{n,m-1\\sigma}c_{nm\\sigma}+H.c.]-t_{so}\\sum_{nm\\sigma\\sigma'}[c^\\dagger_{n,m+1\\sigma}(i\\sigma_x)_{\\sigma\\sigma'}c_{nm\\sigma'}-c^\\dagger_{n+1,m\\sigma}(i\\sigma_y)_{\\sigma\\sigma'}c_{nm\\sigma'}e^{-im\\phi}+H.c.],\\ \\epsilon=4t,\\ t=\\hbar^2/(2\\mu a^2),\\ t_{so}=\\alpha_{so}/(2a).\nTuple(Matrix([[4*t, 0],[0, 4*t]]), -t*exp(-I*m*phi)*eye(2), -t*eye(2), -t_so*I*Matrix([[0, 1],[1, 0]]), t_so*I*Matrix([[0, -I],[I, 0]])*exp(-I*m*phi))\nlattice: 2D square lattice (n,m); lattice constant a; onsite 4t\n来源：output/haina_mirror/parse-ucf_paper1/54/result/54.md · L33 \\[ \\begin{array}{l} H = \\sum_ {n m \\sigma} \\epsilon_ {n n ^ {\\prime}} c _ {n m \\sigma} ^ {\\dagger} c _ {n m \\sigma} - t \\sum_ {n m \\sigma} \\\\ \\times [ c _ {n + 1, n \\sigma} ^ {\\dagger} c _ {n m \\sigma} e ^ {- i m \\phi} + c _ {n, n - 1 \\sigma} ^ {\\dagger} c _ {n m \\sigma} + H . c . ] - t _ {s o} \\sum_ {n m \\sigma \\sigma^ {\\prime}} \\\\ \\times [ c _ {n, n + 1 \\sigma} ^ {\\dagger} (i \\sigma_ {x}) _ {\\sigma \\sigma^ {\\prime}} c _ {n m \\sigma^ {\\prime}} - c _ {n + 1, n \\sigma} ^ {\\dagger} (i \\sigma_ {y}) _ {\\sigma \\sigma^ {\\prime}} c _ {n m \\sigma^ {\\prime}} e ^ {- i m \\phi} \\\\ + H . c . ], \\end{array}\\]",
+      "inputs_sha256": "ae368493a2eb6a455000500fbab5a46376492df8f1a10dd2c58e61a0e9bc4586"
+    },
+    {
+      "entry_id": "haina:parse-ucf_paper1:27",
+      "url": "http://10.200.69.244:31037/validation/haina:parse-ucf_paper1:27",
+      "title": "Conductance fluctuations of monolayer GeSnH2 ... (1)",
+      "fetched_at": "2026-12-10T03:10:50.820693+00:00",
+      "page_sha256": "2709e83b46e54d95d28aeb59bc4e093c0b6e28053b5eb2a0eff2db12ed028681",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.TB",
+          "strain",
+          "8.5",
+          "%",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 in the presence of biaxial strain \\(\\epsilon = 8.5\\%\\)",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "unknown",
+          "nm",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 We assume a disordered z-GeSnH \\(_{2}\\) -NR with N = 34 ( \\(\\sim\\)13 nm width) and 51 nm length",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "unknown",
+          "nm",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 We assume a disordered z-GeSnH \\(_{2}\\) -NR with N = 34 ( \\(\\sim\\)13 nm width) and 51 nm length",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "unknown",
+          "nm",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 We assume a disordered z-GeSnH \\(_{2}\\) -NR with N = 34 ( \\(\\sim\\)13 nm width) and 51 nm length",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "direct TB",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 We assume a disordered z-GeSnH \\(_{2}\\) -NR with N = 34 ( \\(\\sim\\)13 nm width) and 51 nm length",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "2",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "1",
+          "",
+          "spin blocks diagonalized; UCF beta=2",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 sandwiched between two semi-infinite perfect leads",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 sandwiched between two semi-infinite perfect leads",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "zigzag NR",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · L121 We assume a disordered z-GeSnH \\(_{2}\\) -NR with N = 34 ( \\(\\sim\\)13 nm width) and 51 nm length as the middle region which is sandwiched between two semi-infinite perfect leads and calculate the conductance averaged over 100 different realizations. The width of the ribbon is chosen large enough in order to avoid finite-size effects. Figure 5(a) shows the average conductance of z-GeSnH \\(_{2}\\) -NR as a function of disorder strength W in the presence of biaxial strain \\(\\epsilon = 8.5\\%\\) for three different values of the Fermi energy. The energy \\(E_{F} = 0.1\\) eV corresponds to the energy in the middle of the band gap, while \\(E_{F} = 0.35\\) eV and \\(E_{F} = 1.4\\) eV are two energies in the bulk.",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "51",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · L121 We assume a disordered z-GeSnH \\(_{2}\\) -NR with N = 34 ( \\(\\sim\\)13 nm width) and 51 nm length as the middle region which is sandwiched between two semi-infinite perfect leads and calculate the conductance averaged over 100 different realizations. The width of the ribbon is chosen large enough in order to avoid finite-size effects. Figure 5(a) shows the average conductance of z-GeSnH \\(_{2}\\) -NR as a function of disorder strength W in the presence of biaxial strain \\(\\epsilon = 8.5\\%\\) for three different values of the Fermi energy. The energy \\(E_{F} = 0.1\\) eV corresponds to the energy in the middle of the band gap, while \\(E_{F} = 0.35\\) eV and \\(E_{F} = 1.4\\) eV are two energies in the bulk.",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "13",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · L121 We assume a disordered z-GeSnH \\(_{2}\\) -NR with N = 34 ( \\(\\sim\\)13 nm width) and 51 nm length as the middle region which is sandwiched between two semi-infinite perfect leads and calculate the conductance averaged over 100 different realizations. The width of the ribbon is chosen large enough in order to avoid finite-size effects. Figure 5(a) shows the average conductance of z-GeSnH \\(_{2}\\) -NR as a function of disorder strength W in the presence of biaxial strain \\(\\epsilon = 8.5\\%\\) for three different values of the Fermi energy. The energy \\(E_{F} = 0.1\\) eV corresponds to the energy in the middle of the band gap, while \\(E_{F} = 0.35\\) eV and \\(E_{F} = 1.4\\) eV are two energies in the bulk.",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · L121 We assume a disordered z-GeSnH \\(_{2}\\) -NR with N = 34 ( \\(\\sim\\)13 nm width) and 51 nm length as the middle region which is sandwiched between two semi-infinite perfect leads and calculate the conductance averaged over 100 different realizations. The width of the ribbon is chosen large enough in order to avoid finite-size effects. Figure 5(a) shows the average conductance of z-GeSnH \\(_{2}\\) -NR as a function of disorder strength W in the presence of biaxial strain \\(\\epsilon = 8.5\\%\\) for three different values of the Fermi energy. The energy \\(E_{F} = 0.1\\) eV corresponds to the energy in the middle of the band gap, while \\(E_{F} = 0.35\\) eV and \\(E_{F} = 1.4\\) eV are two energies in the bulk.",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "0.1, 0.35, 1.4",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · L121 We assume a disordered z-GeSnH \\(_{2}\\) -NR with N = 34 ( \\(\\sim\\)13 nm width) and 51 nm length as the middle region which is sandwiched between two semi-infinite perfect leads and calculate the conductance averaged over 100 different realizations. The width of the ribbon is chosen large enough in order to avoid finite-size effects. Figure 5(a) shows the average conductance of z-GeSnH \\(_{2}\\) -NR as a function of disorder strength W in the presence of biaxial strain \\(\\epsilon = 8.5\\%\\) for three different values of the Fermi energy. The energy \\(E_{F} = 0.1\\) eV corresponds to the energy in the middle of the band gap, while \\(E_{F} = 0.35\\) eV and \\(E_{F} = 1.4\\) eV are two energies in the bulk.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "on-site scalar",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 where \\(W_{i}\\) is a random number uniformly distributed over the range \\([-\\frac{W}{2}, \\frac{W}{2}]\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "U[-W/2,W/2]",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 where \\(W_{i}\\) is a random number uniformly distributed over the range \\([-\\frac{W}{2}, \\frac{W}{2}]\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "unknown",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 where \\(W_{i}\\) is a random number uniformly distributed over the range \\([-\\frac{W}{2}, \\frac{W}{2}]\\)",
+          "missing"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "100",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 where \\(W_{i}\\) is a random number uniformly distributed over the range \\([-\\frac{W}{2}, \\frac{W}{2}]\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "device",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 where \\(W_{i}\\) is a random number uniformly distributed over the range \\([-\\frac{W}{2}, \\frac{W}{2}]\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "uniform random",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 where \\(W_{i}\\) is a random number uniformly distributed over the range \\([-\\frac{W}{2}, \\frac{W}{2}]\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/27/result/27.md · p.4 calculate the conductance averaged over 100 different realizations",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）\nunknown（论文未给显式表达式，不得伪造）\n原因：论文未给连续 H(k)：只构造 low-energy effective tight-binding （Appendix Eq.(A1)），band structure 由 TB 拟合 DFT。\n来源：output/haina_mirror/parse-ucf_paper1/27/result/27.md · L187-189 \\[ \\begin{aligned} H_{0}= & \\sum_{i, \\alpha} E_{i \\alpha} c_{i \\alpha}^{\\dagger} c_{i \\alpha} \\\\ & +\\sum_{\\langle i, j\\rangle \\alpha, \\beta} t_{i \\alpha, j \\beta}\\left(c_{i \\alpha}^{\\dagger} c_{j \\beta}+ H.c .\\right) . \\end{aligned}\\]\n(A1)\nHamiltonian · 离散（discrete）textTeXSymPy\nLow-energy effective tight-binding for monolayer GeSnH2, three orbitals (s, p_x, p_y) of Ge and Sn: H_0 = sum_{i,alpha} E_{i alpha} c^dag_{i alpha} c_{i alpha} + sum_{<i,j>alpha,beta} t_{i alpha,j beta} (c^dag_{i alpha} c_{j beta} + H.c.), with SK hopping integrals t_{i alpha,j beta} (Table II) and on-site energies E (Table III). SOC added separately via lambda L.s.\nH_0=\\sum_{i,\\alpha}E_{i\\alpha}c_{i\\alpha}^\\dagger c_{i\\alpha}+\\sum_{\\langle i,j\\rangle\\alpha,\\beta}t_{i\\alpha,j\\beta}\\left(c_{i\\alpha}^\\dagger c_{j\\beta}+H.c.\\right).\nE_alpha + 2*t_alpha_beta*cos(k*a)\nlattice: honeycomb, a=4.41 A; buckling h=0.76 A; six orbitals (s,px,py)x2 atoms x spin\n来源：output/haina_mirror/parse-ucf_paper1/27/result/27.md · L187-189 \\[ \\begin{aligned} H_{0}= & \\sum_{i, \\alpha} E_{i \\alpha} c_{i \\alpha}^{\\dagger} c_{i \\alpha} \\\\ & +\\sum_{\\langle i, j\\rangle \\alpha, \\beta} t_{i \\alpha, j \\beta}\\left(c_{i \\alpha}^{\\dagger} c_{j \\beta}+ H.c .\\right) . \\end{aligned}\\]\n(A1)",
+      "inputs_sha256": "e6a0c4e4f2d2b4b66c4c43370ec3068d4ee894b4120e029b49771940414bb5c5"
+    },
+    {
+      "entry_id": "haina:parse-ucf_paper1:20",
+      "url": "http://10.200.69.244:31037/validation/haina:parse-ucf_paper1:20",
+      "title": "Conductance fluctuations in graphene nanoribbons",
+      "fetched_at": "2026-12-10T03:10:50.832047+00:00",
+      "page_sha256": "1a8a8692d63894eac11157c0cf088fa5ae2d6a0492bc0dce8ef668935669d102",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.TB",
+          "Vpp",
+          "unknown",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · Fig.12 caption RMS amplitude of the fluctuations as a function of the strength of the random potential value V",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · p.8 RMS amplitude of the fluctuations as a function of the strength of the random potential",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · p.8 RMS amplitude of the fluctuations as a function of the strength of the random potential",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · p.8 RMS amplitude of the fluctuations as a function of the strength of the random potential",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "direct TB",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · p.8 RMS amplitude of the fluctuations as a function of the strength of the random potential",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "1",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "2",
+          "",
+          "spin degeneracy",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "无来源",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "length",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · Fig.13 caption RMS amplitude of the fluctuations as a function of the strength of the random potential V, for a sweep of magnetic field over 0–15 T.",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "unknown",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · Fig.13 caption RMS amplitude of the fluctuations as a function of the strength of the random potential V, for a sweep of magnetic field over 0–15 T.",
+          "missing"
+        ],
+        [
+          "targets",
+          "W",
+          "unknown",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · Fig.13 caption RMS amplitude of the fluctuations as a function of the strength of the random potential V, for a sweep of magnetic field over 0–15 T.",
+          "missing"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · Fig.13 caption RMS amplitude of the fluctuations as a function of the strength of the random potential V, for a sweep of magnetic field over 0–15 T.",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "unknown",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · Fig.13 caption RMS amplitude of the fluctuations as a function of the strength of the random potential V, for a sweep of magnetic field over 0–15 T.",
+          "missing"
+        ],
+        [
+          "disorder",
+          "kind",
+          "random onsite potential",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · p.8 strength of the random potential",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "random onsite potential; disorder variable Vpp (stored x key is \"W\" for backward compatibility)",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · p.8 strength of the random potential",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "0.07, 1.4, 2.8, 4.2, 5.6",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · p.8 strength of the random potential",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "not reported in caption",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · p.8 strength of the random potential",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "ribbon",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · p.8 strength of the random potential",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "not reported",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper1/20/result/20.md · p.8 strength of the random potential",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "无来源",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）\nunknown（论文未给显式表达式，不得伪造）\n原因：论文未给连续 H(k)：基于 honeycomb 的 atomistic slice tight-binding 矩阵（Eqs.(2)-(4)）。\n来源：output/haina_mirror/parse-ucf_paper1/20/result/20.md · L49 \\[ H _ {i} = \\left[ \\begin{array}{c c c c c c} 0 & \\gamma_ {0} & 0 & \\gamma_ {0} & 0 & 0 \\\\ \\gamma_ {0} & 0 & \\gamma_ {0} & 0 & 0 & 0 \\\\ 0 & \\gamma_ {0} & 0 & 0 & 0 & \\gamma_ {0} \\\\ \\gamma_ {0} & 0 & 0 & 0 & \\gamma_ {0} & 0 \\\\ 0 & 0 & 0 & \\gamma_ {0} & 0 & \\gamma_ {0} \\\\ 0 & 0 & \\gamma_ {0} & 0 & \\gamma_ {0} & 0 \\end{array} \\right].\\]\nHamiltonian · 离散（discrete）textTeXSymPy\nAtomistic tight-binding slice Hamiltonian for an armchair graphene ribbon: H_i psi_i - H_L psi_{i-1} - H_R psi_{i+1} = E I psi_i, with nearest-neighbour hopping gamma_0 = 2.8 eV. H_i is a 6x6 matrix (shown for a 3-atom column), H_L/H_R the inter-slice couplings; a small third-neighbour term eta is added to make H_R invertible and Peierls phases are inserted for an out-of-plane field.\nH_i\\psi_i-H_L\\psi_{i-1}-H_R\\psi_{i+1}=E I\\psi_i,\\ (H_i)_{ab}=\\gamma_0\\ \\text{(nn bonds in slice)},\\ \\gamma_0=2.8\\,{\\rm eV}.\nH_i + H_L*exp(-I*k*a) + H_R*exp(I*k*a)\nlattice: honeycomb armchair ribbon; two atom columns per slice; gamma_0=2.8 eV\n来源：output/haina_mirror/parse-ucf_paper1/20/result/20.md · L49 \\[ H _ {i} = \\left[ \\begin{array}{c c c c c c} 0 & \\gamma_ {0} & 0 & \\gamma_ {0} & 0 & 0 \\\\ \\gamma_ {0} & 0 & \\gamma_ {0} & 0 & 0 & 0 \\\\ 0 & \\gamma_ {0} & 0 & 0 & 0 & \\gamma_ {0} \\\\ \\gamma_ {0} & 0 & 0 & 0 & \\gamma_ {0} & 0 \\\\ 0 & 0 & 0 & \\gamma_ {0} & 0 & \\gamma_ {0} \\\\ 0 & 0 & \\gamma_ {0} & 0 & \\gamma_ {0} & 0 \\end{array} \\right].\\]",
+      "inputs_sha256": "a96fc8f5902715dfa8365465b5441f84e0f25ae873e9e8e2e19fe6eeba51a2a5"
+    },
+    {
+      "entry_id": "haina:parse-ucf_paper1:18",
+      "url": "http://10.200.69.244:31037/validation/haina:parse-ucf_paper1:18",
+      "title": "Conductance fluctuations in disordered 2D topological insulator wires",
+      "fetched_at": "2026-12-10T03:10:50.887140+00:00",
+      "page_sha256": "0a22eaee572b770769691246667b93c7f0606016ffe2814fa2478090dca20b16",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.BHZ",
+          "A",
+          "18.5",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(1) A = 18.5 meV, B = -165 meV, D = -14.5 meV, M = -7.8 meV",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.BHZ",
+          "B",
+          "-165",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(1) B = -165 meV",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.BHZ",
+          "D",
+          "-14.5",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(1) D = -14.5 meV",
+          "ok"
+        ],
+        [
+          "model.hamiltonian.BHZ",
+          "M",
+          "-7.8",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(1) M = -7.8 meV",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "2.0",
+          "nm",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(1) with the lattice constant a = 2 nm",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "unknown",
+          "nm",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(1) with the lattice constant a = 2 nm",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "unknown",
+          "nm",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(1) with the lattice constant a = 2 nm",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "direct TB",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(1) with the lattice constant a = 2 nm",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "2",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "1",
+          "",
+          "electron/hole pseudospin basis; 2e^2/h in Landauer",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · p.4 attaching a perfect lead to each side",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · p.4 attaching a perfect lead to each side",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "x",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · p.4 we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "300",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · p.4 we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "60",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · p.4 we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · p.4 we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "E in gap",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · p.4 we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "Anderson scalar",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(2) \\(\\epsilon_{i}\\) is a random number uniformly distributed in the range \\([-W/2, W/2]\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "U[-W/2,W/2]",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(2) \\(\\epsilon_{i}\\) is a random number uniformly distributed in the range \\([-W/2, W/2]\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "unknown",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(2) \\(\\epsilon_{i}\\) is a random number uniformly distributed in the range \\([-W/2, W/2]\\)",
+          "missing"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "5000",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(2) \\(\\epsilon_{i}\\) is a random number uniformly distributed in the range \\([-W/2, W/2]\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "onsite",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(2) \\(\\epsilon_{i}\\) is a random number uniformly distributed in the range \\([-W/2, W/2]\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "random",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · Eq.(2) \\(\\epsilon_{i}\\) is a random number uniformly distributed in the range \\([-W/2, W/2]\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/18/result/18.md · FIG.1 caption The phase diagrams of (b) the mean conductance \\(\\langle G\\rangle\\) and (c) the standard deviation \\(\\delta G\\) in the E - W plane using 5000 disorder configurations.",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）\nunknown（论文未给显式表达式，不得伪造）\n原因：论文未给连续 H(k)：BHZ 模型以 block-diagonal tight-binding 形式（Eq.(1)）给出，参数由 k.p 导出。\n来源：output/haina_mirror/parse-ucf_paper1/18/result/18.md · L39-41 H consists of two terms: \\(H = H_{c} + H_{d}\\) , where \\(H_{c}\\) corresponds to a clean (disorder free) TI wire, and \\(H_{d}\\) contains a source of disorder. The \\(H_{c}\\)term can be written in a block diagonal form as\n\\[ \\begin{aligned} H_{c} & =\\sum_{i p} V c_{i p}^{\\dagger} c_{i p}+t_{x p} c_{i p}^{\\dagger} c_{i+\\delta x, p}+t_{y} c_{i p}^{\\dagger} c_{i+\\delta y, p}+h . c . \\\\ V & =\\left(\\begin{array}{cc} -4 D+M-4 B & 0 \\\\ 0 & -4 D-M+4 B \\end{array}\\right) \\\\ t_{x p} & =\\left(\\begin{array}{ll} D+B & -i A p / 2 \\\\ -i A p / 2 & D-B \\end{array}\\right) \\\\ t_{y} & =\\left(\\begin{array}{ll} D-B & A / 2 \\\\ -A / 2 & D-B \\end{array}\\right), \\end{aligned}\\]\nHamiltonian · 离散（discrete）textTeXSymPy\nBHZ tight-binding for an InAs/GaSb 2D TI wire, basis (electron, hole), block diagonal in pseudospin p=+/-: H_c = sum_{ip} V c^dag_{ip} c_{ip} + t_{xp} c^dag_{ip} c_{i+dx,p} + t_y c^dag_{ip} c_{i+dy,p} + H.c.; V = diag(-4D+M-4B, -4D-M+4B), t_{xp} = [[D+B, -iAp/2],[-iAp/2, D-B]], t_y = [[D-B, A/2],[-A/2, D-B]]. Parameters: A=18.5, B=-165, D=-14.5, M=-7.8 meV, a=2 nm.\nH_c=\\sum_{ip}V c_{ip}^\\dagger c_{ip}+t_{xp}c_{ip}^\\dagger c_{i+\\delta x,p}+t_y c_{ip}^\\dagger c_{i+\\delta y,p}+h.c.;\\ V=\\begin{pmatrix}-4D+M-4B&0\\\\0&-4D-M+4B\\end{pmatrix},\\ t_{xp}=\\begin{pmatrix}D+B&-iAp/2\\\\-iAp/2&D-B\\end{pmatrix},\\ t_y=\\begin{pmatrix}D-B&A/2\\\\-A/2&D-B\\end{pmatrix}.\nTuple(V, t_xp, t_y).subs([(V, Matrix([[-4*D + M - 4*B, 0],[0, -4*D - M + 4*B]])), (t_xp, Matrix([[D + B, -I*A*p/2],[-I*A*p/2, D - B]])), (t_y, Matrix([[D - B, A/2],[-A/2, D - B]]))])\nlattice: 2D square lattice, lattice constant a=2 nm\n来源：output/haina_mirror/parse-ucf_paper1/18/result/18.md · L41 \\[ \\begin{aligned} H_{c} & =\\sum_{i p} V c_{i p}^{\\dagger} c_{i p}+t_{x p} c_{i p}^{\\dagger} c_{i+\\delta x, p}+t_{y} c_{i p}^{\\dagger} c_{i+\\delta y, p}+h . c . \\\\ V & =\\left(\\begin{array}{cc} -4 D+M-4 B & 0 \\\\ 0 & -4 D-M+4 B \\end{array}\\right) \\\\ t_{x p} & =\\left(\\begin{array}{ll} D+B & -i A p / 2 \\\\ -i A p / 2 & D-B \\end{array}\\right) \\\\ t_{y} & =\\left(\\begin{array}{ll} D-B & A / 2 \\\\ -A / 2 & D-B \\end{array}\\right), \\end{aligned}\\]",
+      "inputs_sha256": "69bb392f2fd0600b07b3113957977588b0cd775ca35d58cd0570cead86ba6aee"
+    },
+    {
+      "entry_id": "haina:parse-ucf_paper1:25",
+      "url": "http://10.200.69.244:31037/validation/haina:parse-ucf_paper1:25",
+      "title": "Conductance fluctuations induced by bulk state in quasi-one-dimensional strips of topological insulator",
+      "fetched_at": "2026-12-10T03:10:50.904040+00:00",
+      "page_sha256": "d5d6132ee09f34eb55614ea6585182c8bf4ca38971876430ac3b9bb2b8cd0d2e",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.TB",
+          "A",
+          "unknown",
+          "eV A",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Eq.(1) H associated with the parameter A",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "2.0",
+          "nm",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.2 caption The lattice constant a of the square lattice used for the simulations was set to be 2 nm.",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "unknown",
+          "nm",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.2 caption The lattice constant a of the square lattice used for the simulations was set to be 2 nm.",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "unknown",
+          "nm",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.2 caption The lattice constant a of the square lattice used for the simulations was set to be 2 nm.",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "direct TB",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.2 caption The lattice constant a of the square lattice used for the simulations was set to be 2 nm.",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "4",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "1",
+          "",
+          "spin+orbital in basis",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "无来源",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "length",
+          "nm/meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.2 caption The width of the topological insulator strip is 100 nm. The length of the disordered region is 2 \\(\\mu\\)m. The lattice constant a of the square lattice used for the simulations was set to be 2 nm.",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "2 um",
+          "nm/meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.2 caption The width of the topological insulator strip is 100 nm. The length of the disordered region is 2 \\(\\mu\\)m. The lattice constant a of the square lattice used for the simulations was set to be 2 nm.",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "100",
+          "nm/meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.2 caption The width of the topological insulator strip is 100 nm. The length of the disordered region is 2 \\(\\mu\\)m. The lattice constant a of the square lattice used for the simulations was set to be 2 nm.",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "nm/meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.2 caption The width of the topological insulator strip is 100 nm. The length of the disordered region is 2 \\(\\mu\\)m. The lattice constant a of the square lattice used for the simulations was set to be 2 nm.",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "12, 22, 23, 25, 35, 36, 37",
+          "nm/meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.2 caption The width of the topological insulator strip is 100 nm. The length of the disordered region is 2 \\(\\mu\\)m. The lattice constant a of the square lattice used for the simulations was set to be 2 nm.",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "short-range scalar",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.4 caption using 200 disorder realizations",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "U[-U/2,U/2]",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.4 caption using 200 disorder realizations",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "unknown",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.4 caption using 200 disorder realizations",
+          "missing"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "200",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.4 caption using 200 disorder realizations",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "disordered region",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.4 caption using 200 disorder realizations",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "not reported",
+          "meV",
+          "output/haina_mirror/parse-ucf_paper1/25/result/25.md · Fig.4 caption using 200 disorder realizations",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "无来源",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）textTeXSymPy\nEffective four-band H(k) for a 2D TI (HgTe quantum well), basis (E1+,H1+,E1-,H1-): diag(C_k+M_k, C_k-M_k, C_k+M_k, C_k-M_k); off-diagonal A k_+, A k_-, +/- iR k_-/k_+, and Delta couplings as written in Eq.(1); k_pm=kx+/-i ky.\nH=\\begin{pmatrix}C_k+M_k&Ak_+&-iRk_-&-\\Delta\\\\Ak_-&C_k-M_k&\\Delta&0\\\\ iRk_+&\\Delta&C_k+M_k&-Ak_-\\\\-\\Delta&0&-Ak_+&C_k-M_k\\end{pmatrix}.\nMatrix([[Ck + Mk, A*(kx + I*ky), -I*R*(kx - I*ky), -Delta],[A*(kx - I*ky), Ck - Mk, Delta, 0],[I*R*(kx + I*ky), Delta, Ck + Mk, -A*(kx - I*ky)],[-Delta, 0, -A*(kx + I*ky), Ck - Mk]])\n来源：output/haina_mirror/parse-ucf_paper1/25/result/25.md · L29 \\[ H = \\left( \\begin{array}{c c c c} C _ {k} + M _ {k} & A k _ {+} & - i R k _ {-} & - \\Delta \\\\ A k _ {-} & C _ {k} - M _ {k} & \\Delta & 0 \\\\ i R k _ {+} & \\Delta & C _ {k} + M _ {k} & - A k _ {-} \\\\ - \\Delta & 0 & - A k _ {+} & C _ {k} - M _ {k} \\end{array} \\right),\\]\nHamiltonian · 离散（discrete）textTeXSymPy\n2D square-lattice tight-binding mapping of the four-band model: H_TB = sum_{ij} V_ij c^dag_ij c_ij + sum_{ij} (T_x c^dag_{i+1,j} c_ij + T_y c^dag_{i,j+1} c_ij + H.c.), with V_ij, V_x (=T_x), V_y (=T_y) the 4x4 matrices given in Eqs. (A2)-(A4); M_pm = +/-M - 4(D +/- B), E_F the Fermi energy.\nH_{TB}=\\sum_{i,j}V_{ij}c_{ij}^\\dagger c_{ij}+\\sum_{i,j}(T_x c_{i+1,j}^\\dagger c_{ij}+T_y c_{i,j+1}^\\dagger c_{ij}+H.c.),\\quadV_{ij}=\\mathrm{diag}(M_+-E_F,\\ M_--E_F,\\ M_+-E_F,\\ M_--E_F).\nV_ij + T_x*exp(I*kx*a) + T_x*exp(-I*kx*a) + T_y*exp(I*ky*a) + T_y*exp(-I*ky*a)\nlattice: 2D square lattice; width W=(N+1)a\n来源：output/haina_mirror/parse-ucf_paper1/25/result/25.md · L109 \\[ H _ { T B } = \\sum_ {i, j} V _ {i j} c _ {i j} ^ {\\dagger} c _ {i j} + \\sum_ {i, j} (T _ {x} c _ {i + 1, j} ^ {\\dagger} c _ {i j} + T _ {y} c _ {i, j + 1} ^ {\\dagger} c _ {i j} + H . c . ),\\]",
+      "inputs_sha256": "572d3aa0278dd790696a26e03c667212769060d9d85eaad60d6767ed811f1ca6"
+    },
+    {
+      "entry_id": "haina:parse-ucf_paper1:26",
+      "url": "http://10.200.69.244:31037/validation/haina:parse-ucf_paper1:26",
+      "title": "Conductance fluctuations near the ballistic-transport regime",
+      "fetched_at": "2026-12-10T03:10:50.896733+00:00",
+      "page_sha256": "a0d3fa63641aaf46eda28ab8f2ed2532ca6c05c3308bf7cd83f4d10b384ebf96",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.TB",
+          "EF",
+          "-0.5",
+          "energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption the Fermi energy is at \\(E_{F}=-0.5\\)",
+          "ok"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption length and width of the disordered region are chosen as L=W=50 sites",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption length and width of the disordered region are chosen as L=W=50 sites",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption length and width of the disordered region are chosen as L=W=50 sites",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "direct TB",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption length and width of the disordered region are chosen as L=W=50 sites",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "1",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "2",
+          "",
+          "spin (Landauer)",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "无来源",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "x",
+          "lattice energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption The size of the disordered region is chosen to be L=50 and M=50, the Fermi energy is at \\(E_{F}=-0.5\\)",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "50",
+          "lattice energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption The size of the disordered region is chosen to be L=50 and M=50, the Fermi energy is at \\(E_{F}=-0.5\\)",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "50",
+          "lattice energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption The size of the disordered region is chosen to be L=50 and M=50, the Fermi energy is at \\(E_{F}=-0.5\\)",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "lattice energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption The size of the disordered region is chosen to be L=50 and M=50, the Fermi energy is at \\(E_{F}=-0.5\\)",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "-0.5",
+          "lattice energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption The size of the disordered region is chosen to be L=50 and M=50, the Fermi energy is at \\(E_{F}=-0.5\\)",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "impurity potential",
+          "energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption In Fig. 4, we show the conductance fluctuations as a function of v for several choices of \\(N_{i}\\) .",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "impurity on-site energy ε_i uniform in [-v/2, v/2] at Ni sites (sign random)",
+          "energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption In Fig. 4, we show the conductance fluctuations as a function of v for several choices of \\(N_{i}\\) .",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "unknown",
+          "energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption In Fig. 4, we show the conductance fluctuations as a function of v for several choices of \\(N_{i}\\) .",
+          "missing"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "4000",
+          "energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption In Fig. 4, we show the conductance fluctuations as a function of v for several choices of \\(N_{i}\\) .",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "disordered region",
+          "energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption In Fig. 4, we show the conductance fluctuations as a function of v for several choices of \\(N_{i}\\) .",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "not reported",
+          "energy",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption In Fig. 4, we show the conductance fluctuations as a function of v for several choices of \\(N_{i}\\) .",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "output/haina_mirror/parse-ucf_paper1/26/result/26.md · p.5 Symbols denote the numerical data averaged over a number of samples (typically 4000).",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）textTeXSymPy\nTwo-dimensional continuum model: H(r) = H_0(r) + V(r), H_0(r) = -(hbar^2/2m) laplacian, V(r) = sum_{r_i} V delta(r - r_i) random impurity potential.\nH(\\mathbf r)=H_0(\\mathbf r)+V(\\mathbf r),\\quadH_0(\\mathbf r)=-\\tfrac{\\hbar^2}{2m}\\nabla^2(\\mathbf r),\\quadV(\\mathbf r)=\\sum_{\\mathbf r_i}V\\delta(\\mathbf r-\\mathbf r_i).\nhbar**2/(2*m)*(kx**2 + ky**2) + V0\n来源：output/haina_mirror/parse-ucf_paper1/26/result/26.md · L35-37 \\[ H( r )=H_{0}( r )+V( r ),\\]\n\\[ H_{0}( r )=-\\frac{\\hbar^{2}}{2 m} \\nabla^{2}( r ),\\]\nHamiltonian · 离散（discrete）textTeXSymPy\nTwo-dimensional single-band tight-binding model used for the numerical simulation: H_2 = -t sum_{<r_i,r_j>} c^dag_{r_i} c_{r_j} + sum'_{r_i} epsilon_ij c^dag_{r_i} c_{r_j}, with nearest-neighbour transfer integral t and N_i impurity sites; -v/2 <= epsilon_j <= v/2.\nH_2=-t\\sum_{(\\mathbf r_i,\\mathbf r_j)}c_{\\mathbf r_i}^\\dagger c_{\\mathbf r_j}+\\sum_{\\mathbf r_i}{}^{\\prime}\\epsilon_{ij}c_{\\mathbf r_i}^\\dagger c_{\\mathbf r_j},\\quad-v/2\\leqslant\\epsilon_j\\leqslant v/2.\n-2*t*(cos(kx*a) + cos(ky*a)) + epsilon\nlattice: 2D square lattice, L=W=50 sites, energy in units of t\n来源：output/haina_mirror/parse-ucf_paper1/26/result/26.md · L331-339 In order to confirm the validity of the analytical results, we perform numerically exact simulations on the two-dimensional single-band tight-binding model. The Hamiltonian reads\n\\[ H _ {2} = - t \\sum_ {( r _ {i}, r _ {j})} c _ { r _ {i}} ^ {\\dagger} c _ { r _ {j}} + \\sum_ { r _ {i}} ^ {\\prime} \\epsilon_ {i j} c _ { r _ {i}} ^ {\\dagger} c _ { r _ {j}},\\]\n(45)\nwhere the summation \\(( r _{i}, r _{j})\\) runs over nearest-neighbor sites on the two-dimensional square lattice, \\(c_{ r _{i}}^{t}(c_{ r _{i}})\\) is the creation (annihilation) operator of an electron at \\(r _{i}\\) , and t denotes the nearest-neighbor transfer integral. In the second term, \\(\\Sigma_{ r _{i}^{\\prime}}\\) denotes the summation with respect to \\(N_{i}\\) impurity lattice sites. Site disorder is introduced by choosing \\(\\epsilon_{i}\\)randomly in the range of\n\\[ - v / 2 \\leqslant \\epsilon_ {j} \\leqslant v / 2.\\]",
+      "inputs_sha256": "ef5be9d4dd351aee648da0ad7ddf6625476c1af1c5996c0c2c6fe940d4514f0a"
+    },
+    {
+      "entry_id": "haina:parse-ucf_paper_exp1:29",
+      "url": "http://10.200.69.244:31037/validation/haina:parse-ucf_paper_exp1:29",
+      "title": "Tailoring weak and metallic phases in a strong topological insulator by strain and disorder",
+      "fetched_at": "2026-12-10T03:10:50.871733+00:00",
+      "page_sha256": "fe76f443336dcb8c13dd840f89415f2637287df4c42fbe7758ea6c0caa59ef0d",
+      "input_parameters": [
+        [
+          "组",
+          "键",
+          "值",
+          "单位",
+          "来源",
+          "状态"
+        ],
+        [
+          "model.hamiltonian.TB",
+          "strain",
+          "unknown",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.5 The variation of the band gap at the \\(\\Gamma\\) point as a function of out-of-plane and in-plane strain is shown in Fig. 5(a).",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "a",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.2 caption Figure 2 illustrates the average conductance \\(\\langle G\\rangle\\) and conductance fluctuation \\(\\delta G\\) for various disorder values and \\(E_{F}=0.05\\) and 0.2 eV for a sample with a thickness of four quintuple layers (QL), and in-plane lattice site \\(L_{x}=L_{y}=10\\).",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "b",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.2 caption Figure 2 illustrates the average conductance \\(\\langle G\\rangle\\) and conductance fluctuation \\(\\delta G\\) for various disorder values and \\(E_{F}=0.05\\) and 0.2 eV for a sample with a thickness of four quintuple layers (QL), and in-plane lattice site \\(L_{x}=L_{y}=10\\).",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "c",
+          "unknown",
+          "lattice",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.2 caption Figure 2 illustrates the average conductance \\(\\langle G\\rangle\\) and conductance fluctuation \\(\\delta G\\) for various disorder values and \\(E_{F}=0.05\\) and 0.2 eV for a sample with a thickness of four quintuple layers (QL), and in-plane lattice site \\(L_{x}=L_{y}=10\\).",
+          "missing"
+        ],
+        [
+          "model.lattice",
+          "mapping",
+          "direct TB",
+          "",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.2 caption Figure 2 illustrates the average conductance \\(\\langle G\\rangle\\) and conductance fluctuation \\(\\delta G\\) for various disorder values and \\(E_{F}=0.05\\) and 0.2 eV for a sample with a thickness of four quintuple layers (QL), and in-plane lattice site \\(L_{x}=L_{y}=10\\).",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "dim",
+          "2",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.basis",
+          "g",
+          "1",
+          "",
+          "spin-orbit multi-orbital basis",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "mode",
+          "same",
+          "",
+          "无来源",
+          "ok"
+        ],
+        [
+          "model.leads",
+          "EF",
+          "unknown",
+          "",
+          "无来源",
+          "missing"
+        ],
+        [
+          "targets",
+          "transport_axis",
+          "film",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.2 caption Figure 2 illustrates the average conductance \\(\\langle G\\rangle\\) and conductance fluctuation \\(\\delta G\\) for various disorder values and \\(E_{F}=0.05\\) and 0.2 eV for a sample with a thickness of four quintuple layers (QL), and in-plane lattice site \\(L_{x}=L_{y}=10\\).",
+          "ok"
+        ],
+        [
+          "targets",
+          "L",
+          "10",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.2 caption Figure 2 illustrates the average conductance \\(\\langle G\\rangle\\) and conductance fluctuation \\(\\delta G\\) for various disorder values and \\(E_{F}=0.05\\) and 0.2 eV for a sample with a thickness of four quintuple layers (QL), and in-plane lattice site \\(L_{x}=L_{y}=10\\).",
+          "ok"
+        ],
+        [
+          "targets",
+          "W",
+          "10",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.2 caption Figure 2 illustrates the average conductance \\(\\langle G\\rangle\\) and conductance fluctuation \\(\\delta G\\) for various disorder values and \\(E_{F}=0.05\\) and 0.2 eV for a sample with a thickness of four quintuple layers (QL), and in-plane lattice site \\(L_{x}=L_{y}=10\\).",
+          "ok"
+        ],
+        [
+          "targets",
+          "boundary",
+          "open",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.2 caption Figure 2 illustrates the average conductance \\(\\langle G\\rangle\\) and conductance fluctuation \\(\\delta G\\) for various disorder values and \\(E_{F}=0.05\\) and 0.2 eV for a sample with a thickness of four quintuple layers (QL), and in-plane lattice site \\(L_{x}=L_{y}=10\\).",
+          "ok"
+        ],
+        [
+          "targets",
+          "EF",
+          "0.05, 0.2",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.2 caption Figure 2 illustrates the average conductance \\(\\langle G\\rangle\\) and conductance fluctuation \\(\\delta G\\) for various disorder values and \\(E_{F}=0.05\\) and 0.2 eV for a sample with a thickness of four quintuple layers (QL), and in-plane lattice site \\(L_{x}=L_{y}=10\\).",
+          "ok"
+        ],
+        [
+          "disorder",
+          "kind",
+          "Anderson scalar",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · p.3 real-space tight-binding Hamiltonian and considering Anderson disorder",
+          "ok"
+        ],
+        [
+          "disorder",
+          "distribution",
+          "Anderson disorder (uniform)",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · p.3 real-space tight-binding Hamiltonian and considering Anderson disorder",
+          "ok"
+        ],
+        [
+          "disorder",
+          "W_grid",
+          "unknown",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · p.3 real-space tight-binding Hamiltonian and considering Anderson disorder",
+          "missing"
+        ],
+        [
+          "disorder",
+          "nconf",
+          "200",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · p.3 real-space tight-binding Hamiltonian and considering Anderson disorder",
+          "ok"
+        ],
+        [
+          "disorder",
+          "region",
+          "onsite",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · p.3 real-space tight-binding Hamiltonian and considering Anderson disorder",
+          "ok"
+        ],
+        [
+          "disorder",
+          "seed_rule",
+          "not reported",
+          "eV",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · p.3 real-space tight-binding Hamiltonian and considering Anderson disorder",
+          "ok"
+        ],
+        [
+          "disorder",
+          "nconf_source",
+          "unknown",
+          "",
+          "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · Fig.3 caption Conductance versus Fermi energy for 200 samples for each \\(\\bar{E}_{F} .\\)",
+          "missing"
+        ]
+      ],
+      "hamiltonian": "Hamiltonian · 连续（continuous）\nunknown（论文未给显式表达式，不得伪造）\n原因：论文未给连续 H(k)：采用 real-space tight-binding（Eq.(2)）加 Anderson disorder，未写出 k 空间矩阵。\n来源：output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · L63 assumed to contain two atoms (Bi, Se) and spin. Taking into account just the nearest neighbors, each unit cell will have six x-y in-plane neighbors coupled by vectors \\(n_{i}\\) (i = 1, 2, 3) and two z out-of-plane neighbors connected by vector \\(n_{4}\\). The real-space Hamiltonian is as follows [25,26]:\nHamiltonian · 离散（discrete）textTeXSymPy\nReal-space tight-binding for a Bi2Se3 film, basis (Bi,Se) x spin (two atoms, spin, 4x4 blocks): H = sum_i c^dag_i E_on c_i + sum_{i,alpha} (c^dag_i T_alpha c_{i+alpha} + H.c.), alpha = n1,n2,n3,n4 (six in-plane + two z neighbours); E_on = (E0 - 2 sum_alpha B_alpha) sigma_z x sigma_0, T_alpha = C_alpha sigma_0 x sigma_0 + B_alpha sigma_z x sigma_0 - i(A_alpha/2) sigma_x x sigma.n_alpha. Anderson disorder H_D = sum W_i c^dag c, W_i in [-W/2,W/2].\nH=\\Sigma_i c_i^\\dagger E_{on}c_i+\\Sigma_{i,\\alpha}(c_i^\\dagger T_\\alpha c_{i+\\alpha}+H.c.);\\ E_{on}=(E_0-2\\Sigma_\\alpha B_\\alpha)\\sigma_z\\otimes\\sigma_0,\\ T_\\alpha=C_\\alpha\\sigma_0\\otimes\\sigma_0+B_\\alpha\\sigma_z\\otimes\\sigma_0-i(\\tfrac{A_\\alpha}{2})\\sigma_x\\otimes\\sigma\\cdot n_\\alpha.\nTuple(E_on, T_alpha).subs([(E_on, (E0 - 2*(B1 + B2 + B3 + B4))*Matrix([[1,0,0,0],[0,1,0,0],[0,0,-1,0],[0,0,0,-1]])), (T_alpha, C_alpha*eye(4) + B_alpha*Matrix([[1,0,0,0],[0,1,0,0],[0,0,-1,0],[0,0,0,-1]]))])\nlattice: 3D lattice: six in-plane nn (n1,n2,n3) + two z nn (n4); parameters Table II\n来源：output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · L63-84 assumed to contain two atoms (Bi, Se) and spin. Taking into account just the nearest neighbors, each unit cell will have six x-y in-plane neighbors coupled by vectors \\(n_{i}\\) (i = 1, 2, 3) and two z out-of-plane neighbors connected by vector \\(n_{4}\\). The real-space Hamiltonian is as follows [25,26]:\n\\[ H=\\Sigma_{i} c_{i}^{\\dagger} E_{ on } c_{i}+\\Sigma_{i, \\alpha}\\left(c_{i}^{\\dagger} T_{\\alpha} c_{i+\\alpha}+ H . c .\\right),\\]\n(2)\nwhere \\(\\alpha = n_{1} , n_{2} , n_{3} , n_{4}\\) , and the operator \\(c_{i}^{\\dagger}(c_{i})\\) (annihilates) an electron at site i. Further we have:\n\\[ E_{ on }=\\left(E_{0}-2 \\Sigma_{\\alpha} B_{\\alpha}\\right) \\sigma_{z} \\otimes \\sigma_{0},\\]\n(3)\nand\n\\[ T _ {\\alpha} = C _ {\\alpha} \\sigma_ {0} \\otimes \\sigma_ {0} + B _ {\\alpha} \\sigma_ {z} \\otimes \\sigma_ {0} - i \\left(\\frac {A _ {\\alpha}}{2}\\right) \\sigma_ {x} \\otimes \\sigma \\cdot n _ {\\alpha}. (4)\\]\n(4)\nThe on-site energy \\((E_{\\mathrm{on}})\\) and the hopping parameters \\((T_{\\alpha})\\) between unit cells are represented by \\(4 \\times 4\\) matrices and their parameters are listed in Table II. Without losing generality, we assume particle-hole symmetry and \\(C_{\\alpha} = 0\\) . \\(n_{i}\\) vectors are defined based on the structure of the system as \\(n_{1} = (1/2, \\sqrt{3}/2, 0 )\\) , \\(n_{2} = (-1/2, \\sqrt{3}/2, 0 )\\) , \\(n_{3} = (1, 0, 0 )\\) , \\(n_{4} = (0, 0, 1) .\\)\n## B. Anderson disorder",
+      "inputs_sha256": "2f9ddb17327ab8cd1b10ca34e76b46c0ce2f9419b400812a61b84f5f1c72aa18"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 ---
 name: kp-transport
 description: 从论文的低能有效哈密顿量（k·p 多项式 / 紧束缚参数）推导可计算的紧束缚格点模型，再求解量子输运电导（透射、量子化台阶、无序系综 ⟨G⟩(W)）与电导涨落（UCF 振幅 δG、P(s)、平台与尺寸收敛），并以门禁保证每个数字可核验、可追溯。当任务涉及「把 k·p 参数映射成 TB 模型」「RGF/Kwant 求解电导与台阶」「无序系综与 UCF 涨落」「结果对不上要归因」时使用。入口 A（已有 tb 模型）与入口 B（只有 k·p 多项式）都覆盖；不适用于纯解析推导或实验数据处理。
-version: 2.4.0
+version: 2.8.0
 ---
 
 # kp-transport
@@ -24,6 +24,25 @@ version: 2.4.0
 | `references/08-gates.md` | 门禁完整表（计数由 facts.py 输出），红了先查这里 |
 | `VERSION` | 与本文 frontmatter 的 `version` 必须一致（`scripts/facts.py` 会报） |
 
+## 新研究目标：形状优先的 UCF 方差平台（v2.8）
+
+新的 `task.json.study.objective: ucf_platform` 将**模型来源**与**研究目标**分开。主要量为
+`Var(G)`（单位 `(e²/h)²`）；`ΔG=√Var(G)`（`e²/h`）仍单独报告，且 `mean(Var(G))`
+不等于 `mean(ΔG)^2`。用户无需给绝对基准尺寸：可提供 transport/transverse 物理尺寸比例，
+注册前由程序按晶格常数、主层周期、尺寸资源上限设计基准几何并冻结；二维与三维均支持。
+形状比例、边界、接触、有效层数等物理约束仍必须明确，自动选尺寸不代表已证明开放通道或扩散区。
+
+新平台任务要求冻结方差平坦度、bootstrap 方差区间精度、`<G>`/洁净通道容量区间，且用
+`Var(G)` 做内部固定形状尺寸收敛。窗口依据与扩散区也必须事前明确：未知窗口通过独立探索 CASE 的 producer-sealed 样本选择，再用不重叠种子确认；扩散诊断采用单独固定横截面的 Ohmic 长度 series，包含斜率置信区间，不是只看 `<G>>1`。数值平台、扩散适用性、可适用理论比较及可选论文锚点
+是独立判定；方形器件不再因准一维 `2/(15β)` 不适用而被挡住。多块/简并预测若未给
+带推导与来源的方差协方差因子，必须 NA，不猜 `√g`。旧 CASE/无 `study` 契约保持原行为，
+不得追溯改写。新窗口若未知，须先做探索并由独立样本确认；不能同样本选窗又确认。接口、真实支持范围和限制详见 `references/15-ucf-platform-objective.md`。
+
+12 组结构化网页输入可用 `web_inputs.py --root CASE --snapshot inputs-only.json --entry-id ID` 生成
+输入专用哈希回执，替代 OCR 的获取证明（但不绕过 model-1 source/design、注册或 D2）。
+只读取白名单参数行与 Hamiltonian 文本，不开链接论文/PDF，不采纳网页验证标签；表达式保存为
+不可信字符串，绝不 `eval/exec`。来源快照与回执变化须在注册前审核，禁止改写历史 CASE。
+
 ## 1 · 十一阶段流水线
 
 ```bash
@@ -42,8 +61,9 @@ python3 $S/andreev.py                     # clean    : 可选：BdG 分通道 An
 python3 $S/localization.py                # clean    : 可选：xi(W)（门 L1）
 python3 $S/ensemble.py --pilot            # clean    : 只测速，不产生任何结果数字
 python3 $S/ensemble.py --jobs 8           # ensemble : G(W, config)，可恢复
-python3 $S/stats.py plateau               # stats    : ⟨G⟩, ΔG, 四个判定
-python3 $S/stats.py sizes --jobs 8        # stats    : 完整论文尺寸、固定长宽比、逐 W/T5 数值曲线对照
+python3 $S/regime_run.py                  # 新 UCF platform：冻结的固定横截面 Ohmic 长度诊断
+python3 $S/stats.py plateau               # stats    : ⟨G⟩, Var(G), ΔG；平台/区间/精度分别判断
+python3 $S/stats.py sizes --jobs 8        # stats    : 强制内部固定长宽比尺寸收敛；论文数值曲线另做 T5 对照
 python3 $S/predict.py rmt                 # predict  : UCF 预言 vs 实测
 python3 $S/predict.py wd                  # predict  : P(s) 的 KS 分类
 python3 $S/scan.py --jobs 8               # ensemble : 可选：spec/axes.json 的多轴扫描（门 X1）
@@ -61,18 +81,13 @@ python3 $S/review_html.py --root .        # 可选：给专家的自包含 HTML�
 `--complete-task` 按冻结任务类型验收，不能把诊断通过冒称 UCF 结论。
 新 CASE 必须填写 `spec/task.json`，草稿不能注册；D1 校验实际覆盖与冻结哈希。
 任务类型：`derivation`、`solver_validation`、`conductance_curve`、`ucf`。
-模式要按**论文的结论**选，不按哪个最快 COMPLETE：只要源论文有定量的电导/涨落结论
-（`ΔG`、平台、`G(W)`），就必须用 `conductance_curve`/`ucf`。已注册 `kind: paper` 的
-涨落锚点（`delta_G` 等）时，D1 会拒绝 `derivation`/`solver_validation` 模式；
-且被测模式的完成验收会强制要求 `A1–A4`（锚点确实比对过）和 `T1`（窗口确实平）。
-设备为方形 `L/W≈1` 时 `T2/R2` 只能 NA，故用 `conductance_curve`（只声称论文锚定的
-平台，不声称 RMT 普适性），不要用“先写成 derivation”回避。详见 §1 与
-`references/12-task-acceptance-provenance.md`。
+任务模式按**用户请求的研究目标**选择；模型来源是论文，不等于默认复现该论文全部输运结论。新默认是 `ucf_platform`。显式论文复现任务必须覆盖其承诺的电导/涨落结论，不能改成 model-only 来回避；已注册的论文涨落锚点也不能静默跳过。
+新 CASE 任务模式 `ucf` 的研究目标在 `task.json.study` 中另行声明。新模板以 `ucf_platform` 为主：它接受方形/非准一维几何的数值方差平台，仍要求独立的尺寸与扩散区证据；RMT/WD 和论文锚点只在明示比较时要求。未填写物理形状比例时注册前拒绝，不使用 toy L/W 默认值。旧无 `study` CASE 继续旧合同。
 注册后不能缩减任务，历史无契约 CASE 保持 INCOMPLETE，不事后补写为已授权范围。
 多个 CASE 先在项目根 `project.json` 列出全部分支，填写各 CASE task 后，
 用 `task_contract.py --project ROOT --register-project` 在 CASE 注册前冻结项目覆盖。
 `task_contract.py --project ROOT` 逐 CASE 验收，删减项目分支不能变成完成。
-先读 `references/12-task-acceptance-provenance.md` 的任务示例与兼容策略。
+先读 `references/12-task-acceptance-provenance.md` 和 `references/15-ucf-platform-objective.md` 的任务示例与兼容策略。
 
 ### 目录与命名（强制）
 
@@ -93,8 +108,9 @@ model 1 当前为 `deepseek-v4.1-flash`，由 `pipeline.py decide` 决定源文�
 各计算阶段及最终报告结论。宿主 agent 负责传递证据、执行固定工具、审核并落实方案与检查事实；
 不得把“宿主就是 GPT”说成 model 2 接管，也不能省略 model 1 调用。程序数值求解仍由 Python/Kwant/RGF 执行。
 
-新任务模板 `model_routing.required=true`。先 `pipeline.py ocr`，再依次 `decide source`、
-`decide design`；按 model 1 方案编写/核验输入后，对每个阶段 `decide PHASE`，取得 `n` 后
+新任务模板 `model_routing.required=true`。纸本文档入口先 `pipeline.py ocr`，再依次 `decide source`、
+`decide design`。结构化网页入口先运行 `web_inputs.py --root CASE --snapshot <input-only.json> --entry-id ID`；这只建立获取回执，必须在 source/design 决策之前完成。若 sources 里仍有 PDF，必须照常全页 OCR。
+按 model 1 方案编写/核验输入后，对每个阶段 `decide PHASE`，取得 `n` 后
 `pipeline.py run PHASE --decision N`。run 只运行固定白名单脚本，禁止直接执行生成的 shell/补丁。
 输入/结果变化会使批准过期；决定不得重复使用。D2 检查 OCR、model 1 决策、执行及产物哈希。
 旧 CASE 不补调用记录冒充全流程；D2 INCOMPLETE 是历史限制。完整入口见 references/11。
@@ -155,8 +171,7 @@ INCOMPLETE；不能移动锚点、窗口、g 或阈值去消红。无法归因/�
 
 收尾必须运行 `report.py` 默认绘图入口并检查 `reports/figure_check.json`，
 不能用自定义汇总图替代标准图。根据已有结果生成：wire → `subbands.png`、
-`quantized_conductance.png`；ensemble → `G_vs_W.png`；stats → `dG_vs_W.png`、
-`dG_vs_G.png`；wigner → `wigner_ps.png`；scaling → `scaling.png`；
+`quantized_conductance.png`；ensemble → `G_vs_W.png`；stats → `dG_vs_W.png`、`dG_vs_G.png`；新平台另交 `varG_vs_W.png`；wigner → `wigner_ps.png`；scaling → `scaling.png`；
 clean sweep → `te_clean.png`。DOS/localization/scan 由已启用分析和结果决定。
 **每张标准图必须是一个独立 PNG 文件，放在该 CASE 的 `figures/`，文件名与上表逐一对应。**
 一个 PNG 只放一张图；禁止用 contact sheet、montage、九宫格或双面板合并图充当交付，
@@ -173,16 +188,11 @@ clean sweep → `te_clean.png`。DOS/localization/scan 由已启用分析和结�
 F5 在每次 `audit.py` 中独立复核图片存在、哈希、报告嵌入链接和请求计算缺项，
 不依赖上次 `figure_check.json` 的 PASS；删图或删报告链接即 FAIL。
 
-### 论文尺寸收敛（强制）
+### 模型内部固定形状尺寸收敛（强制）
 
-不得使用 agent 预填的默认尺寸，也不得固定 W 只改变 L 冒称有限尺寸收敛。
-先从论文正文/图注/图例提取本分支的全部尺寸（含 Lx/Ly/Lz、单位、逐字引文和定位），
-写入 `extracted.json.size_series`；注册前用 `size_protocol.py --root CASE --claim CLAIM`
-生成 `sizes.json.rungs`。全过程固定各物理长宽比、EF、引线和无序定义；论文缺少尺寸序列时
-记录缺证据，不能编造。每档计算同一组 ΔG(W)，T4 同时检查最大两档窗口均值及逐 W 收敛；
-T5 对比每档同尺寸论文数值曲线，解析理论横线不能替代。缺最大尺寸或缺论文点不得 PASS。
-偏差先进入有界 RSI 判别/修复，报告必须列出理由与剩余不确定性；细则唯一来源为
-`references/06-plateau-scaling.md`，输入实现为 `scripts/size_protocol.py`。
+不得固定 W 只改变 L 冒称有限尺寸收敛。所有 `conductance_curve`/`ucf` 任务，无论论文是否给尺寸序列，都必须做**模型自身内部尺寸收敛**。registration 在请求 model 1 审批前自动生成并预注册最多七档候选几何：尺度因子 `[1,1.25,1.5,2,2.5,3,4]`，先计算前四档；所有空间方向同比放大，记录整数化与长宽比误差，并满足 block period。前四档未收敛时，按已冻结顺序逐档扩展；不会在看过结果后临时改梯级。尺寸、无序网格、收敛窗口、bootstrap 判据和完整候选梯级预算均在 registration 时冻结。每档须计算同一组 ΔG(W)；T4 检查最大三档的两组相邻尺寸，窗口均值及每个 W 的差均在 `size_rel` + `size_abs` 等效界限内，且 95% 独立构型 bootstrap 区间也落在界限内。收敛即停止；未收敛则自动扩展已注册下一档，直到收敛、预算耗尽或达到最大倍率。后两种情况保留 FAIL/INCOMPLETE 并记录停止原因，不得删档或调门槛。
+
+论文尺寸与同尺寸数值曲线另属 T5；可用 `size_protocol.py --claim CLAIM` 登记源证据。论文没有尺寸或数值曲线不阻止内部 T4；T5 保留 NA/INCOMPLETE，不能把内部收敛冒充论文曲线复现。完整规则见 `references/06-plateau-scaling.md`。
 
 ### 报告交付核对（收尾必做）
 
@@ -250,6 +260,16 @@ F1/F3 验证值/类型、格式、文件与事件哈希，不以同值匹配猜�
 
 **R8 不可核验的引文不是证据。** `meta.source.verified: true` 必须配
 `spec/extracted.json` 的逐字引文；没有 DOI / 页码的表值只能当"约定"（要有 `decisions.json`）。
+
+### 新 CASE 的 assurance 合约
+
+v2.8.0 的新模板区分来源与研究目标，并以 Var(G) 方差平台为新默认验收目标；自动基准尺寸只由明确的物理形状比例生成，绝不借用模板 L/W。完整范围与旧合同兼容边界见 references/12。
+
+v2.7.0 的新模板启用 diagnostics/references/runtime/records/statistics。正式阶段使用独占 CASE lease、独立暂存目录、进程组超时清理与可恢复的发布清单；失败阶段只保留运行证据，不能把半成品当 production。每个 realization 以模型/求解器/几何/EF/无序网格/seed 身份不可变落盘，恢复只补缺失键，禁止 keep-last 混样。新统计策略在 thresholds.json 冻结：给出 mean/variance/delta 的 bootstrap 区间、分布诊断及离散峰位支持，不把网格最大点当连续精确峰位，也不把采样误差当有限尺寸等系统误差。完整接口、兼容边界和测试见 references/14-assurance-runtime-statistics.md。
+
+新模板启用 `task.json.assurance`。诊断提案必须列至少两个竞争假设及其可区分预测；命令只在 `runs/diagnostics/` 的 CASE 副本执行。执行前后比较原 CASE 的 spec/build/results/reports/figures 树；任何变动都会使诊断结论不具支持效力。Supports/rules_out 需引用成功且未超时的捕获命令；结论只说明证据如何支持假设，不是物理 PASS，也不解锁 production。然后仍需独立的主流程决定、修复后验证和原 gate。
+
+新 CASE 的 Q1/K1b reference receipt 标明类型、scope、assumptions、limitations、shared components、primary/reference 的实现入口与源码哈希、self-validation 方法和 residual。仅不同文件名不够：实现入口或源哈希相同会被拒绝。定性图、内部恒等式可作诊断/物理证据，但不能满足 independent solver gate。历史 CASE 不补发 assurance receipt。
 
 ## 3 · 门禁是四态，不是布尔
 

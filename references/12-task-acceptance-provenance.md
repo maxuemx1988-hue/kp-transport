@@ -1,5 +1,47 @@
 # Task contracts, final acceptance and exact numeric provenance
 
+## v2.8 objective policy: UCF platform first, paper comparison optional
+
+For a new contract with `study.objective: ucf_platform`, source origin (paper/web/textbook/own)
+does not choose the task objective. `study.paper_comparison` is an independent explicit switch.
+The primary observable is the mean of per-disorder `Var(G)` in `(e²/h)²`; `ΔG` remains a distinct
+reported quantity in `e²/h`. Window plateau flatness and size convergence are tested on variance,
+with separate preregistered tolerances and raw-sample bootstrap intervals. No conversion by squaring
+the average `ΔG` is allowed.
+
+Absolute starting L/W/H values are optional. Auto planning requires a declared physical
+`[transport, transverse...]` ratio, transport and transverse axis mapping, lattice constants, boundary
+condition and any truly fixed dimensions. Before registration approval, `study.plan` integerizes
+a 2D/3D baseline under the resource cap and principal-layer period, records the geometry and ratio error,
+then the already-frozen internal ladder scales every modeled spatial dimension. Fixed physical layers,
+contacts and boundary constraints must not be scaled away. Explicit geometry remains valid. Missing
+shape ratios or unresolved solver geometry is a preflight block, not a reason to reuse template sizes.
+
+Platform completion additionally requires independent U1 evidence: variance flatness, finite positive
+bootstrap confidence interval within the frozen relative-width bound, and registered conductance between
+the minimum metallic threshold and fraction of clean channel capacity. The same regime evaluator also
+requires a source-sealed fixed-width Ohmic length diagnostic with a positive bootstrap slope interval and
+a bounded Drude scale proxy. It is a finite-length operational check, not a microscopic diffusion theorem.
+T4 remains a distinct fixed-shape variance convergence study. The scalar quasi-1D `2/(15 beta)` theory and Wigner-Dyson
+checks are optional unless `study.theory.required`; square/non-quasi-1D output can be a numerical platform
+without claiming universal theory. Multi-block or channel degeneracy predictions remain NA unless a
+positive variance covariance factor, derivation and source are explicitly registered. Never infer a blanket
+`sqrt(g)` law. Paper anchors require paper comparison and same-operation evidence; disabling comparison
+while retaining a paper UCF anchor is a contract conflict.
+
+When the disorder plateau is unknown, `window_selection.py` selects from an independent producer-sealed
+exploration CASE, snapshots its raw samples and ledger, and freezes the deterministic selection receipt
+before collecting confirmation samples. U1 rechecks the rule and requires disjoint exploration/confirmation
+seeds. An a priori window instead needs explicit `window_selection.kind: preregistered` and a basis.
+Neither route searches the confirmation data. Full interfaces and limitations are in [the v2.8 objective protocol](15-ucf-platform-objective.md).
+
+Structured web intake (`scripts/web_inputs.py`) is a separate acquisition path for the validation endpoint.
+It stores only a hash-pinned snapshot of whitelisted webpage input-parameter rows and Hamiltonian text; it
+never follows source links, opens papers, or imports review/quality/expected-output fields. Hamiltonian text
+is untrusted archived data and is never evaluated. The receipt substitutes for OCR acquisition only; model
+source/design decisions, registration, and D2 remain mandatory. Existing registered CASE inputs and ledgers
+are immutable.
+
 ## 1. Task contract, before registration
 
 Every new CASE has `spec/task.json`, schema 1. `init.py` creates a **draft** that
@@ -11,12 +53,12 @@ non-removable minimum scientific checks and output artifacts in task_contract.py
 Additional files are added in deliverables; a mode cannot disable its own checks.
 `scope_basis` explains the scope interpretation and exclusions to the user.
 
-### Choose the mode from the paper's claim, not from what completes fastest
+### Choose the mode from the requested objective; preserve explicit paper promises
 
-The skill exists to compute **conductance and conductance fluctuations**. A `derivation`
-contract is legitimate only for a source that makes no transport claim, or as an explicitly
-labelled first step whose UCF part is deferred to another CASE. It is not a licence to ship
-a paper's model while dropping its headline number.
+The skill computes **conductance and conductance fluctuations**. A paper model's origin does not force
+paper reproduction: a new explicit `study` may choose a platform or model-validation objective. A contract
+that explicitly promises a paper transport result must measure it or name the responsible CASE; it cannot
+silently narrow that promise to a derivation.
 
 Hard rule (gate D1, `_preregistration_conflicts`): if `spec/anchors.json` contains a
 `kind: paper` anchor on a fluctuation metric (`delta_G`, `G_mean_min`, `best_beta`,
@@ -33,10 +75,7 @@ fluctuation anchor additionally forces `A1-A4` (the anchor was actually compared
 `conductance_curve` CASE cannot report COMPLETE while silently skipping the fluctuation
 it registered.
 
-`ucf` additionally requires `T2`/`R2` to PASS, i.e. a genuinely quasi-1D diffusive device.
-When the paper's device is square (`L/W ~ 1`) those gates are honestly NA and `ucf` cannot
-complete; use `conductance_curve` and claim only the paper-anchored plateau, not RMT
-universality. That tension is exactly why `derivation` used to be chosen -- do not repeat it.
+A new `ucf_platform` task does not require quasi-1D R2 or paper A1-A4 by default; it requires T1 variance-flatness, T2 explicit transport-range evidence, T4 variance convergence and U1 variance/precision acceptance. The older unqualified `ucf` contract remains in effect when `study` is absent (historical compatibility), and paper reproduction continues to require source-backed anchors/comparisons when explicitly requested.
 
 When a model-only (`derivation`/`solver_validation`) CASE extracts a transport claim,
 D1 requires `deferred_to` to reference an existing, schema-1 ready measuring CASE.
@@ -110,14 +149,16 @@ Registration freezes task.json. Scope changes require a fresh CASE; --force and
 --amend cannot replace the frozen task. Legacy CASEs without a contract are
 INCOMPLETE, not silently migrated. Do not edit historical scientific inputs.
 
-A diagnostic task can have empty plateau/sizes lists. A ucf task requires a real
-registered window and the complete paper-extracted size series (at least three sizes).
-Any task with registered size rungs must pass G3/T4/T5: paper evidence, fixed physical
-aspect ratios, source-checked mean/per-W convergence and same-size numerical paper curves.
-Missing paper sizes cannot be replaced with a guessed ladder. See references/06 for
-the single size-protocol specification. T1/T2/R2 remain required by the ucf mode.
+A diagnostic solver task can have empty plateau/sizes lists. Every measuring task
+(`conductance_curve` and `ucf`) must preregister at least four model-derived internal
+fixed-aspect geometries; paper size evidence is not a prerequisite. `size_protocol.py
+--generate-internal` generates the default ladder before registration. G3 validates
+that ladder; T4 is mandatory and tests internal convergence. T5 is a separate paper
+curve comparison, NA only when no paper curve is claimed and INCOMPLETE when a paper
+comparison is declared but lacks numerical evidence. Paper data never substitutes
+for internal convergence. See references/06. T1/T2/R2 remain required by ucf mode.
 
-## Mandatory model routing
+For new CASEs, templates enable `assurance: {schema: 1, diagnostics: true, references: true}`. The RSI proposal then carries competing hypotheses and predicted observations; captured diagnostic commands run only in an isolated CASE clone and receive an explicit reviewed assessment. Diagnostic evidence is interpretation-only and cannot satisfy production gates. Independent backend evidence records executable identities, hashes, shared components, scope, assumptions, limitations and a self-validation residual. Legacy CASEs remain unchanged and are not retroactively restamped.
 
 New task templates set `model_routing: {required: true, pdf_required: true}`. Use
 pipeline.py OCR/source/design/decide/run, as specified in references/11. Source/design
@@ -127,6 +168,11 @@ D2 is mandatory at task completion. Old CASEs without model-routing history stay
 INCOMPLETE; do not insert retrospective receipts or edit their frozen contract. Synthetic
 non-PDF tests may explicitly set pdf_required=false; that is not permission to bypass
 OCR for a paper. Setting routing off cannot complete a full-flow task because D2 fails.
+
+For a structured validation webpage, `model_routing.acquisition.mode: structured_web` plus a
+receipt revalidated against the archived `sources/web-inputs-only.json` snapshot substitutes only
+for PDF OCR acquisition when no PDF exists. A present PDF retains full OCR coverage. It does not
+bypass model-1 source/design decisions, spec registration, or D2.
 
 ## 2. Entry versus completion
 

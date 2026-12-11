@@ -37,7 +37,7 @@ def _render(ctx, snapshot):
     add('')
     task = task_contract.load(ctx)
     if task:
-        for key in ('mode', 'request', 'objective', 'scope_basis', 'deferred_to', 'excluded'):
+        for key in ('mode', 'request', 'objective', 'scope_basis', 'study', 'deferred_to', 'excluded'):
             if key in task:
                 add('* ' + key + ': ' + field('spec/task.json', [key]))
     else:
@@ -119,6 +119,12 @@ def _render(ctx, snapshot):
     add('')
     add('## Disorder ensemble and uncertainty')
     add('')
+    plan=optional('spec/geometry-plan.json')
+    if plan:
+        add('### Registered physical shape and numerical geometry design')
+        add('')
+        add('* Geometry plan: ' + field('spec/geometry-plan.json',[]))
+        add('* Internal size convergence does not establish contacts, open channels, or a diffusive UCF regime.')
     ens = optional('results/ensemble.json')
     if ens:
         for key in ('nconf', 'seed_base', 'wall_s'):
@@ -132,6 +138,24 @@ def _render(ctx, snapshot):
                          [('W', '.2f'), ('n', '.0f'), ('mean', '.6g'), ('delta', '.6g'), ('sem', '.6g')]])
     if rows:
         table(['W_tool', 'n', '<G>', 'delta G', 'SEM of mean G'], rows)
+    if st.get('regime'):
+        add('* Independent transport-regime evidence: '+field('results/stats.json',['regime']))
+        add('Fixed-width length diagnostics check Ohmic resistance and a resolved Drude scattering-scale proxy. They are separate from the fixed-shape T4 study; neither is replaced by conductance exceeding one.')
+    if st.get('window_selection'):
+        add('* Window selection and independent confirmation: '+field('results/stats.json',['window_selection']))
+    if st.get('platform'):
+        q=st['platform']
+        add('### UCF variance platform (primary observable)')
+        add('')
+        add('* `Var(G)` = ' + field('results/stats.json',['platform','variance_mean']) + ' (e²/h)²')
+        add('* Sampling interval (confidence probability ' + field('results/stats.json',['uncertainty','confidence']) + ') = ' + field('results/stats.json',['platform','variance_mean_interval']))
+        add('* Relative window spread / CI half-width = ' + field('results/stats.json',['platform','variance_spread_rel']) + ' / ' + field('results/stats.json',['platform','variance_ci_relative_half_width']))
+        add('* Platform acceptance = ' + field('results/stats.json',['platform','acceptance']))
+        add('* `ΔG` is separately reported in e²/h; the mean of `ΔG(W)` is not squared to obtain the mean of `Var(G)`.')
+        if q.get('acceptance')!='PASS':add('Sampling precision or frozen variance-flatness criterion is unmet; no accepted plateau claim.')
+    if st.get('uncertainty'):
+        add('* Sampling uncertainty and distribution diagnostics: ' + field('results/stats.json', ['uncertainty']))
+        add('Bootstrap intervals describe sampling uncertainty under independent realizations. They do not quantify lattice, finite-size, transcription or digitization errors. A sampled peak and its neighboring bracket do not locate an unobserved between-grid maximum.')
     p = st.get('plateau') or {}
     if p:
         add('### Registered diagnostic window')
@@ -142,9 +166,9 @@ def _render(ctx, snapshot):
         stat = p.get('statistical') or {}
         if stat:
             for key in ('dg_sem_rel', 'target_rel', 'nconf_recommended'):
-                if key in stat:
+                if key in stat and stat[key] is not None:
                     add('* ' + key + ': ' + field('results/stats.json', ['plateau', 'statistical', key]))
-            above = stat.get('dg_sem_rel', float('inf')) > stat.get('target_rel', 0)
+            above = not stat.get('sufficient',False)
             add('**above the ceiling**: precision target not met; report uncertainty.' if above else
                 'Statistical precision meets the declared target.')
         verdicts = p.get('verdicts') or {}
@@ -153,16 +177,34 @@ def _render(ctx, snapshot):
         elif verdicts.get('flat') != PASS:
             add('The window is not flat. Its average is a diagnostic quantity, not an accepted UCF plateau.')
         else:
-            add('Flatness and transport-regime checks pass; size and theory checks are still required for the requested claim.')
+            add('Flatness and transport-regime checks pass; sampling precision and internal size convergence still determine platform acceptance. Theory agreement is required only when the frozen contract requests it.')
     add('')
 
     add('## Theory, level statistics and size evidence')
     add('')
     sizes_input = optional('spec/sizes.json')
-    if sizes_input.get('source_claim'):
-        add('* paper size source: ' + field('spec/sizes.json', ['source_claim']))
-        add('* extracted size rungs: ' + field('spec/sizes.json', ['rungs']))
-        add('T4 tests fixed-aspect finite-size convergence. T5 independently tests same-size numerical paper curves; analytic lines are not substitutes.')
+    if sizes_input.get('protocol') == 'internal_fixed_aspect':
+        add('### Mandatory internal fixed-aspect size convergence')
+        add('')
+        add('* Registered internal geometries: ' + field('spec/sizes.json', ['rungs']))
+        add('* Registered W grid/window: ' + field('spec/sizes.json', ['w']) + ' / ' + field('spec/sizes.json', ['window']))
+        add('* T4 compares the top two adjacent size pairs at the window mean and each W, including bootstrap equivalence intervals.')
+        scaling = optional('results/scaling.json')
+        if scaling:
+            add('* Internal verdict: ' + field('results/scaling.json', ['internal_convergence', 'status']))
+            if 'adaptive_history' in scaling:
+                add('* Adaptive size attempts: ' + field('results/scaling.json', ['adaptive_history']))
+                add('* Size-study stop reason: ' + field('results/scaling.json', ['stop_reason']))
+                add('* Unused registered extension candidates: ' + field('results/scaling.json', ['unused_registered_rungs']))
+            add('* Registered size budget preflight: ' + field('results/scaling.json', ['budget_preflight']))
+        else:
+            add('* `results/scaling.json` missing; required internal convergence has not been measured.')
+    claim = sizes_input.get('paper_source_claim') or sizes_input.get('source_claim')
+    if claim:
+        add('* Optional paper size source claim: ' + field('spec/sizes.json', ['paper_source_claim'] if sizes_input.get('paper_source_claim') else ['source_claim']))
+        add('T5 compares source-backed same-size numerical paper curves; it is independent from internal T4. Analytic lines are not substitutes.')
+    else:
+        add('* No paper size series/curve registered; this does not waive mandatory internal T4.')
     for source, keys in [('results/predict.json', ['beta', 'prediction', 'measured_delta_G', 'rel_err', 'verdict']),
                          ('results/wigner.json', ['ks', 'best_beta', 'declared_beta', 'n_eigen', 'nconf', 'verdict']),
                          ('results/scaling.json', ['rows', 'criterion_rel', 'mean_converged', 'per_w_converged', 'converged', 'paper_curve']),

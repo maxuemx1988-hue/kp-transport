@@ -1,0 +1,53 @@
+{
+  "artifact_sha256": {
+    "facts.json": "dfc4691e2e379daf3fcba62ea30df7aab7ea512969223f069e68817fb1d85178",
+    "pytest.log": "c3a2089a115998a39939a81049763ebfdbcc7aa4f5a3400aa7a8036750a3158b",
+    "source-fingerprints.json": "9a4935df39a282e0e3b24557300a1749eaf7d33c214a9148f025a0c92c672be8"
+  },
+  "checks": {
+    "compileall": {
+      "argv": [
+        "python3",
+        "-m",
+        "compileall",
+        "-q",
+        "scripts",
+        "tests"
+      ],
+      "returncode": 0
+    },
+    "diff_check": {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "returncode": 0
+    },
+    "facts": {
+      "returncode": 0
+    },
+    "pytest": {
+      "argv": [
+        "python3",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "returncode": 0
+    }
+  },
+  "code_sha256": "af6808c5ff563dba2f0f29d4eb87cc42baf3edde0de8b291425cf158fa7edca3",
+  "n_gates": 53,
+  "physics_sha256": "a53cab8a10869beb4b985982ae55ad22901ae9f589ec50492e4e988be7c534bf",
+  "pytest_passed": 359,
+  "pytest_wall_s": 485.33,
+  "release_packaging_note": "Release notes and this validation summary were added after numerical-source validation; the 119 validated input files were independently rechecked unchanged before commit.",
+  "schema": 1,
+  "scope": "software validation only; no paper CASE rerun, provider call, or physical plateau claim",
+  "source_files": 119,
+  "source_stable_through_checks": true,
+  "status": "PASS",
+  "version": "2.8.0",
+  "versions_match": true
+}

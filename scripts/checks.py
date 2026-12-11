@@ -146,7 +146,8 @@ def p3(ctx):
             return FAIL, f"spec/{name} changed or missing after registration; use a fresh CASE", {}
     if 'sizes_sha' in a and sha_file(ctx.spec('sizes.json')) != a['sizes_sha']:
         return FAIL, 'spec/sizes.json changed after registration; use a fresh CASE', {}
-    if (jload(ctx.spec('sizes.json'), {}) or {}).get('rungs'):
+    if ((jload(ctx.spec('sizes.json'), {}) or {}).get('paper_source_claim') or
+            (jload(ctx.spec('sizes.json'), {}) or {}).get('source_claim')):
         frozen = (a.get('input_artifacts') or {}).get('spec/extracted.json')
         if not frozen or sha_file(ctx.spec('extracted.json')) != frozen:
             return FAIL, 'paper size extraction changed or was not frozen before production', {}
@@ -315,6 +316,8 @@ def g1(ctx):
     """
     spec = S.load(ctx.root)
     src = (spec.get("meta") or {}).get("source") or {}
+    if src.get('kind')=='paper' and not __import__('study').paper_comparison(ctx):
+        return NA,'model origin is paper; this study does not claim its finite device geometry',{}
     if src.get("kind") != "paper":
         return NA, "source.kind != paper: no paper geometry to reproduce", {}
     items = (jload(ctx.spec("extracted.json"), {}) or {}).get("items") or []
@@ -330,10 +333,14 @@ def g1(ctx):
     a = (spec.get("lattice") or {}).get("a") or []
     ai = {"x": 0, "y": 1, "z": 2}.get(str(axes[0]), 1) if axes else 1
     dev = {}
-    if tgt.get("L") is not None and _cell_a(a, 0) is not None:
-        dev["length"] = float(tgt["L"]) * _cell_a(a, 0) / 10.0
-    if tgt.get("W") is not None and _cell_a(a, ai) is not None:
-        dev["width"] = float(tgt["W"]) * _cell_a(a, ai) / 10.0
+    try:
+        shape=__import__('study').physical_shape(spec)
+        unit=str((spec.get('meta') or {}).get('units',{}).get('length','Angstrom')).lower()
+        to_nm={'angstrom':.1,'a':.1,'å':.1,'nm':1.,'pm':.001}.get(unit)
+        if to_nm is None:return INCOMPLETE,'length unit has no registered nm conversion',{}
+        dev={'length':shape['physical_lengths'][0]*to_nm,'width':shape['physical_lengths'][1]*to_nm}
+    except (ValueError,KeyError,IndexError,TypeError) as exc:
+        return INCOMPLETE,'physical geometry mapping unavailable: '+str(exc),{}
     if not dev:
         return NA, "device geometry has no usable L/W against the lattice", {}
     tol = 0.05
@@ -366,6 +373,8 @@ def g2(ctx):
     """
     spec = S.load(ctx.root)
     src = (spec.get("meta") or {}).get("source") or {}
+    if src.get('kind')=='paper' and not __import__('study').paper_comparison(ctx):
+        return NA,'model origin is paper; physical study shape is independently specified',{}
     if src.get("kind") != "paper":
         return NA, "source.kind != paper: no paper shape to preserve", {}
     items = (jload(ctx.spec("extracted.json"), {}) or {}).get("items") or []
@@ -380,11 +389,14 @@ def g2(ctx):
     a = (spec.get("lattice") or {}).get("a") or []
     axes = (spec.get("targets") or {}).get("transverse_axes") or []
     ai = {"x": 0, "y": 1, "z": 2}.get(str(axes[0]), 1) if axes else 1
-    cl, cw = _cell_a(a, 0), _cell_a(a, ai)
-    if tgt.get("L") is None or tgt.get("W") is None or cl is None or cw is None:
-        return NA, "device L/W or lattice cell not available", {}
-    dev_l = float(tgt["L"]) * cl / 10.0
-    dev_w = float(tgt["W"]) * cw / 10.0
+    try:
+        shape=__import__('study').physical_shape(spec)
+        unit=str((spec.get('meta') or {}).get('units',{}).get('length','Angstrom')).lower()
+        to_nm={'angstrom':.1,'a':.1,'å':.1,'nm':1.,'pm':.001}.get(unit)
+        if to_nm is None:return INCOMPLETE,'length unit has no registered nm conversion',{}
+        dev_l,dev_w=[x*to_nm for x in shape['physical_lengths'][:2]]
+    except (ValueError,KeyError,IndexError,TypeError) as exc:
+        return INCOMPLETE,'physical geometry mapping unavailable: '+str(exc),{}
     f_l, f_w = dev_l / paper_l, dev_w / paper_w
     diff = abs(f_l - f_w) / max(abs(f_l), abs(f_w), 1e-9)
     if diff <= 0.05:
@@ -402,32 +414,26 @@ def g2(ctx):
                   f"(device L/W={dev_l / dev_w:.3f} vs paper {paper_l / paper_w:.3f})"), {}
 
 
-@gate("G3", "plateau metadata and finite-size rungs match the active device",
+@gate("G3", "plateau metadata and mandatory internal fixed-aspect size ladder match the active device",
       "register", "R5")
 def g3(ctx):
-    """Check plateau geometry and the paper-derived fixed-aspect size protocol."""
+    """Validate the model-based ladder before registration; paper evidence is separate."""
     from consistency import plateau_problems
     import size_protocol
     spec = S.load(ctx.root)
     plateau = jload(ctx.spec("plateau.json"), {}) or {}
     problems = plateau_problems(spec, plateau)
-    problems.extend(size_protocol.problems(ctx))
+    task = __import__('task_contract').load(ctx) or {}
+    measuring = task.get('mode') in __import__('task_contract').MEASURING_MODES
+    sizes = jload(ctx.spec('sizes.json'), {}) or {}
+    if measuring or sizes.get('rungs') or sizes.get('protocol'):
+        problems.extend(size_protocol.problems(ctx, sizes))
     if problems:
-        return FAIL, "; ".join(problems), {"cross_file_problems": problems}
-    sz = jload(ctx.spec("sizes.json"), {}) or {}
-    rungs = sz.get("rungs") or []
-    if not rungs:
-        return PASS, "plateau metadata consistent; no size rungs declared", {}
-    ratio = None
-    parsed = []
-    from consistency import rung_dimensions
-    for r in rungs:
-        q = rung_dimensions(r)
-        if q:
-            parsed.append(q)
-    if parsed and len(parsed[0]['W']) == 1:
-        ratio = parsed[0]['L'] / parsed[0]['W'][0]
-    return PASS, f"{len(rungs)} paper-backed rung(s), fixed L/W={ratio:g}" if ratio else f"{len(rungs)} paper-backed rung(s)", {}
+        return FAIL, '; '.join(problems), {'cross_file_problems': problems}
+    if not measuring:
+        return PASS, 'size ladder not required for model-only task', {}
+    rungs = sizes.get('rungs') or []
+    return PASS, f"{len(rungs)} internal fixed-aspect rung(s), paper comparison={('registered' if sizes.get('paper_curves') else 'not registered')}", {}
 
 
 @gate("C1", "checklist 1: basis space, spinor order, degeneracy g", "spec", "C1")
@@ -619,6 +625,10 @@ def k1b(ctx):
                       "backend is mandatory (run scripts/kwant_backend.py)"), {}
     if b.get("status") == BLOCKED:
         return BLOCKED, b.get("detail", "kwant unavailable"), {}
+    import reference_evidence
+    errors = reference_evidence.gate(ctx, b)
+    if errors:
+        return FAIL, '; '.join(errors), {}
     rel = b.get("rel_diff")
     lim = float(th.get("backend_rel", 1e-5))
     if rel is None:
@@ -647,6 +657,10 @@ def q1(ctx):
         return INCOMPLETE, "results/backend.json missing: run scripts/kwant_backend.py", {}
     if d.get("status") == BLOCKED:
         return BLOCKED, d.get("detail", "kwant unavailable"), {}
+    import reference_evidence
+    errors = reference_evidence.gate(ctx, d)
+    if errors:
+        return FAIL, '; '.join(errors), {}
     rel = d.get("rel_diff")
     th = jload(ctx.spec("thresholds.json"), {})
     lim = float(th.get("backend_rel", 1e-6))
@@ -661,6 +675,9 @@ def e1(ctx):
     d = jload(ctx.results_dir / "ensemble.json")
     if not d:
         return INCOMPLETE, "results/ensemble.json missing: run scripts/ensemble.py", {}
+    import assurance
+    if assurance.enabled(ctx,"records"):
+        __import__("ensemble_records").verify(ctx,d)
     th = jload(ctx.spec("thresholds.json"), {})
     n_min = int(th.get("nconf_min", 50))
     ns = {w: sum(v is not None for v in d["G"][f"{float(w):.6f}"]) for w in d["w"]}
@@ -699,16 +716,63 @@ def e3(ctx):
 
 
 # ------------------------------------------------------------------- stats
-@gate("T1", "the registered window is flat in Delta G", "stats", "C3")
+@gate("T1", "the registered window is flat in Delta G (legacy) or Var(G) (UCF platform)", "stats", "C3")
 def t1(ctx):
     d = jload(ctx.results_dir / "stats.json")
     if not d:
         return INCOMPLETE, "results/stats.json missing: run scripts/stats.py plateau", {}
+    try:
+        __import__('uncertainty').verify(ctx,d)
+    except (ValueError,TypeError,KeyError,OSError) as exc:
+        return FAIL, str(exc), {}
     v = d["plateau"]["verdicts"]["flat"]
+    if __import__('study').platform(ctx):
+        raw=jload(ctx.results_dir/'ensemble.json')
+        item=(jload(ctx.spec('plateau.json'),{}).get('items') or [{}])[0]
+        values=np.asarray([np.var(raw['G'][f'{float(w):.6f}'],ddof=1) for w in item['w']])
+        mean=float(values.mean());spread=float(np.ptp(values)/mean) if mean>0 else float('inf')
+        threshold=float(__import__('study').policy(ctx)['acceptance']['variance_flat_rel'])
+        expected=PASS if spread<=threshold else FAIL
+        if d['plateau'].get('variance_spread_rel')!=spread or v!=expected:return FAIL,'stored variance flatness differs from raw samples/frozen tolerance',{}
+        return expected, f"window Var(G) spread/mean = {spread:.3f}", {}
     return v, f"spread/mean = {d['plateau']['delta_spread_rel']:.3f}", {}
 
 
-@gate("T2", "the window is in the diffusive regime (1 << <G> << g*N/2)", "stats", "C3")
+@gate('U1', 'UCF platform variance estimate meets frozen flatness and sampling-precision criteria', 'stats', 'C3')
+def u1(ctx):
+    if not __import__('study').platform(ctx):
+        return NA, 'not a variance-platform study', {}
+    d=jload(ctx.results_dir/'stats.json',{}) or {}
+    p=d.get('platform') or {}
+    if not p:return INCOMPLETE,'Var(G) bootstrap summary missing',{}
+    data=jload(ctx.results_dir/'ensemble.json',{}) or {}
+    import uncertainty
+    cfg=uncertainty.config(ctx)
+    item=(jload(ctx.spec('plateau.json'),{}).get('items') or [{}])[0]
+    expected=uncertainty.summarize(data,cfg,item.get('w') or [],(item.get('expect') or {}).get('delta_G'))
+    if expected!=(d.get('uncertainty') or {}):
+        return FAIL,'stored bootstrap statistics differ from raw ensemble',{}
+    window=list(map(float,item.get('w') or []))
+    values=[float(np.var(data['G'][f'{w:.6f}'],ddof=1)) for w in window]
+    mean=float(np.mean(values));spread=(max(values)-min(values))/mean if mean>0 else float('inf')
+    ci=expected['window']['variance_mean_interval'];half=(ci[1]-ci[0])/(2*mean) if mean>0 else float('inf')
+    policy=__import__('study').policy(ctx) or {};acc=policy.get('acceptance') or {}
+    evidence=__import__('regime').evaluate(ctx,data,window)
+    regime=evidence['status']==PASS
+    selection=__import__('window_selection').verify(ctx,data)
+    if evidence!=d.get('regime') or selection!=d.get('window_selection'):
+        return FAIL,'stored regime/window evidence differs from source recomputation',{}
+    if selection['status']!=PASS:return selection['status'],selection['reason'],selection
+    ok=bool(spread<=float(acc['variance_flat_rel']) and ci[0]>0 and half<=float(acc['max_variance_ci_rel']) and regime)
+    if p.get('variance_mean')!=mean or p.get('variance_mean_interval')!=ci or p.get('variance_spread_rel')!=spread or p.get('acceptance')!=('PASS' if ok else 'FAIL'):
+        return FAIL,'platform summary differs from source-recomputed variance/regime criteria',{}
+    if evidence['status']==INCOMPLETE:return INCOMPLETE,evidence['reason'],evidence
+    verdict=p.get('acceptance')
+    return (PASS if verdict=='PASS' else FAIL), \
+        f"mean Var(G)={mean} (e²/h)²; relative CI half-width={half}; flatness={spread}; diffusive-range={regime}",p
+
+
+@gate("T2", "the window is in a registered diffusive regime, not merely G>1", "stats", "C3")
 def t2(ctx):
     d = jload(ctx.results_dir / "stats.json")
     if not d:
@@ -723,6 +787,11 @@ def t2(ctx):
     pw, pl = _first_nm_after("width", blob), _first_nm_after("length", blob)
     paper = (f"; the paper's ribbon is L/W={pl / pw:.2f}"
              if (pw and pl) else "; the paper's geometry is not in extracted.json")
+    if __import__('study').platform(ctx):
+        data=jload(ctx.results_dir/'ensemble.json',{}) or {}
+        evidence=__import__('regime').evaluate(ctx,data,d.get('window') or [])
+        if d.get('regime')!=evidence:return FAIL,'regime evidence differs from raw source recomputation',{}
+        return evidence['status'],evidence['reason'],evidence
     return p["verdicts"]["diffusive"], \
         f"<G> in window: min={p['mean_G_min']:.2f}, max={hi:.2f} " \
         f"(diffusive needs 1 << <G> << g*N/2){paper}", {}
@@ -738,90 +807,114 @@ def t3(ctx):
               f"rel={d['plateau']['rel_err']}", {}
 
 
-@gate("T4", "Delta G converges at fixed paper aspect ratio over the registered window", "stats", "C3")
+@gate("T4", "model-internal registered observable converges on a fixed-shape size ladder", "stats", "C3")
 def t4(ctx):
-    d = jload(ctx.results_dir / 'scaling.json')
+    d = jload(ctx.results_dir / 'scaling.json', {}) or {}
     if not d:
         return INCOMPLETE, 'results/scaling.json missing: run stats.py sizes', {}
     import size_protocol
-    errors = size_protocol.problems(ctx)
+    sz = jload(ctx.spec('sizes.json'), {}) or {}
+    errors = size_protocol.problems(ctx, sz)
     if errors:
         return FAIL, '; '.join(errors), {}
-    if d.get('protocol_schema') != 2 or d.get('sizes_sha') != sha_file(ctx.spec('sizes.json')):
-        return INCOMPLETE, 'legacy/stale scaling evidence; recompute with paper size protocol', {}
-    import stats
-    sz = jload(ctx.spec('sizes.json'), {}) or {}
-    rows = d.get('rows', [])
-    if len(rows) != len(sz.get('rungs', [])):
-        return INCOMPLETE, 'not every paper size has a computed ensemble', {}
+    if d.get('protocol_schema') != size_protocol.INTERNAL_SCHEMA or d.get('protocol') != 'internal_fixed_aspect':
+        return INCOMPLETE, 'scaling evidence is not from the internal fixed-aspect protocol', {}
+    if d.get('sizes_sha') != sha_file(ctx.spec('sizes.json')):
+        return INCOMPLETE, 'scaling evidence is stale; recompute with frozen internal ladder', {}
+    if d.get('model_sha') != sha_file(ctx.build_dir / 'model.json') or d.get('thresholds_sha') != sha_file(ctx.spec('thresholds.json')):
+        return INCOMPLETE, 'size statistics use stale model or thresholds', {}
+    rows = [r for r in d.get('rows', []) if 'internal' in r.get('roles', [r.get('role')]) ]
+    initial_count = int(sz.get('initial_rungs', 4))
+    if len(rows) < initial_count or len(rows) > len(sz.get('rungs', [])):
+        return INCOMPLETE, 'adaptive size study lacks the initial geometries or exceeds the registered schedule', {}
+    if d.get('computed_internal_rungs') != len(rows):
+        return FAIL, 'adaptive size count differs from source rows', {}
     from consistency import dimensions
-    window = (jload(ctx.spec('plateau.json'), {}) or {}).get('items', [{}])[0].get('w', [])
-    audited = []
+    spec = S.load(ctx.root)
+    expected_n = int(spec['targets']['ensemble']['nconf'])
+    datasets = []
     for row, rung in zip(rows, sz['rungs']):
         path = (ctx.root / row.get('ensemble_file', '')).resolve()
         if ctx.root not in path.parents or not path.is_file() or sha_file(path) != row.get('ensemble_sha'):
-            return FAIL, 'scaling source ensemble is missing or changed: ' + row.get('label', '?'), {}
+            return FAIL, 'size ensemble missing or changed: ' + row.get('label', '?'), {}
         data = jload(path)
-        expected_n = S.load(ctx.root)['targets']['ensemble']['nconf']
-        if data.get('nconf') != expected_n or any(
-                len(data.get('G', {}).get(f'{float(w):.6f}', [])) != expected_n
-                or any(x is None for x in data.get('G', {}).get(f'{float(w):.6f}', []))
-                for w in sz.get('w', [])):
-            return INCOMPLETE, 'size ensemble does not cover the registered sample count/grid', {}
-        if row.get('label') != rung.get('label'):
-            return FAIL, 'size row label/order differs from the paper series', {}
-        if dimensions(data.get('geometry')) != dimensions(rung):
-            return FAIL, 'computed ensemble geometry differs from paper size: ' + row.get('label', '?'), {}
-        if data.get('EF') != S.load(ctx.root)['targets']['energies']['EF']:
-            return FAIL, 'size ensemble uses a different EF', {}
-        values = stats.per_w(data)
-        points = {round(float(p['W']), 9): p.get('delta') for p in values}
-        want = [points.get(round(float(w), 9)) for w in window]
-        if not want or any(v is None for v in want):
-            return INCOMPLETE, 'size ensemble is missing convergence-window points', {}
-        audited.append(want)
-    import numpy as np
-    a, b = np.asarray(audited[-2]), np.asarray(audited[-1])
-    limit = float((jload(ctx.spec('thresholds.json'), {}) or {}).get('size_rel', .10))
-    mean_ok = abs(a.mean() - b.mean()) / max(a.mean(), b.mean(), 1e-12) <= limit
-    points_ok = bool(np.all(np.abs(a-b) / np.maximum(np.maximum(a,b), 1e-12) <= limit))
-    if bool(d.get('converged')) != bool(mean_ok and points_ok):
-        return FAIL, 'stored convergence flags differ from original ensemble statistics', {}
-    return (PASS if mean_ok and points_ok else FAIL), \
-        'source-checked fixed-aspect convergence: window_mean=' + str(bool(mean_ok)) + \
-        ', per-W=' + str(points_ok), {}
+        if row.get('label') != rung['label'] or data.get('nconf') != expected_n or dimensions(data.get('geometry')) != dimensions(rung):
+            return FAIL, 'size ensemble does not match registered geometry/sample count', {}
+        from common import physics_sha
+        if (data.get('model_sha') != sha_file(ctx.build_dir / 'model.json') or
+                data.get('physics_sha') != physics_sha() or
+                data.get('EF') != spec['targets']['energies']['EF'] or
+                data.get('g') != spec['basis']['degeneracy']['g']):
+            return FAIL, 'size ensemble physics/model/EF/degeneracy does not match active inputs', {}
+        import ensemble
+        for wi, w in enumerate(sz['w']):
+            if data.get('seeds', {}).get(f'{float(w):.6f}') != ensemble.seeds_for(int(spec['targets']['ensemble']['seed']), wi, expected_n):
+                return FAIL, 'size ensemble seed sequence does not match registered paired configurations', {}
+        if any(len(data.get('G', {}).get(f'{float(w):.6f}', [])) != expected_n or
+               any(x is None for x in data.get('G', {}).get(f'{float(w):.6f}', []))
+               for w in sz.get('w', [])):
+            return INCOMPLETE, 'size ensemble does not cover all registered disorder samples', {}
+        import assurance
+        if assurance.enabled(ctx,'records'):
+            __import__('ensemble_records').verify(ctx,data)
+        datasets.append(data)
+    thresholds = jload(ctx.spec('thresholds.json'), {}) or {}
+    try:
+        metric='variance_G' if __import__('study').platform(ctx) else 'delta_G'
+        acc=(__import__('study').policy(ctx) or {}).get('acceptance') or {}
+        limit=float(acc.get('size_variance_rel',.1)) if metric=='variance_G' else float(thresholds['size_rel'])
+        absolute=float(acc.get('size_variance_abs',.0001)) if metric=='variance_G' else float(thresholds.get('size_abs',0.0))
+        result = size_protocol.convergence(datasets, sz, limit,
+                                          size_abs=absolute,metric=metric)
+    except (ValueError, KeyError, TypeError) as exc:
+        return FAIL, 'invalid size samples: ' + str(exc), {}
+    if result != d.get('internal_convergence') or bool(d.get('converged')) != result['converged']:
+        return FAIL, 'stored convergence differs from independently recomputed raw-ensemble bootstrap', {}
+    stop_reason = d.get('stop_reason')
+    if result['converged']:
+        if stop_reason != 'converged':
+            return FAIL, 'adaptive run converged but its stop reason is inconsistent', result
+        return PASS, 'source-checked adaptive fixed-aspect convergence PASS', result
+    if len(rows) < len(sz['rungs']) and stop_reason != 'budget_exhausted':
+        return INCOMPLETE, 'T4 has not converged; next registered size rung was not run', result
+    if stop_reason not in ('budget_exhausted', 'maximum_registered_size_reached'):
+        return FAIL, 'unconverged adaptive study has invalid stop reason', result
+    return FAIL, 'T4 did not converge before ' + stop_reason, result
 
 
-@gate('T5', 'computed delta_G(W) agrees with same-size paper numerical curves', 'stats', 'R4')
+@gate('T5', 'computed Delta G(W) agrees with same-size paper numerical curves', 'stats', 'R4')
 def t5(ctx):
     sz = jload(ctx.spec('sizes.json'), {}) or {}
-    if not sz.get('rungs'):
-        return NA, 'no paper size reproduction requested', {}
+    if not sz.get('paper_curves'):
+        if sz.get('paper_source_claim') or sz.get('paper_rungs'):
+            return INCOMPLETE, 'paper geometry comparison was requested but source-backed numerical curves are absent', {}
+        return NA, 'no source-backed same-size paper numerical curves; internal T4 is independent', {}
     d = jload(ctx.results_dir / 'scaling.json', {}) or {}
-    if not d or d.get('protocol_schema') != 2:
+    if not d or d.get('protocol_schema') != __import__('size_protocol').INTERNAL_SCHEMA:
         return INCOMPLETE, 'paper numerical curve comparison not produced', {}
     import size_protocol
-    errors = size_protocol.problems(ctx)
+    errors = size_protocol.paper_problems(ctx, sz)
     if errors or d.get('sizes_sha') != sha_file(ctx.spec('sizes.json')):
         return FAIL, '; '.join(errors) or 'sizes input changed after scaling', {}
     import stats
     from consistency import dimensions
     raw_rows = []
-    for rung in sz['rungs']:
-        row = next((r for r in d.get('rows', []) if r.get('label') == rung['label']), None)
+    for curve in sz['paper_curves']:
+        row = next((r for r in d.get('rows', []) if r.get('label') == curve['label']), None)
         if not row:
-            return INCOMPLETE, 'missing computed paper geometry: ' + rung['label'], {}
+            return INCOMPLETE, 'missing computed paper geometry: ' + curve['label'], {}
         path = (ctx.root / row.get('ensemble_file', '')).resolve()
         if ctx.root not in path.parents or not path.is_file() or sha_file(path) != row.get('ensemble_sha'):
             return FAIL, 'paper comparison ensemble missing or changed', {}
         data = jload(path)
-        if dimensions(data.get('geometry')) != dimensions(rung):
-            return FAIL, 'paper curve and computed geometry differ', {}
-        raw_rows.append({'label': rung['label'], 'per_w': stats.per_w(data)})
-    expected = size_protocol.compare(sz, raw_rows)
+        rung = next((r for r in sz.get('paper_rungs', []) if r['label'] == curve['label']), None)
+        if rung is None or dimensions(data.get('geometry')) != dimensions(rung):
+            return FAIL, 'paper comparison geometry differs from extracted source', {}
+        raw_rows.append({'label':curve['label'], 'per_w':stats.per_w(data)})
+    expected = size_protocol.compare_paper(sz, raw_rows)
     if expected != d.get('paper_curve'):
         return FAIL, 'stored paper comparison differs from independently recomputed residuals', {}
-    return expected['status'], 'same-geometry paper comparison: ' + expected['status'], expected
+    return expected['status'], 'same-size paper comparison: ' + expected['status'], expected
 
 
 # ----------------------------------------------------------------- predict
@@ -829,6 +922,8 @@ def t5(ctx):
 def r2(ctx):
     d = jload(ctx.results_dir / "predict.json")
     if not d:
+        if (__import__('study').platform(ctx) and not ((__import__('study').policy(ctx) or {}).get('theory') or {}).get('required')):
+            return NA,'quasi-1D theory comparison is not requested by this variance-platform study',{}
         return INCOMPLETE, "results/predict.json missing: run scripts/predict.py rmt", {}
     f = d.get("flags") or {}
     pa = f.get("paper_aspect_L_over_W")
@@ -843,6 +938,8 @@ def r2(ctx):
 def r3(ctx):
     d = jload(ctx.results_dir / "wigner.json")
     if not d:
+        if (__import__('study').platform(ctx) and not ((__import__('study').policy(ctx) or {}).get('theory') or {}).get('required')):
+            return NA,'level-spacing diagnostic not requested by this variance-platform study',{}
         return INCOMPLETE, "results/wigner.json missing: run scripts/predict.py wd", {}
     return (PASS if d["best_beta"] == d["declared_beta"] else FAIL), \
         f"KS={d['ks']} best={d['best_beta']} declared={d['declared_beta']}", {}

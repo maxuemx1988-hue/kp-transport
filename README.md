@@ -58,7 +58,7 @@ python3 $S/solve.py clean                 # clean    : T = g·N_modes 必须精�
 python3 $S/ensemble.py --pilot            # clean    : 只测速，不产生任何结果数字
 python3 $S/ensemble.py --jobs 8           # ensemble : G(W, config)，可恢复
 python3 $S/stats.py plateau               # stats    : ⟨G⟩, ΔG 与四个判定
-python3 $S/stats.py sizes --jobs 8        # stats    : 论文完整尺寸，固定长宽比，T4/T5 曲线对照
+python3 $S/stats.py sizes --jobs 8        # stats    : 必做内部固定长宽比尺寸收敛；论文曲线另做 T5
 python3 $S/predict.py rmt                 # predict  : UCF 预言 vs 实测
 python3 $S/predict.py wd                  # predict  : P(s) 的 KS 分类
 python3 $S/anchors_check.py               # stats    : 注册锚点 vs 测量
@@ -90,6 +90,14 @@ conductance_curve / ucf，诊断阶段不能替代整体任务。
 只使实际接触器件的整数恒等式不适用，不取消辅助量子化验证：B4/K3 测试中心材料匹配引线的
 辅助器件，图上标注用途并保留实际接触曲线；实际器件仍由 K1b 校验，BdG 由 V1 校验。
 
+新增 task 模板启用 `assurance: {schema: 1, diagnostics: true, references: true}`：RSI proposal 必须有竞争假设与预测，诊断命令在隔离 CASE 副本执行并需人工评估；诊断不构成生产数据或门禁 PASS。独立后端记录两个实现身份/hash、共享组件、适用范围、自验证 residual。历史 CASE 不回填。细则见 `references/11-auto-iteration.md` 和 `scripts/reference_evidence.py`。
+
+新模板默认开启 `assurance`。RSI 诊断需提出至少两个竞争假设，在 CASE 副本 `runs/diagnostics/` 中捕获执行并审查结论；诊断不等于物理 PASS，不能解锁生产。独立 reference 需记录实现身份/hash、共享部件、适用范围和自验证残差；仅“另一个函数名”不算独立。旧 CASE 不追溯补 receipt。
+
+v2.8.0 新 CASE 将模型来源与 study objective 分离，默认 UCF 平台主量为 Var(G)；基准 L/W/H 可由明确的物理形状比例、晶格常数和资源预算在注册前设计。尺寸收敛比较 Var(G)，数值平台、diffusive applicability、可适用理论及论文比较分别验收；非准一维模型不再被准一维 RMT 拦截。另提供 input-only webpage snapshot receipt 替代 PDF OCR 获取证明，不读取网页验证标签、不跟随论文链接、不执行表达式。旧 CASE 不追溯改写。
+
+v2.7.0 新 CASE 还默认启用 runtime/records/statistics：生产在暂存 CASE 执行，成功退出再按可恢复清单发布；进程组超时清理、运行锁、不可变样本与严格恢复，防止孤儿 producer 污染。统计输出加入 bootstrap 区间、偏度/峰度和离散峰位不确定性；T1 从原始 ensemble 重算校验，报告区分采样与系统误差。详见 [五项改进接口与边界](references/14-assurance-runtime-statistics.md)。
+
 ## 自动纠错与报告档案
 
 运行 skill 的 agent 会按 `references/11-auto-iteration.md` 执行有界诊断/修复循环：
@@ -111,10 +119,7 @@ PDF 图像/OCR 解析读取 `image ocr model 1` 和 `image ocr model 2` 配置�
 通过 `model_call.py --task image-ocr` 提交页面图像，使用独立状态文件，且 OCR fallback 不接管主流程或自迭代模型。
 普通可逆实现修复自主继续；不能修改科学承诺去消红。
 
-有限尺寸序列必须从论文正文/图注/图例提取并登记引用，不提供默认阶梯。注册前用
-`size_protocol.py --root CASE --claim CLAIM` 将论文轴向尺寸转换为求解器几何；固定 L/W
-（3D 固定全部 L/W_i），逐尺寸计算同一组 ΔG(W)，T4 查收敛、T5 查同尺寸论文数值点。
-缺证据或缺最大尺寸不得报完整收敛，解析理论横线不能替代论文数值曲线。详见 references/06。
+所有 conductance_curve/ucf 任务都必须做**模型自身内部有限尺寸收敛**，不因论文没有尺寸数据而跳过。`pipeline.py decide register` 在请求 model 1 注册审批前自动登记七档固定长宽比候选梯级（比例 1、1.25、1.5、2、2.5、3、4），并预检整梯级预算；先计算四档，未收敛则按已注册顺序追加，收敛、预算耗尽或到达最大倍率时停止。不会根据结果临时改尺寸。T4 检查最大三档的两组相邻几何，窗口平均与逐 W 的 ΔG 并结合 bootstrap 95% 区间判定。论文曲线是独立 T5。详见 references/06。
 
 ## 八条红线
 

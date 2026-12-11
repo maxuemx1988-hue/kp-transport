@@ -14,6 +14,12 @@
 
 ---
 
+## v2.8 方差平台专属证据
+
+新 `study.objective: ucf_platform` 保留模型/求解器/原始样本门禁，同时：T1 从原始样本重算 Var(G) 平坦度；T2 统一核验洁净容量、冻结电导上下界及 producer-sealed 固定横截面 Ohmic 长度诊断；T4 比较固定形状梯级的 Var(G) 及 bootstrap 等效区间；**U1** 独立重算方差/精度/扩散证据和窗口选择回执。窗口须事前指定并有 basis，或来自已封印探索样本并用不重叠种子确认。缺少证据是 INCOMPLETE，不能只凭 `G>1` 或平坦曲线签收。
+
+R2/R3 默认是额外诊断；仅显式要求理论时纳入新平台完成条件。论文 A1–A4 由显式比较承诺决定。`audit --target report` 仍展示全部门禁，按目标验收用 `--complete-task`，不要删掉不适用门禁。完整规则与边界见 [15-ucf-platform-objective.md](15-ucf-platform-objective.md)。
+
 ## 阶段顺序
 
 ```
@@ -50,7 +56,7 @@ python3 scripts/next.py --root .                  # 只给下一条命令
 | **P7** | register | R6 | `thresholds.json` 是注册时的字节（改过必须有 amend 记录） |
 | **G1** | register | R5 | 器件几何就是 CASE 声称复现的论文几何：`extracted.json` 里的 width/length(nm) 必须对得上 `model.yaml` 的 `L/W`；对不上必须有 `decisions.json` 的豁免条目，否则 FAIL（宽度决定模式数，是答案的一部分） |
 | **G2** | register | R5 | L 和 W 必须同比：要么都取论文值，要么用同一个因子缩放。只改一边就换了 `L/W`、换了物理区间，即使 G1 被豁免也 FAIL（豁免需决策里有 aspect/ratio/比例 字样） |
-| **G3** | register | R5 | plateau.geometry（若声明）及可解析器件标签必须匹配实际 L/W，窗口点必须在扫描列表内；再检查完整论文尺寸序列及全部物理长宽比，不允许固定 W 单改 L 冒称尺寸收敛。即使没有 size rung 也检查 plateau。与 register.py 共用跨文件校验，防复制旧 CASE 元数据 |
+| **G3** | register | R5 | plateau.geometry（若声明）及器件标签必须匹配实际 L/W；所有 measuring task 另要求四档以上内部等比例尺寸 ladder、block period、W/窗口覆盖与完整预算预检。论文几何/曲线仅供 T5，不能替代内部梯级。 |
 
 P7 防的是最便宜的对齐方式：把 `ucf_rel` 从 0.30 放到 0.99，任何结果都能"通过"。
 所以判据文件和锚点一起冻结。合法的调整走 `register.py --amend --reason '...'`
@@ -93,7 +99,7 @@ B1 用**语义哈希**（排除 `_root`）：移动 CASE 目录不需要重编�
 | **K1** | `T = g*N_modes`，`|T/(gN)-1| <= modecount_rel`；`leads.mode: separate` 时判 **NA** | 求解器错（自能/Γ/通道/块约定），不是精度问题 |
 | **K1b** | 有独立引线时：`0 < T <= min(N_lead,N_device)(1+tol)`，且 kwant 复现 < `backend_rel` | 自能没装配对（`Vc`/`EF_lead`/块形状），或通道数错；缺 `results/backend.json` 直接 FAIL |
 | **K2** | 双网格通道计数一致 + EF 离带边 > `margin_floor` | 通道计数不稳定，或 EF 落在带边 |
-| **Q1**（可选） | kwant 独立后端与 RGF 一致（< `backend_rel`） | 某个后端的模式分解错 |
+| **Q1**（可选） | Kwant 独立后端与 RGF 一致（< `backend_rel`）；新 CASE 还要带 reference class、两个实现的独立代码身份、共享部分/适用范围、自验证方法及 residual | 某个后端的模式分解错；reference 自身未验证或代码身份重合也 FAIL |
 
 **K1 与 K1b 是互斥的两条路，不是"松紧两档"。** `leads.mode: same` 时引线就是第 0 块，
 `T = N_modes` 是精确恒等式，K1 硬查（`separate` 时它的前提不存在，判 NA 并写明理由）。
@@ -102,8 +108,7 @@ B1 用**语义哈希**（排除 `_root`）：移动 CASE 目录不需要重编�
 方案之间对"引线费米能/界面键"的理解不同。K1b 可以 BLOCKED_ENV（kwant 装不上），
 但文件缺失是 FAIL——"没查"不算"通过"。
 
-`margin_floor` 是硬底线（默认 1e-6）；`band_edge_margin`（1e-3）只是警告，
-因为横向子带间距 ~ 1/(m W²)，绝对阈值会禁掉所有宽器件。
+新增 assurance diagnostics 的 CASE：RSI proposal 必须包含至少两个竞争假设及其可区分预测；实验命令在 CASE 副本中执行，输入/输出哈希和结论写入 ledger。Supports/rules_out 必须引用成功且隔离的命令；失败/超时只能记 inconclusive。结论不是物理测量、不能改 gate、不能解锁 production。新增 assurance references 的 CASE：Q1/K1b 必须验证两个 executable implementation 身份不同，并验证 reference 自身 residual/适用范围。legacy CASE 不回填这类 receipt。
 
 ## 预览与诊断（M / L / X / V）
 
@@ -140,8 +145,8 @@ B1 用**语义哈希**（排除 `_root`）：移动 CASE 目录不需要重编�
 | **T1** | 窗口内 `spread/mean <= plateau_flat` | 无窗口 |
 | **T2** | 窗口内 `min <G> > 1`（扩散区） | 无窗口 |
 | **T3** | `|mean ΔG - expect|/expect <= tolerance_rel` | 未注册期望 |
-| **T4** | 从论文提取完整尺寸序列、固定全部长宽比；最大两档窗口均值及逐 W 的 ΔG 差 <= size_rel；源 sizes hash 匹配 | 未请求尺寸复现 |
-| **T5** | 每个尺寸的计算 ΔG(W) 与同尺寸论文数值点对照，单位/操作/源 artifact hash 正确、无缺点且在注册误差内 | 未请求尺寸复现 |
+| **T4** | **必做内部尺寸收敛**：至少 4 个注册几何，各轴同比缩放且满足 block period；最大三档的两组相邻尺寸窗口均值、逐 W 的 ΔG 及独立-bootstrap 95% 差值区间都落在事前注册的 `size_rel + size_abs` 等效界限内 | 不允许 NA（measuring task）；无产物为 INCOMPLETE，观测不收敛为 FAIL |
+| **T5** | 可选论文数值曲线对照：相同几何/W/操作/单位和已封存曲线 artifact；与内部 T4 分开 | 未注册论文曲线时 NA；声明论文尺寸但缺数值曲线为 INCOMPLETE |
 | **R2** | `ΔG` 与 `sqrt(2/(15β))` 一致，或按区间判 NA | 弹道/局域化区 |
 | **R3** | `P(s)` 的 KS 最近类 == 注册 β | 能谱不足 |
 | **S1** | 若某锚点用 EF 扫描操作（metric 以 `delta_G_ef_sweep` 开头），它必须由 skill 的 `scripts/ef_sweep.py` 产出：`results/ef_sweep.json` 存在且带 `ef_sweep_code_sha`/`model_sha`，且 `targets.ef_sweep.enabled=true`。不允许用 CASE 本地脚本算完后冒充门禁内的数字 | 论文头号数字不在门禁覆盖内 |
@@ -174,7 +179,7 @@ AGREE/DISAGREE。
 | **F1** | schema-2 每次数值出现的字段路径、值/类型/格式、文件哈希及封存事件精确匹配；旧 schema 不通过 | 同值猜出处或事后补封存 |
 | **F2** | 报告门禁代码/状态与快照及 fresh audit 一致；只出现代码名不够 | 过期快照或篡改状态 |
 | **F3** | 数字引用的原始事件实际封存对应文件哈希，事件与链均有效；不仅检查 ledger 字样 | 无效引用或报告自签来源 |
-| **F5** | 每次 audit 重新检查来源对应图片、图片/数据/代码哈希及报告嵌入链接；每个标准图必须是独立单图 PNG，`figures/` 中未登记 PNG（含 montage/contact sheet）判 FAIL；请求但缺计算为 INCOMPLETE | 旧 PASS、删图、漏嵌入或用合并图冒充逐图交付 |
+| **F5** | 每次 audit 重新检查来源对应图片、图片/数据/代码哈希及报告嵌入链接；每个标准图必须是独立单图 PNG，`figures/` 中未登记 PNG（含 montage/contact sheet）判 FAIL；measuring task 的内部尺寸研究要求独立 `scaling.png`，缺计算为 INCOMPLETE | 旧 PASS、删图、漏嵌入或用合并图冒充逐图交付 |
 | **F4** | 迭代会话关闭、证据哈希/命令引用/快照 diff 一致；未完成为 INCOMPLETE，损坏为 FAIL | 自报日志冒充执行证据、缺失档案或未停止却宣称完成 |
 | **W1** | pilot 数字没有被当作 production 引用（出现 `pilot` 标签才允许） | 用 pilot 冒充结果 |
 

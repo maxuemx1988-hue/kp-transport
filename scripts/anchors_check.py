@@ -72,6 +72,16 @@ def m_delta_G(ctx, cond):
     return p.get("delta_mean"), "results/stats.json plateau.delta_mean"
 
 
+def m_variance_G(ctx,cond):
+    d=jload(ctx.results_dir/'stats.json',{}) or {};p=d.get('plateau') or {}
+    if cond.get('W')=='window':
+        item=(jload(ctx.spec('plateau.json'),{}).get('items') or [{}])[0]
+        if sorted(map(float,item.get('w') or []))!=sorted(map(float,d.get('window') or [])):
+            return None,'registered variance window differs from measured window'
+    value=(d.get('platform') or {}).get('variance_mean') if (d.get('platform') or {}).get('objective')=='ucf_platform' else p.get('variance_mean')
+    return value,'results/stats.json mean Var(G) over registered fixed-EF disorder window'
+
+
 def m_G_mean(ctx, cond):
     d = jload(ctx.results_dir / "stats.json") or {}
     p = d.get("plateau") or {}
@@ -139,7 +149,7 @@ def _lead_mode(ctx) -> str:
     return S.leads_cfg(S.load(ctx.root))["mode"]
 
 METRICS = {"T_over_gN": m_T_over_gN, "gap_at_gamma": m_gap_at_gamma,
-           "delta_G": m_delta_G, "G_mean_min": m_G_mean, "best_beta": m_best_beta,
+           "delta_G": m_delta_G, "variance_G":m_variance_G, "G_mean_min": m_G_mean, "best_beta": m_best_beta,
            "delta_G_ef_sweep_clean": m_delta_G_ef_clean,
            "delta_G_ef_sweep_mean": m_delta_G_ef_mean,
            "delta_G_ef_sweep_ptp": m_delta_G_ef_ptp,
@@ -152,6 +162,7 @@ DEFINITIONS = {
     "T_over_gN": "clean_limit.T_over_gN",
     "gap_at_gamma": "band.gap_at_gamma",
     "delta_G": "delta_G.disorder_ensemble_fixed_EF",
+    "variance_G":"Var(G).mean_disorder_variance_fixed_EF_window",
     "delta_G_ef_sweep_clean": "delta_G.ef_sweep_clean_reference",
     "delta_G_ef_sweep_mean": "delta_G.ef_sweep_ensemble_mean",
     "delta_G_ef_sweep_ptp": "delta_G.ef_sweep_peak_to_peak",

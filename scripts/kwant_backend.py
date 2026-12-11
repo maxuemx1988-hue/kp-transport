@@ -93,7 +93,9 @@ def run(ctx, E=None, params=None):
     # the home-grown number first, so the comparison exists even if kwant is broken
     m = M.Model.load(ctx.root)
     blocks = D.build_blocks(m, geo)
-    T_ref = float(R.transmission(blocks, EF))
+    # Kwant's scattering matrix is evaluated on the real energy axis. Match
+    # that clean-reference limit instead of comparing it with RGF absorption.
+    T_ref = float(R.transmission(blocks, EF, eta=0.0))
     nk = int(sp["targets"]["ensemble"]["nk_modes"])
     a_raw = sp["lattice"]["a"]
     a = np.array([a_raw] * 2 if np.isscalar(a_raw) else a_raw, dtype=float)
@@ -109,7 +111,8 @@ def run(ctx, E=None, params=None):
         n_dev = int(round(R.count_modes(blocks.H0, blocks.V, EF, p=blocks.p,
                                         a=float(a[0]), nk=nk)["n_modes"]))
     g = int(sp["basis"]["degeneracy"]["g"])
-    out.update(T_rgf=T_ref, g=g, n_modes=n_ref, n_modes_device=n_dev, E_lead=E_lead,
+    out.update(T_rgf=T_ref, eta_rgf=0.0, eta_kwant=0.0,
+               g=g, n_modes=n_ref, n_modes_device=n_dev, E_lead=E_lead,
                lead_mode=(None if lead is None else "separate"),
                T_over_gN=T_ref / max(1, g * n_ref))
     try:
@@ -155,6 +158,14 @@ def run(ctx, E=None, params=None):
                coupling_note=(None if lead is None else
                               "kwant takes the interface hopping from the central region's "
                               "boundary, i.e. leads.coupling: device"))
+    import reference_evidence
+    unitarity = float(np.linalg.norm(sm.data.conj().T @ sm.data - np.eye(sm.data.shape[1]), ord=np.inf))
+    out['reference_provenance'] = reference_evidence.kwant_reference(
+        R.transmission, kw.solvers.default.smatrix, unitarity, lim)
+    provenance_errors = reference_evidence.validate(out['reference_provenance'], require_independent=True)
+    if provenance_errors:
+        out['status'] = 'FAIL'
+        out['reference_errors'] = provenance_errors
     jdump(ctx.results_dir / "backend.json", out)
     __import__("ledger").append(ctx, "backend", {"file": "results/backend.json", "status": out["status"]})
     ctx.log(f"backend: kwant T={T_kw:.9f} vs rgf {T_ref:.9f} (rel {rel:.2e})", tag="[backend] ")

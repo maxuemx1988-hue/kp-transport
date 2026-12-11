@@ -136,13 +136,19 @@ def g_vs_w(ctx):
 def dg_vs_w_and_g(ctx):
     d = jload(ctx.results_dir / "stats.json")
     if not d:
-        return None, None
+        return None, None, None
     rows = [r for r in d['per_w'] if r.get('delta') is not None]
     w = [r['W'] for r in rows]
     dg = [r['delta'] for r in rows]
     g = [r['mean'] for r in rows]
     win = d["window"]
     fig, ax = plt.subplots(figsize=(5.2, 3.6))
+    uncertainty_rows=(d.get('uncertainty') or {}).get('rows') or []
+    if uncertainty_rows and len(uncertainty_rows)==len(rows):
+        intervals=np.asarray([r['delta_interval'] for r in uncertainty_rows])
+        # Draw percentile endpoints directly; observed estimate can lie outside percentile CI.
+        ax.vlines(w,intervals[:,0],intervals[:,1],color='C0',lw=1,alpha=.8,
+                  label='bootstrap sampling interval')
     ax.plot(w, dg, "o-", ms=4, label=r"$\Delta G$ (main ensemble)")
     big = _size_curves(ctx)[1:]
     for r in big:
@@ -173,7 +179,22 @@ def dg_vs_w_and_g(ctx):
     if big:
         ax.legend(frameon=False, fontsize=7)
     b = _save(fig, ctx, "dG_vs_G.png")
-    return a, b
+    var_name=None
+    if d.get('platform'):
+        v=np.asarray([r['var'] for r in rows],dtype=float)
+        vrows=(d.get('uncertainty') or {}).get('rows') or []
+        fig,ax=plt.subplots(figsize=(5.2,3.6))
+        if vrows and len(vrows)==len(rows):
+            intervals=np.asarray([r['variance_interval'] for r in vrows])
+            ax.vlines(w,intervals[:,0],intervals[:,1],color='C2',lw=1,label='bootstrap sampling interval')
+        ax.plot(w,v,'o-',color='C2',ms=4,label=r'$Var(G)$')
+        ax.axvspan(min(win),max(win),color='0.85',zorder=0,label='registered window')
+        q=d['platform'];ax.axhline(q['variance_mean'],ls=':',color='C2',label=f"window mean {q['variance_mean']:.4g}")
+        ax.set_xlabel(_w_label(ctx));ax.set_ylabel(r'$Var(G)$ $(e^2/h)^2$')
+        ax.set_title('UCF variance plateau vs disorder strength')
+        ax.legend(frameon=False,fontsize=7)
+        var_name=_save(fig,ctx,'varG_vs_W.png')
+    return a, b, var_name
 
 
 def wigner(ctx):
@@ -197,23 +218,25 @@ def scaling(ctx):
     if not d:
         return None
     ws = d.get("w") or []
+    variance=(d.get('internal_convergence') or {}).get('metric')=='variance_G'
+    value='var' if variance else 'delta'
     fig, ax = plt.subplots(figsize=(6.6, 4.1))
     for r in d['rows']:
-        pw = [q for q in (r.get('per_w') or []) if q.get('delta') is not None]
+        pw = [q for q in (r.get('per_w') or []) if q.get(value) is not None]
         if ws and pw:
-            line, = ax.plot([q['W'] for q in pw], [q['delta'] for q in pw], 'o-',
+            line, = ax.plot([q['W'] for q in pw], [q[value] for q in pw], 'o-',
                             ms=3, label='computed ' + r['label'])
             curves = (d.get('paper_curve') or {}).get('curves', [])
             paper = next((c for c in curves if c['label'] == r['label']), None)
             if paper and paper.get('points'):
                 ax.plot([p['W'] for p in paper['points']],
-                        [p['paper_delta_G'] for p in paper['points']],
+                        [p['paper_delta_G']**2 if variance else p['paper_delta_G'] for p in paper['points']],
                         'x--', color=line.get_color(), ms=4, lw=1,
                         label='paper numerical ' + r['label'])
     ax.set_xlabel('W (disorder strength)')
-    ax.set_ylabel(r'$\Delta G$ $(e^2/h)$')
+    ax.set_ylabel(r'$Var(G)$ $(e^2/h)^2$' if variance else r'$\Delta G$ $(e^2/h)$')
     ax.set_ylim(bottom=0)
-    ax.set_title('Fixed-aspect paper sizes: numerical curves vs computation')
+    ax.set_title('Internal fixed-shape size convergence (paper curves optional)')
     if ws:
         ax.legend(frameon=False, fontsize=7, ncol=2)
     fig.tight_layout()
@@ -355,6 +378,7 @@ def quantized_conductance(ctx):
 FIGURE_SOURCES = {
     'te_clean.png': 'te.json', 'G_vs_W.png': 'ensemble.json',
     'dG_vs_W.png': 'stats.json', 'dG_vs_G.png': 'stats.json',
+    'varG_vs_W.png':'stats.json',
     'wigner_ps.png': 'wigner.json', 'scaling.png': 'scaling.json',
     'dos.png': 'fermi.json', 'localization.png': 'localization.json',
     'scan.png': 'scan.json', 'subbands.png': 'wire.json',
@@ -376,9 +400,18 @@ def figure_inventory(ctx):
         elif source == 'scan.json':
             enabled = bool((jload(ctx.spec('axes.json'), {}) or {}).get('axes')) or bool(data)
             reason = 'no scan axes declared and no result exists'
+        elif name == 'varG_vs_W.png':
+            task0=jload(ctx.spec('task.json'),{}) or {}
+            enabled=(task0.get('status')=='ready' and task0.get('mode')=='ucf' and
+                     (task0.get('study') or {}).get('objective')=='ucf_platform') or bool(data.get('platform'))
+            reason='variance platform objective not requested'
         elif source == 'scaling.json':
-            enabled = bool((jload(ctx.spec('sizes.json'), {}) or {}).get('rungs')) or bool(data)
-            reason = 'no size ladder declared and no scaling result exists'
+            sizes = jload(ctx.spec('sizes.json'), {}) or {}
+            import task_contract
+            task = task_contract.load(ctx)
+            enabled = (bool(data) or (isinstance(task, dict) and task.get('status') == 'ready'
+                       and task.get('mode') in task_contract.MEASURING_MODES))
+            reason = 'mandatory internal size study is missing or not yet calculated'
         elif source == 'wire.json':
             enabled = bool((targets.get('wire') or {}).get('enabled', True))
             nambu = bool(((sp.get('basis') or {}).get('factors') or {}).get('nambu'))
@@ -396,6 +429,8 @@ def figure_inventory(ctx):
         task = task_contract.load(ctx)
         if isinstance(task, dict) and task.get('status') == 'ready' and task.get('mode') in task_contract.MODE_FILES:
             requested = set(task_contract.MODE_FILES[task['mode']] + task.get('deliverables', []))
+            if task['mode']=='ucf' and __import__('study').platform(ctx):
+                requested.add('figures/varG_vs_W.png')
             if not data and 'figures/' + name not in requested:
                 enabled, reason = False, 'outside declared task mode; no result exists'
             elif 'figures/' + name in requested:
@@ -412,7 +447,7 @@ def figure_inventory(ctx):
         required = enabled
         status = 'PENDING' if enabled and available else ('MISSING_DATA' if enabled else 'NOT_REQUESTED')
         sources = ['spec/model.yaml', 'results/' + source]
-        if name in ('G_vs_W.png', 'dG_vs_W.png', 'dG_vs_G.png') and (ctx.results_dir / 'scaling.json').exists():
+        if name in ('G_vs_W.png', 'dG_vs_W.png', 'dG_vs_G.png','varG_vs_W.png') and (ctx.results_dir / 'scaling.json').exists():
             sources.append('results/scaling.json')
         entries.append({'file': name, 'sources': sources, 'required': required,
                         'data_available': available, 'status': status,
@@ -467,8 +502,8 @@ def check_figures(ctx):
 def all_figures(ctx):
     FIGS.clear()
     out = {"te": te(ctx), "g_vs_w": g_vs_w(ctx)}
-    a, b = dg_vs_w_and_g(ctx)
-    out.update(dG_vs_W=a, dG_vs_G=b, wigner=wigner(ctx), scaling=scaling(ctx),
+    a, b, variance = dg_vs_w_and_g(ctx)
+    out.update(dG_vs_W=a, dG_vs_G=b, varG_vs_W=variance, wigner=wigner(ctx), scaling=scaling(ctx),
                fermi=fermi(ctx), localization=localization(ctx), scan=scan(ctx),
                subbands=subbands(ctx), quantized_conductance=quantized_conductance(ctx))
     ctx.log(f"figures: {', '.join(FIGS) if FIGS else 'none'}", tag="[plots] ")

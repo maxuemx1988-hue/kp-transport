@@ -153,9 +153,25 @@ def amend(ctx, reason, force=False):
 
 
 def register(ctx, force=False):
+    # Refuse an unapproved routed invocation before any generated input/freeze.
+    __import__('pipeline').guard(ctx,'register')
     sp = S.load(ctx.root)
     problems: list[str] = []
-    import task_contract
+    import task_contract, study
+    task = task_contract.load(ctx) or {}
+    if study.platform(ctx):
+        try:
+            study.plan(ctx)
+            study.plan_regime(ctx)
+            sp=S.load(ctx.root)
+        except ValueError as exc:
+            problems.append('physical-shape geometry preflight: ' + str(exc))
+    if task.get('mode') in task_contract.MEASURING_MODES:
+        import size_protocol
+        try:
+            size_protocol.ensure_internal_ladder(ctx)
+        except ValueError as exc:
+            problems.append('mandatory internal size-ladder preflight: ' + str(exc))
     problems.extend(task_contract.validate(ctx))
     import pipeline
     if pipeline.enabled(ctx):
@@ -193,6 +209,17 @@ def register(ctx, force=False):
     problems.extend(plateau_problems(sp, plateau))
     import size_protocol
     problems.extend(size_protocol.problems(ctx))
+    task = task_contract.load(ctx) or {}
+    if task.get('mode') in task_contract.MEASURING_MODES:
+        sizes = jload(ctx.spec('sizes.json'), {}) or {}
+        try:
+            projection = size_protocol.budget_preflight(ctx, sizes, remaining_only=False)
+            if projection['status'] != PASS:
+                problems.extend(projection.get('reasons') or ['full size-ladder budget projection failed'])
+            else:
+                jdump(ctx.reports_dir / 'size_budget_preflight.json', projection)
+        except (KeyError, TypeError, ValueError) as exc:
+            problems.append('size-ladder budget projection: ' + str(exc))
     for it in pl:
         if not it.get("basis"):
             problems.append(f"plateau {it.get('id')}: no basis (why this window?)")

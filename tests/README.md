@@ -1,6 +1,6 @@
 # tests/ — the skill's own guarantees
 
-89 tests in six files. They check the *mechanisms* and the identities, not physics numbers:
+The authoritative test count comes from pytest (the per-file table below is historical). Tests check mechanisms and identities, not paper-specific physics numbers:
 
 ```bash
 cd ~/.pi/agent/skills/kp-transport && python3 -m pytest tests -q     # ~3 min
@@ -20,11 +20,11 @@ cd ~/.pi/agent/skills/kp-transport && python3 -m pytest tests -q     # ~3 min
 `test_generality.py` and `test_previews.py` are the slow ones (~60 s each); they build
 L=8..200 devices in `tmp_path` and run the scripts as subprocesses, exactly as a user would.
 
-`test_iteration.py` covers the agent-driven correction archive: proposal-before-outcome pairing,
-round/no-progress limits, immutable evidence hashes, final-stop checks including report gates,
-paper comparison required for a tolerance stop, unfinished-session rendering, changed-file
-fingerprints, next-action routing, and report F1/F2 compatibility. The current authoritative
-suite count is the pytest result, not the historical table above.
+`test_assurance.py` covers versioned assurance policy, falsifiable diagnostics in isolated clones, rejection of production mutations and failed evidence promotion, plus independent-reference identity/hash/self-validation. These records remain process/reference evidence, never standalone physics admission.
+
+`test_iteration.py` covers the agent-driven correction archive: proposal-before-outcome pairing, round/no-progress limits, immutable evidence hashes, final-stop checks including report gates, paper comparison required for a tolerance stop, unfinished-session rendering, changed-file fingerprints, next-action routing, and report F1/F2 compatibility. The current authoritative suite count is the pytest result, not the historical per-file counts above.
+
+`test_run_control.py` verifies process-group timeout/worker cleanup, leases and crashed supervisors, failed-stage isolation, publication replay, immutable samples and real-ensemble restart. `test_uncertainty.py` verifies reproducible bootstrap intervals, heavy-tail diagnostics, repeated-sample Gaussian variance coverage, tied/boundary/grid peaks, and independent source recomputation.
 
 The rule they encode: a gate that cannot check something must say `INCOMPLETE`,
 never `PASS`. A helper that raises is a bug; a helper that silently returns True is worse.

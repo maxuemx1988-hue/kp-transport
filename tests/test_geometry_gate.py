@@ -155,4 +155,4 @@ def test_g3_a_rung_at_another_width_fails(tmp_path):
     _rungs(case, ["L40W32", "L80W64"])
     status, detail, _ = checks.g3(common.Ctx(str(case)))
     assert status == common.FAIL, detail
-    assert 'paper' in detail
+    assert ('paper' in detail or 'size rungs' in detail)

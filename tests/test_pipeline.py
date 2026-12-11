@@ -17,7 +17,8 @@ from init import scaffold
 def routed(tmp_path,monkeypatch):
     ctx=scaffold(tmp_path/'case')
     task=json.loads(ctx.spec('task.json').read_text())
-    task.update(status='ready',model_routing={'required':True,'pdf_required':False})
+    task.update(status='ready',model_routing={'required':True,'pdf_required':False},study=None)
+    task['assurance'].update(runtime=False,records=False,statistics=False)
     jdump(ctx.spec('task.json'),task)
     monkeypatch.setattr(P,'private_dir',lambda _:tmp_path/'private')
     (tmp_path/'private').mkdir()
@@ -31,6 +32,15 @@ def routed(tmp_path,monkeypatch):
                  'plan':'compile the stated model','checks':'Hermiticity and independent limits'}),'fallback_active':False}
     monkeypatch.setattr(M,'call_model',call)
     return ctx
+
+
+def test_unapproved_register_cannot_generate_or_freeze_inputs(routed):
+    import register
+    before=routed.spec('model.yaml').read_bytes()
+    with pytest.raises(ValueError,match='approved stages'):
+        register.register(routed)
+    assert routed.spec('model.yaml').read_bytes()==before
+    assert ledger.first(routed,'anchors') is None
 
 
 def test_decision_accepts_a_single_json_block_and_structured_checklists():
@@ -94,13 +104,15 @@ def test_run_uses_only_trusted_commands_and_records_outputs(routed,monkeypatch):
     assert P.gate(ctx)[0]=='FAIL'
 
 
-def test_real_scripts_close_the_routed_derivation_flow(routed):
+@pytest.mark.parametrize('runtime',[False,True])
+def test_real_scripts_close_the_routed_derivation_flow(routed,runtime):
     from test_task_contract import ready
     ctx = routed
     ready(ctx, 'derivation')
     task = json.loads(ctx.spec('task.json').read_text())
     task['model_routing'] = {'required': True, 'pdf_required': False}
     task['deliverables'] = []
+    task['assurance'].update(runtime=runtime,records=runtime)
     jdump(ctx.spec('task.json'), task)
     sp = yaml.safe_load(ctx.spec('model.yaml').read_text())
     sp['targets']['wire']['enabled'] = False

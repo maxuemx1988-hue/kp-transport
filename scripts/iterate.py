@@ -102,7 +102,17 @@ def _store(ctx, label, data):
     return {"path": str(path.relative_to(ctx.root)), "sha256": sha_file(path)}
 
 
-def run_command(ctx, argv, timeout=60):
+def _tree_hashes(root, folders=('spec','build','results','reports','figures')):
+    found={}
+    for folder in folders:
+        base=Path(root)/folder
+        if not base.exists():continue
+        for path in sorted(base.rglob('*')):
+            if path.is_file():found[str(path.relative_to(root))]=sha_file(path)
+    return found
+
+
+def run_command(ctx, argv, timeout=60, diagnostic=None):
     st = _active(ctx)
     if not st["pending"]:
         raise ValueError("begin a round before running a command")
@@ -118,34 +128,72 @@ def run_command(ctx, argv, timeout=60):
         raise ValueError("session command-time budget exhausted")
     timeout = min(timeout, 3600 - used)
     import pipeline
+    import assurance
+    diagnostic = assurance.enabled(ctx, 'diagnostics') if diagnostic is None else diagnostic
+    execution_root = ctx.root
+    diagnostic_ref = {}
+    if not diagnostic and st['pending'].get('diagnostic_schema'):
+        if not any(e['kind']=='iteration_assessment' and e.get('begin_n')==st['pending']['n'] for e in events(ctx)):
+            raise ValueError('review the captured diagnostic assessment before production verification')
+    if diagnostic:
+        if not st['pending'].get('diagnostic_schema'):
+            raise ValueError('register a structured diagnostic plan before diagnostic execution')
+        for item in st['pending']['diagnostic_inputs']:
+            source=ctx.root/item['path']
+            snapshot=ctx.root/item['snapshot']['path']
+            same=source.is_file() and (sha_file(source)==item['sha256'] or
+                item['path']=='reports/ledger.jsonl' and source.read_bytes().startswith(snapshot.read_bytes()))
+            if not same:
+                raise ValueError('diagnostic inputs changed since proposal; register a new diagnosis')
+        import uuid
+        execution_root = ctx.runs_dir / 'diagnostics' / ('diagnostic-' + uuid.uuid4().hex)
+        execution_root.mkdir(parents=True)
+        for folder in ('spec', 'build', 'results', 'sources', 'reports'):
+            if (ctx.root / folder).exists():
+                shutil.copytree(ctx.root / folder, execution_root / folder)
+        diagnostic_ref = {'diagnostic_only': True, 'execution_root':str(execution_root.relative_to(ctx.root)),
+                          'input_snapshot': st['pending']['diagnostic_inputs']}
+    production_before = _tree_hashes(ctx.root) if diagnostic else {}
     before_outputs = {name: sha_file(ctx.root / name) for name in pipeline.OUTPUTS.values()
                       if (ctx.root / name).is_file()}
     t0 = time.monotonic()
     timed_out = False
+    execution_receipt={}
     try:
         execution_env = dict(os.environ, KP_ITERATION_BEGIN=str(st['pending']['n']))
-        proc = subprocess.Popen(argv, cwd=ctx.root, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, start_new_session=True, env=execution_env)
-        try:
-            stdout, stderr = proc.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            os.killpg(proc.pid, signal.SIGKILL)
-            stdout, stderr = proc.communicate()
-        code = proc.returncode
+        if diagnostic:
+            execution_env.update(KP_DIAGNOSTIC_ONLY='1', KP_ROOT=str(execution_root),
+                                 KP_PRODUCTION_ROOT=str(ctx.root))
+        import run_control
+        with run_control.lease(ctx.root,'iteration-command') as fd:
+            captured=run_control.supervised(ctx.root,argv,cwd=execution_root,env=execution_env,
+                                            timeout=timeout,lease_fd=fd)
+        stdout,stderr=captured['stdout'].encode(),captured['stderr'].encode()
+        code,timed_out=captured['returncode'],captured['timed_out']
+        execution_receipt={'execution_receipt':captured['receipt'],
+                           'execution_receipt_sha256':captured['receipt_sha256'],
+                           'process_state':captured['state']}
     except OSError as exc:
         stdout, stderr, code = b"", str(exc).encode(), 127
     changed_outputs = {name: sha_file(ctx.root / name) for name in pipeline.OUTPUTS.values()
                        if (ctx.root / name).is_file()
                        and before_outputs.get(name) != sha_file(ctx.root / name)}
-    record = {"source_hash": sha_obj(_sources(ctx)), "outputs": changed_outputs,
-              "argv": argv, "cwd": str(ctx.root), "timeout_s": timeout,
+    if diagnostic:
+        production_after = _tree_hashes(ctx.root)
+        diagnostic_ref['production_mutations'] = {
+            name:{'before':production_before.get(name),'after':production_after.get(name)}
+            for name in sorted(set(production_before)|set(production_after))
+            if production_before.get(name)!=production_after.get(name)}
+        diagnostic_ref['output_hashes'] = {str(p.relative_to(execution_root)):sha_file(p)
+            for p in execution_root.rglob('*') if p.is_file() and p.parts[-1] != 'ledger.jsonl'}
+    record = {**execution_receipt, **diagnostic_ref, "source_hash": sha_obj(_sources(ctx)), "outputs": changed_outputs,
+              "argv": argv, "cwd": str(execution_root), "timeout_s": timeout,
               "elapsed_s": time.monotonic() - t0, "returncode": code,
               "timed_out": timed_out, "stdout": stdout.decode("utf-8", "replace"),
               "stderr": stderr.decode("utf-8", "replace")}
     ref = _store(ctx, "command", record)
     return ledger.append(ctx, "iteration_command", {"begin_n": st["pending"]["n"],
-        "artifact": ref, **{k: record[k] for k in ("argv", "returncode", "timed_out", "elapsed_s", "source_hash", "outputs")},
+        "artifact": ref, **execution_receipt, **diagnostic_ref, **{k: record[k] for k in ("argv", "returncode", "timed_out", "elapsed_s", "source_hash", "outputs")},
 
         "audit": _audit(ctx)})
 
@@ -277,11 +325,17 @@ def auto(ctx, config_path=None, work_root=None):
                 "outcome": e.get("outcome"), "reason": e.get("reason"),
                 "note": e.get("note")}
                for e in events(ctx) if e["kind"] in {"iteration_begin", "iteration_end", "iteration_stop"}]
+    import assurance
+    if assurance.enabled(ctx, 'diagnostics'):
+        diagnostic_protocol = (' Include diagnostic={schema:1,symptom,affected_gate,experiment,limitations,'
+            'hypotheses:[{id,cause,predicted_observation}, ...]} with at least two competing causes.')
+    else:
+        diagnostic_protocol = ''
     messages = [{"role": "system", "content": (
         "You are kp-transport RSI diagnostician. Return one concise JSON object with "
         "fields problem,hypothesis,expected_effect,discriminator,scope,rollback,evidence. "
         "Propose a falsifiable diagnosis/experiment, never execute code or change scientific commitments. "
-        "Do not reveal secrets or hidden reasoning. Follow this protocol:\\n" + protocol)},
+        "Do not reveal secrets or hidden reasoning. " + diagnostic_protocol + " Follow this protocol:\\n" + protocol)},
         {"role": "user", "content": json.dumps({"case": str(ctx.root), "audit": audit,
             "blockers": result.get("blockers", []), "history": history,
             "evidence_refs": evidence, "evidence": evidence_payload,
@@ -303,6 +357,8 @@ def auto(ctx, config_path=None, work_root=None):
         if not isinstance(proposal, dict) or any(not isinstance(proposal.get(k), str)
                                                or not proposal[k].strip() for k in fields):
             raise ValueError('incomplete iteration proposal')
+        if assurance.enabled(ctx, 'diagnostics'):
+            __import__('diagnostics').validate_plan(proposal.get('diagnostic'))
     try:
         response = model_call.call_model(messages, config, model_state,
                                          response_validator=validate_proposal)
@@ -358,6 +414,14 @@ def begin(ctx, note_path):
     note = _load_note(note_path, ("problem", "hypothesis", "expected_effect", "discriminator", "scope", "rollback"))
     if not isinstance(note.get("evidence"), list) or not note["evidence"]:
         raise ValueError("proposal requires evidence references")
+    import assurance, diagnostics
+    diagnostic_fields = {}
+    if assurance.enabled(ctx, 'diagnostics') or note.get('diagnostic'):
+        diagnostics.validate_plan(note.get('diagnostic'))
+        diagnostic_inputs = diagnostics.inputs(ctx, note['evidence'])
+        for index, ref in enumerate(diagnostic_inputs):
+            ref['snapshot'] = _evidence(ctx, ctx.root/ref['path'], f'input-{index}')
+        diagnostic_fields = {'diagnostic_schema':1, 'diagnostic_inputs':diagnostic_inputs}
     signature = sha_obj({k: note[k] for k in ("problem", "hypothesis", "discriminator", "evidence")})
     evidence_hashes = {}
     for ref in note["evidence"]:
@@ -372,7 +436,7 @@ def begin(ctx, note_path):
         if prior["kind"] == "iteration_begin" and prior.get("signature") == signature and prior.get("source_hash") == source_hash:
             raise ValueError("duplicate attempt: same hypothesis/evidence/source; add genuinely new evidence or stop")
     baseline = _store(ctx, "baseline", _sources(ctx))
-    return ledger.append(ctx, "iteration_begin", {"round": len(st["begins"]) + 1,
+    return ledger.append(ctx, "iteration_begin", {**diagnostic_fields, "round": len(st["begins"]) + 1,
         "signature": signature, "source_hash": source_hash, "baseline": baseline,
         "note": note, "artifact": _evidence(ctx, note_path, "proposal"),
         "fingerprints": _fingerprints(ctx), "audit": _audit(ctx)})
@@ -388,6 +452,9 @@ def end(ctx, note_path, diff_path=None, log_path=None, outcome="no_progress"):
     runs = [e for e in events(ctx) if e["kind"] == "iteration_command"
             and e["begin_n"] == st["pending"]["n"]]
     strict = st["start"].get("schema", 1) >= 2
+    if st['pending'].get('diagnostic_schema') and not any(
+            e['kind']=='iteration_assessment' and e.get('begin_n')==st['pending']['n'] for e in events(ctx)):
+        raise ValueError('structured diagnostic round requires a reviewed assessment before end')
     if strict and not runs:
         raise ValueError("run a machine-captured command before ending the round")
     if strict and outcome == "improved" and not any(
@@ -461,6 +528,8 @@ def verify(ctx):
             path = (ctx.root / ref["path"]).resolve()
             if ctx.root not in path.parents or not path.is_file() or sha_file(path) != ref["sha256"]:
                 raise ValueError(f"iteration evidence missing or changed: {ref['path']}")
+        if e.get("execution_receipt"):
+            __import__("run_control").verify_receipt(ctx.root,e["execution_receipt"],e["execution_receipt_sha256"])
         if e["kind"] == "iteration_end" and e.get("evidence_mode") == "machine_captured":
             begin = by_n.get(e["begin_n"])
             if not begin or begin["kind"] != "iteration_begin":
@@ -477,7 +546,21 @@ def verify(ctx):
                     now.get(name, "").splitlines(True), fromfile="a/" + name, tofile="b/" + name))
             if jload(ctx.root / e["diff"]["path"])["patch"] != "".join(expected):
                 raise ValueError("archived diff does not match before/after sources")
+    import diagnostics
+    diagnostics.verify(ctx, es)
     return True
+
+
+def assessment(ctx, note_path):
+    st = _active(ctx)
+    if not st['pending']:
+        raise ValueError('no pending diagnostic round')
+    import diagnostics
+    note = jload(note_path)
+    note['input_snapshot'] = st['pending'].get('diagnostic_inputs', [])
+    note = diagnostics.assess(ctx, st['pending'], [e for e in events(ctx) if e['kind']=='iteration_command'], note)
+    return ledger.append(ctx,'iteration_assessment',{'begin_n':st['pending']['n'],'note':note,
+                         'artifact':_evidence(ctx,note_path,'assessment'),'audit':_audit(ctx)})
 
 
 def render(ctx, num):
@@ -530,7 +613,12 @@ def main(argv=None):
     p.add_argument("--work-root", default=None, help="private model session directory outside the CASE")
     p = sub.add_parser("run")
     p.add_argument("--timeout", type=float, default=60)
+    p.add_argument('--diagnostic', action='store_true', default=None)
+    p.add_argument('--verification', action='store_false', dest='diagnostic', default=None,
+                   help='reviewed post-diagnostic repair/verification in the original CASE')
     p.add_argument("argv", nargs=argparse.REMAINDER)
+    p = sub.add_parser('assess')
+    p.add_argument('--note', required=True)
     p = sub.add_parser("begin")
     p.add_argument("--note", required=True)
     p = sub.add_parser("end")
@@ -552,9 +640,11 @@ def main(argv=None):
             result = auto(ctx, config_path=a.config, work_root=a.work_root)
         elif a.cmd == "run":
             argv = a.argv[1:] if a.argv[:1] == ["--"] else a.argv
-            result = run_command(ctx, argv, a.timeout)
+            result = run_command(ctx, argv, a.timeout, a.diagnostic)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0 if result["returncode"] == 0 else 1
+        elif a.cmd == 'assess':
+            result = assessment(ctx, a.note)
         elif a.cmd == "begin":
             result = begin(ctx, a.note)
         elif a.cmd == "end":

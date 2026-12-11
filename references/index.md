@@ -17,7 +17,9 @@ SKILL.md 是流程；这里的文件是"为什么"和"细节"。不用一次读�
 | `09-ledger.md` | 哈希链、事件种类、R4–R8 的机械实现、reset 纪律 |
 | `10-faq-troubleshooting.md` | 症状 → 原因 → 怎么证实（先怀疑模型与自己） |
 | `11-auto-iteration.md` | agent 自动纠错循环、停止条件、CASE 迭代档案和报告接口 |
-| `12-task-acceptance-provenance.md` | 任务契约、入口/最终验收、schema-2 逐数字出处与历史兼容 |
+| `12-task-acceptance-provenance.md` | 任务契约、入口/最终验收、schema-2 逐数字出处、v2.8 Var(G) 目标/网页输入回执与历史兼容 |
+| `15-ucf-platform-objective.md` | v2.8 目标分离、物理形状设计、独立选窗确认、Ohmic 扩散诊断、Var(G) 门禁、网页获取回执及限制 |
+| `14-assurance-runtime-statistics.md` | Mira 五项改进：结构化诊断、reference 独立性、进程/发布恢复、不可变样本、bootstrap 与峰位网格限制 |
 
 ## 给专家看的页面
 

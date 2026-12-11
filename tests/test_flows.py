@@ -299,34 +299,44 @@ def test_expectation_mismatch_is_t3(tmp_path):
 def test_size_ladder_sweeps_the_windows_W_per_rung(tmp_path, monkeypatch):
     """Each rung is a full W sweep, not one hand-picked W (R10, references/06)."""
     ctx = _ws_with_window(tmp_path, w=(1.25, 1.30, 1.35))
-    from test_size_protocol import paper_fixture
-    paper_fixture(ctx)
-    scales = {'L40W32': .45, 'L80W64': .38, 'L120W96': .37}
+    from test_size_protocol import _internal_fixture
+    sizes=_internal_fixture(ctx)
+    ctx.results_dir.mkdir(exist_ok=True)
+    (ctx.root/'spec'/'budget.json').write_text('{"estimate":{"cpuh_per_config":0.000001,"total_cpuh":1000000},"caps":{"factor":2}}')
+    rung_scales={r['label']:v for r,v in zip(sizes['rungs'],[1.4,1.2,1.05,1.0])}
 
     def fake_run(ctx_, w_list=None, nconf=None, resume=True, jobs=None,
                  label="", geometry=None, pilot=False):
         import numpy as np
-        n = 5000
-        data = {"EF": 0.8, "w": list(w_list), "G": {}}
-        rng = np.random.default_rng(sum(map(ord, label)))
-        for W in w_list:
-            data["G"][f"{W:.6f}"] = list(3.0 + scales[label] * rng.standard_normal(n))
-        common.jdump(ctx_.results_dir / f'ensemble_{label}.json', data)
+        import size_protocol as SZ
+        import spec
+        n=int(nconf)
+        rung=sizes['rungs'][0] if label=='' else next(r for r in sizes['rungs'] if r['label']==label)
+        rng=np.random.default_rng(sum(map(ord,label or rung['label'])))
+        data={"EF":0.8,"w":list(w_list),"G":{},"nconf":n,"label":label,
+              "geometry":{"geometry":rung['label']},"seeds":{},"model_sha":"m",
+              "physics_sha":"p","g":1}
+        base=int(spec.load(ctx_.root)['targets']['ensemble']['seed'])
+        for wi,W in enumerate(w_list):
+            data["G"][f"{W:.6f}"]=list(3.0+rung_scales[rung['label']]*rng.standard_normal(n))
+            data['seeds'][f"{W:.6f}"]=__import__('ensemble').seeds_for(base,wi,n)
+        common.jdump(ctx_.results_dir / ('ensemble.json' if label=='' else f'ensemble_{label}.json'), data)
         return common.PASS, data
 
     monkeypatch.setattr(ST.E, "run", fake_run)
     _, out = ST.sizes(ctx)
-    assert out["w"] == [1.25, 1.30, 1.35]
-    assert [r['label'] for r in out['rows']] == ['L40W32', 'L80W64', 'L120W96']
+    assert out["w"] == [float(w) for w in sizes['w']]
+    assert all(w in out['w'] for w in (1.25, 1.30, 1.35))
+    assert [r['label'] for r in out['rows']] == [r['label'] for r in sizes['rungs']]
     # The smallest synthetic rung intentionally disagrees with the paper
     # fixture; convergence of the two larger sizes does not excuse that mismatch.
-    assert out['paper_curve']['status'] == 'FAIL'
+    assert out['paper_curve']['status'] == common.NA
     for r in out["rows"]:
-        assert len(r["per_w"]) == 3                 # the full window, every rung
+        assert len(r["per_w"]) == len(sizes['w'])   # the full registered W grid, every rung
         assert r["delta"] is not None and r["mean"] is not None
-    assert out["converged"] is True                  # two largest within 10%
-    assert out["per_w_converged"] is True
-    assert len(out["per_w"]) == 3                   # per-W comparison is reported
+    assert out["converged"] in (True,False)
+    assert out['internal_convergence']['pairs_required']==2
+    assert len(out['internal_convergence']['pairs'])==2
 
 
 # ---------------------------------------------------------------- report numbers

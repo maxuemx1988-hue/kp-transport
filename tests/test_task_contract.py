@@ -12,9 +12,29 @@ import ledger
 from common import jdump
 
 
+def configure_size_protocol(ctx):
+    from size_protocol import make_internal_rungs
+    sp = yaml.safe_load(ctx.spec('model.yaml').read_text())
+    factors = [1.0, 1.25, 1.5, 2.0]
+    sizes = {'schema': 3, 'protocol': 'internal_fixed_aspect',
+             'scale_factors': factors, 'aspect_tolerance_rel': .02,
+             'block_period_cells': 1, 'bootstrap': 2000, 'bootstrap_seed': 8142026,
+             'w': list(map(float, sp['targets'].get('w_grid', []))), 'window': [.3], 'paper_source_claim': None,
+             'paper_rungs': [], 'paper_curves': []}
+    sizes['rungs'] = make_internal_rungs(sp, factors)
+    jdump(ctx.spec('sizes.json'), sizes)
+    budget=json.loads(ctx.spec('budget.json').read_text())
+    budget['estimate']['total_cpuh']=10000
+    jdump(ctx.spec('budget.json'),budget)
+    return sizes
+
+
 def ready(ctx, mode='solver_validation'):
     sp = yaml.safe_load(ctx.spec('model.yaml').read_text())
+    if mode in ('conductance_curve', 'ucf'):
+        configure_size_protocol(ctx)
     task = {'schema': 1, 'status': 'ready', 'mode': mode,
+            'assurance': {'schema':1,'diagnostics':True,'references':True},
             'request': 'Validate this model and solver', 'objective': 'Check clean transport',
             'scope_basis': 'Initial solver validation only, not a UCF claim',
             'coverage': [{'id': 'main', 'conditions': [
@@ -125,10 +145,7 @@ def test_paper_ucf_anchor_requires_the_comparison_and_flatness_gate(tmp_path):
         'value': '0.39'}]})
     jdump(ctx.spec('plateau.json'), {'items': [{'id': 'w', 'geometry': 'L40W32',
         'w': [0.3], 'expect': {'delta_G': 0.39}, 'tolerance': {'rel': 0.3}, 'basis': 'fig'}]})
-    sizes = json.loads(ctx.spec('sizes.json').read_text())
-    sizes['rungs'] = []
-    sizes.pop('paper', None)
-    jdump(ctx.spec('sizes.json'), sizes)
+    configure_size_protocol(ctx)
     register.register(ctx)
     codes = set(T.MODE_GATES['conductance_curve'] + T.OUTPUT_GATES + ['P5'])
     rows = [{'code': c, 'status': 'PASS'} for c in codes]
@@ -140,6 +157,8 @@ def test_paper_ucf_anchor_requires_the_comparison_and_flatness_gate(tmp_path):
         p = ctx.root / name
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text('{}')
+    for code in ('G3', 'T4'):
+        rows.append({'code':code,'status':'PASS'})
     rows += [{'code': c, 'status': 'PASS'} for c in ('A1', 'A2', 'A3', 'A4', 'T1', 'B4', 'K3')]
     assert T.completion(ctx, {'gates': rows})[0]
     # A vacuous NA on the paper anchor must not count as satisfied.
@@ -212,6 +231,16 @@ def test_budget_preflight_includes_already_spent_work(tmp_path):
     assert result['spent_hours'] == .75
 
 
+def test_failed_regime_invocation_is_charged_to_the_same_compute_budget(tmp_path,monkeypatch):
+    import run_control
+    ctx=scaffold(tmp_path)
+    task=json.loads(ctx.spec('task.json').read_text());task.update(status='ready',model_routing={'required':False});jdump(ctx.spec('task.json'),task)
+    monkeypatch.setattr(run_control,'verify_receipt',lambda *args:{'elapsed_s':120.})
+    ledger.append(ctx,'model_execution',{'phase':'regime','returncode':1,
+        'execution_receipt':'runs/executions/test/receipt.json','execution_receipt_sha256':'test'})
+    assert ledger.ensemble_wall_s(ctx)==120.
+
+
 def test_legacy_budget_checkpoints_do_not_double_count(tmp_path):
     ctx = scaffold(tmp_path)
     ledger.append(ctx, 'ensemble', {'file': 'results/ensemble.json', 'wall_s': 10, 'n_new': 2})
@@ -243,8 +272,16 @@ def test_project_sibling_deferral_resolves_without_parent_traversal(tmp_path):
 
 def test_measuring_task_must_declare_its_physics_inputs(tmp_path):
     ctx = scaffold(tmp_path)
-    jdump(ctx.spec('task.json'), ready(ctx, 'conductance_curve'))
-    assert not any('measuring task' in e for e in T.validate(ctx))  # the template declares all five
+    task = ready(ctx, 'conductance_curve')
+    from size_protocol import make_internal_rungs, block_period
+    sizes = {'schema': 3, 'protocol': 'internal_fixed_aspect', 'scale_factors': [1,1.25,1.5,2],
+             'aspect_tolerance_rel': .02, 'block_period_cells': 1, 'bootstrap': 2000,
+             'bootstrap_seed': 8142026, 'w': [0.0,0.3,0.6], 'window': [0.3],
+             'paper_source_claim': None, 'paper_rungs': [], 'paper_curves': []}
+    sizes['rungs'] = make_internal_rungs(yaml.safe_load(ctx.spec('model.yaml').read_text()))
+    jdump(ctx.spec('sizes.json'), sizes)
+    jdump(ctx.spec('task.json'), task)
+    assert not any('measuring task' in e for e in T.validate(ctx))
     sp = yaml.safe_load(ctx.spec('model.yaml').read_text())
     del sp['targets']['leads']
     ctx.spec('model.yaml').write_text(yaml.safe_dump(sp))
@@ -268,10 +305,7 @@ def test_numeric_plateau_expectation_forces_flatness_without_a_paper_anchor(tmp_
     jdump(ctx.spec('plateau.json'), {'items': [{'id': 'w', 'geometry': 'L40W32',
         'w': [0.3], 'expect': {'delta_G': 0.3651}, 'tolerance': {'rel': 0.3},
         'basis': 'registered before the sweep'}]})
-    sizes = json.loads(ctx.spec('sizes.json').read_text())
-    sizes['rungs'] = []
-    sizes.pop('paper', None)
-    jdump(ctx.spec('sizes.json'), sizes)
+    configure_size_protocol(ctx)
     register.register(ctx)
     codes = set(T.MODE_GATES['conductance_curve'] + T.OUTPUT_GATES + ['P5'])
     rows = [{'code': c, 'status': 'PASS'} for c in codes]
@@ -311,7 +345,7 @@ def test_coverage_mismatch_and_ucf_missing_sizes_are_refused(tmp_path):
     jdump(ctx.spec('sizes.json'), {'rungs': []})
     errors = T.validate(ctx)
     assert any('differs' in e for e in errors)
-    assert any('>=3' in e for e in errors)
+    assert any('>=4' in e for e in errors)
 
 
 def test_legacy_not_silently_assigned_and_missing_outputs_block(tmp_path):

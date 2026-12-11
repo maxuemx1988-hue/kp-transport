@@ -1,7 +1,20 @@
 {
-  "_comment": "No default size ladder. Extract the complete paper size series (named axes, unit cells, verbatim quote and locator) into extracted.json, then run size_protocol.py --root CASE --claim CLAIM before registration. All physical aspect ratios must stay fixed; add same-size numerical paper_curves with source hashes and preregistered uncertainty. Missing paper sizes or curves is INCOMPLETE, not an invented ladder.",
-  "source_claim": null,
+  "_comment": "Automatic preregistration creates a fixed-aspect candidate schedule with factors 1,1.25,1.5,2,2.5,3,4. Run the first four; if not converged, extend through already-registered candidates until convergence, budget exhaustion or maximum factor. All spatial axes scale together. Paper curves are separate evidence.",
+  "schema": 3,
+  "protocol": null,
+  "scale_factors": [1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0],
+  "initial_rungs": 4,
+  "max_rungs": 7,
+  "max_scale_factor": 4.0,
+  "extension_policy": {"kind": "predeclared_geometric", "factors": [2.5, 3.0, 4.0], "continue_until": "two_largest_adjacent_pairs_pass_or_max_scale_or_budget"},
+  "aspect_tolerance_rel": 0.02,
+  "block_period_cells": 1,
   "rungs": [],
   "w": [],
+  "window": [],
+  "bootstrap": 2000,
+  "bootstrap_seed": 8142026,
+  "paper_source_claim": null,
+  "paper_rungs": [],
   "paper_curves": []
 }

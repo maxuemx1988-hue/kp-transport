@@ -12,8 +12,9 @@ proposal, never automatically executed.
 
 ## Full-flow model decision entrypoint
 
-The host model is an executor/verifier, not the configured decision model. All main
-phases use model 1 from the shared key file through pipeline.py. The numerical
+For new CASEs, `assurance: {schema: 1, diagnostics: true, references: true}` enables the structured RSI and reference-provenance contracts. Diagnostic commands run in a CASE clone under `runs/diagnostics`; their results cannot be sealed as production evidence. New independent-backend gates require source-hashed implementation identities and reference self-validation. Legacy CASEs are not retroactively stamped.
+
+The current fallback self-iteration uses an independent configured model state. All main phases use model 1 from the shared key file through pipeline.py. The numerical
 scripts still perform the actual solves; the model interprets source evidence,
 proposes modeling/spec/code choices, authorizes phases and interprets results.
 
@@ -145,8 +146,9 @@ Verify transcription against the image before promoting quotes/values to
 `spec/extracted.json`; model output alone does not establish a verified citation.
 Never put API keys in multimodal messages or OCR artifacts.
 
-## Automatic orchestration entrypoint
+## Reference evidence and independence
 
+Reference records are assurance evidence, not a second truth source. New tasks may enable the versioned `assurance.references` contract. Record class, scope, assumptions, limitations, shared components, source/code hashes, and self-validation method/residual. Supported classes are analytic limits, independently implemented solvers/discretizations, internal identities, source-backed numerical paper data, and qualitative figure evidence. Only two executable implementations with distinct entrypoints and source hashes can satisfy an independent-solver gate. Internal identities and qualitative plots do not satisfy independent backend validation or quantitative paper agreement. Validate the reference itself before using it as an oracle; failed, missing or out-of-domain reference evidence cannot condemn the primary solver. Historical CASEs remain unchanged and are not retroactively stamped. Implementation details live in `scripts/reference_evidence.py` and its tests.
 Use `python3 scripts/audit.py --root CASE --auto` (equivalently `iterate.py --root
 CASE auto`) at CASE entry and after each failed audit. This command runs `enter`,
 starts/resumes only an eligible session, and when reached blockers exist requests

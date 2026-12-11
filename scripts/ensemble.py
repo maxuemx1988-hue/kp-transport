@@ -67,7 +67,16 @@ def budget_check(blocks, spec, n_w, nconf, per_config_s) -> dict:
             "verdict": FAIL if reasons else PASS, "reasons": reasons}
 
 
-def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry=None,
+def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry=None, pilot=False):
+    import assurance, run_control
+    if assurance.enabled(ctx,'records'):
+        import hashlib
+        with run_control.lease(ctx.root,'ensemble-'+hashlib.sha256(label.encode()).hexdigest()[:16]):
+            return _run(ctx,w_list,nconf,resume,jobs,label,geometry,pilot)
+    return _run(ctx,w_list,nconf,resume,jobs,label,geometry,pilot)
+
+
+def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry=None,
         pilot=False):
     sp = S.load(ctx.root)
     model = __import__("model").Model.load(ctx.root)
@@ -131,7 +140,23 @@ def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry
                 "solver": {"backend": backend, "eta": eta},
                 "code_sha": __import__("common").code_sha(),
                 "physics_sha": __import__("common").physics_sha(),
+                "hamiltonian_sha": model.data['sha256'],
+                "disorder_protocol_sha": __import__('common').sha_obj(dis),
                 "model_sha": sha_file(ctx.build_dir / "model.json")}
+    import assurance
+    store=None
+    expected_seeds=[seeds_for(seed_base,wi,nconf) for wi in range(len(w_grid))]
+    if assurance.enabled(ctx,'records') and not pilot:
+        import ensemble_records
+        identity={'EF':EF,'g':g,'label':label,'model_sha':sha_file(ctx.build_dir/'model.json'),
+                  'physics_sha':__import__('common').physics_sha(),'geometry':geo.to_json(),
+                  'solver':{'backend':backend,'eta':eta},'seed_base':seed_base,
+                  'w':w_grid,'nconf':nconf,'disorder':disorder_cfg}
+        data.update({name:identity[name] for name in ('EF','g','label','model_sha','physics_sha','geometry','solver','seed_base')})
+        store=ensemble_records.create(ctx,identity)
+        cached=store.load(expected_seeds)
+        # Never import mutable legacy G values into new immutable evidence.
+        data['G']={f'{w:.6f}':[cached.get((wi,ci)) for ci in range(nconf)] for wi,w in enumerate(w_grid)}
     tasks = []
     for wi, W in enumerate(w_grid):
         key = f"{W:.6f}"
@@ -157,14 +182,20 @@ def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry
             return g * float(transmit(blocks, EF, disorder=fn))
 
         n_jobs = jobs or min(8, len(tasks))
-        vals = Parallel(n_jobs=n_jobs, verbose=0)(delayed(one)(W, sd) for _, W, _, sd in tasks)
-        for (_, W, ci, _), v in zip(tasks, vals):
-            data["G"][f"{W:.6f}"][ci] = v
+        batch_size = min(32,len(tasks)) if store else len(tasks)
+        for offset in range(0,len(tasks),batch_size):
+            batch=tasks[offset:offset+batch_size]
+            vals=Parallel(n_jobs=n_jobs,verbose=0)(delayed(one)(W,sd) for _,W,_,sd in batch)
+            for (wi,W,ci,seed),value in zip(batch,vals):
+                if store:store.add(wi,ci,seed,value)
+                data['G'][f'{W:.6f}'][ci]=value
         run_wall_s = time.time() - t0
         data["wall_s"] = float(data.get("wall_s") or 0.0) + run_wall_s
         jdump(path, data)
     data["w"] = [float(x) for x in w_grid]
     data["nconf"] = nconf
+    if store:
+        data["record_receipt"]=store.receipt(expected_seeds)
     jdump(path, data)
 
     done = all(all(v is not None for v in data["G"][f"{W:.6f}"]) for W in w_grid)

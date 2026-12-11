@@ -79,7 +79,8 @@ def clean(ctx):
         # counts the degeneracy the spinor does not carry (1x1 band: g=2 for spin).
         # Keeping the two apart is what makes the ballistic identity meaningful: it
         # tests T = N_modes, and g cancels on both sides -- a wrong g cannot hide here,
-        # it shows up later as a wrong <G> and as a wrong delta G (~ sqrt(g)).
+        # it shows up later as a wrong <G> and delta G: deterministic G=g*T
+        # gives Var(G)=g^2 Var(T), while independent block variances add separately.
         T_model = rgf.transmission(blocks, E)
         T = g * T_model
         c1, cdev = count_for(blocks, model, E, nk)

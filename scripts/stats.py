@@ -60,14 +60,24 @@ def plateau(ctx, data=None):
     data = data or jload(ctx.results_dir / "ensemble.json")
     if data is None:
         raise SystemExit("results/ensemble.json is missing: run scripts/ensemble.py first")
+    import assurance
+    if assurance.enabled(ctx,'records'):
+        __import__('ensemble_records').verify(ctx,data)
     rows = per_w(data)
     by = {r["W"]: r for r in rows}
     want = [float(w) for w in item["w"]]
-    have = [by[w] for w in want if w in by and by[w].get("delta")]
+    have = [by[w] for w in want if w in by and by[w].get("delta") is not None]
     if len(have) < len(want):
         raise SystemExit(f"plateau window {want} has no ensemble rows in results/ensemble.json")
     deltas = np.array([r["delta"] for r in have])
     means = np.array([r["mean"] for r in have])
+    import study as study_policy
+    platform=study_policy.platform(ctx)
+    policy=study_policy.policy(ctx) or {}
+    acceptance=policy.get('acceptance') or {}
+    variances=np.array([r['var'] for r in have],dtype=float)
+    v_mean=float(variances.mean())
+    v_flat=float((variances.max()-variances.min())/v_mean) if v_mean>0 else float('inf')
     d_mean = float(deltas.mean())
     flat = float((deltas.max() - deltas.min()) / d_mean) if d_mean > 0 else float("inf")
     expect = ((item.get("expect") or {}).get("delta_G"))
@@ -81,6 +91,9 @@ def plateau(ctx, data=None):
         n_tot = (cl.get("rows") or [{}])[0].get("gN")
     upper = 0.5 * float(n_tot) if n_tot else float("inf")
     diffusive = bool(means.min() > 1.0 and means.max() < upper)
+    if platform:
+        regime_evidence=__import__('regime').evaluate(ctx,data,want)
+        diffusive=regime_evidence['status']==PASS
     n_min = int(th.get("nconf_min", 50))
     enough = all(r["n"] >= n_min for r in have)
     # The gate only asks "nconf >= n_min".  That is a floor, not a sample-size
@@ -100,14 +113,14 @@ def plateau(ctx, data=None):
         "nconf_recommended": int(np.ceil(1.0 + 1.0 / (2.0 * dg_target ** 2))),
     }
     verdicts = {
-        "flat": PASS if flat <= th.get("plateau_flat", 0.25) else FAIL,
+        "flat": PASS if (v_flat <= acceptance.get('variance_flat_rel',.25) if platform else flat <= th.get("plateau_flat", 0.25)) else FAIL,
         "diffusive": PASS if diffusive else NA,
         # The universal 2/(15 beta) is a diffusive, many-channel, quasi-1D value.
         # Outside that regime (here: min <G> not >> 1 and L/W < 2) it must not be
         # quoted as an expectation at all: a FAIL would read as a disagreement with
         # the paper when it is only the wrong formula for this geometry (R9/R10).
         "rmt": ((PASS if rel_err is not None and rel_err <= rel else FAIL)
-                if (expect is not None and diffusive) else NA),
+                if (expect is not None and diffusive and not platform) else NA),
         "nconf": PASS if enough else FAIL,
     }
     status = (FAIL if FAIL in verdicts.values()
@@ -116,6 +129,7 @@ def plateau(ctx, data=None):
            "definition": "delta_G.disorder_ensemble_fixed_EF",
            "per_w": rows, "window": want,
            "plateau": {"id": item.get("id"), "delta_mean": d_mean,
+                       "variance_mean":v_mean,"variance_spread_rel":v_flat,
                        "delta_spread_rel": flat, "mean_G_min": float(means.min()),
                        "definition": "delta_G.disorder_ensemble_fixed_EF",
                        "expect": expect, "rel_err": rel_err, "tolerance_rel": rel,
@@ -124,13 +138,45 @@ def plateau(ctx, data=None):
                        "basis": item.get("basis")},
            "dg_vs_g": [[float(r["mean"]), float(r["delta"])] for r in have],
            "sha_ensemble": sha_file(ctx.results_dir / "ensemble.json")}
+    import uncertainty
+    cfg=uncertainty.config(ctx)
+    if cfg is not None:
+        out['uncertainty']=uncertainty.summarize(data,cfg,want,expect)
+        if platform:
+            vci=out['uncertainty']['window']['variance_mean_interval']
+            half=(vci[1]-vci[0])/(2*v_mean) if v_mean>0 else float('inf')
+            limit=float(acceptance.get('max_variance_ci_rel',.2))
+            out['platform']={'objective':'ucf_platform','primary':'Var(G)',
+                'variance_mean':v_mean,'variance_mean_interval':vci,
+                'variance_spread_rel':v_flat,'variance_ci_relative_half_width':half,
+                'variance_flat_limit':float(acceptance.get('variance_flat_rel',.25)),
+                'variance_ci_limit':limit,
+                'acceptance':'PASS' if v_flat<=float(acceptance.get('variance_flat_rel',.25)) and vci[0]>0 and half<=limit and diffusive else 'FAIL',
+                'units':'(e^2/h)^2','delta_G_mean_of_sqrt_variance':d_mean,
+                'delta_G_units':'e^2/h','variance_is_not_square_of_mean_delta':True}
+        out['thresholds_sha']=sha_file(ctx.spec('thresholds.json'))
+        window_boot=out['uncertainty']['window']
+        dg_sem_rel=window_boot['delta_mean_bootstrap_sem']/d_mean if d_mean>0 else None
+        statistical.update(method=cfg['method'],confidence=cfg['confidence'],
+            dg_sem_rel=dg_sem_rel,sufficient=bool(dg_sem_rel is not None and dg_sem_rel<=dg_target),
+            nconf_recommended=None,
+            recommendation='precision diagnostic only; use a preregistered sampling rule or a new CASE',
+            gaussian_approximation=False)
+    if platform:
+        out['regime']=regime_evidence
+        out['window_selection']=__import__('window_selection').verify(ctx,data)
+        if out['window_selection']['status']!=PASS:
+            status=INCOMPLETE
+        elif (out.get('platform') or {}).get('acceptance')!='PASS':
+            status=FAIL if regime_evidence['status']!=INCOMPLETE else INCOMPLETE
+        out['plateau']['status']=status
     jdump(ctx.results_dir / "stats.json", out)
     ledger.append(ctx, "stats", {"file": "results/stats.json", "status": status,
                                  "delta_G": d_mean, "flatness": flat,
                                  "expect": expect, "rel_err": rel_err})
     ctx.log(f"stats: <dG>={d_mean:.4f} (expect {expect}), flat={flat:.3f}, "
             f"<G>min={means.min():.2f}, verdicts={verdicts}", tag="[stats] ")
-    if not statistical["sufficient"]:
+    if not statistical["sufficient"] and cfg is None:
         ctx.log(f"stats: note: Delta G has a {100 * dg_sem_rel:.1f}% statistical error "
                 f"(n={n_stat}); for {100 * dg_target:.1f}% register n >= "
                 f"{statistical['nconf_recommended']} (see spec/thresholds.json dg_sem_rel)",
@@ -165,93 +211,155 @@ def _window_avg(rows: list[dict], w_list: list[float]) -> dict:
         return {"mean": None, "delta": None, "delta_sem": None, "n": 0}
     deltas = np.array([r["delta"] for r in have], dtype=float)
     means = np.array([r["mean"] for r in have], dtype=float)
-    # SEM of the window mean: combine the per-W sample errors in quadrature.
-    sems = np.array([r["sem"] for r in have], dtype=float)
+    # SEM of delta, not the unrelated SEM of the conductance mean.
+    # This fallback is a Gaussian approximation; T4 uses raw-ensemble bootstrap.
+    sems = np.array([r["delta"] / np.sqrt(2 * max(r["n"] - 1, 1)) for r in have], dtype=float)
     return {"mean": float(means.mean()), "delta": float(deltas.mean()),
             "delta_sem": float(np.sqrt((sems ** 2).sum()) / len(have)),
             "n": int(min(r["n"] for r in have))}
 
 
 def sizes(ctx, nconf=None, jobs=None):
+    """Mandatory internal convergence; paper comparisons have an independent verdict."""
+    import size_protocol as protocol
     sp = S.load(ctx.root)
-    th = jload(ctx.spec("thresholds.json"), {})
-    sz = jload(ctx.spec("sizes.json"), {})
-    import size_protocol
-    errors = size_protocol.problems(ctx, sz)
+    sz = jload(ctx.spec('sizes.json'), {}) or {}
+    errors = protocol.problems(ctx, sz)
     if errors:
-        raise SystemExit('invalid paper size protocol: ' + '; '.join(errors))
-    rungs = sz.get('rungs') or []
-    if len(rungs) < 3:
-        raise SystemExit('paper must supply >=3 sizes for this convergence claim')
-    pl = _item(jload(ctx.spec("plateau.json"), {}))
-    # Each rung is a full W=plateau sweep (R10): a size-convergence statement is a
-    # statement about the plateau amplitude, so every rung must cover the same
-    # registered window, not a single hand-picked W.  sizes.json may override the
-    # list explicitly; otherwise the registered plateau window is used.
-    w_list = [float(w) for w in (sz.get("w") or pl.get("w") or [])]
-    if not w_list:
-        raise SystemExit("no W sweep: put 'w' in spec/sizes.json or a window in "
-                         "spec/plateau.json")
-    size_rel = float(th.get('size_rel', 0.10))
-    window = [float(w) for w in pl['w']]
-    if not all(any(abs(w - x) < 1e-9 for x in w_list) for w in window):
-        raise SystemExit('size sweep must contain every registered convergence-window W')
-    out_rows = []
+        raise SystemExit('invalid size protocol: ' + '; '.join(errors))
+    registered_n = int(sp['targets']['ensemble']['nconf'])
+    if nconf is not None and int(nconf) != registered_n:
+        raise SystemExit('--nconf cannot override registered ensemble.nconf for size convergence')
+    w_list, window = sz['w'], sz['window']
+    limit = float(jload(ctx.spec('thresholds.json'), {})['size_rel'])
     original = D.geometry_from_spec(sp)
-    for r in rungs:
-        geo = D.Geometry(r['label'], r['L'], r['W'], original.transverse_bc,
+    out_rows, datasets = [], []
+    internal_rungs = list(sz['rungs'])
+    initial_count = int(sz.get('initial_rungs', 4))
+    if initial_count < 4 or initial_count > len(internal_rungs):
+        raise SystemExit('registered initial_rungs must be between four and the schedule length')
+    internal_labels = {r['label'] for r in internal_rungs}
+    base_label = internal_rungs[0]['label']
+    processed = {}
+    def run_rung(rung, role='internal'):
+        geo = D.Geometry(rung['label'], rung['L'], rung['W'], original.transverse_bc,
                          original.dims, original.flux)
-        status, data = E.run(ctx, w_list=w_list, nconf=nconf, resume=True, jobs=jobs,
-                             label=r["label"], geometry=geo)
+        label = '' if rung['label'] == base_label else rung['label']
+        path = ctx.results_dir / ('ensemble.json' if label == '' else f"ensemble_{rung['label']}.json")
+        if label == '' and path.is_file():
+            prior = jload(path, {}) or {}
+            from consistency import dimensions
+            if (prior.get('label') != '' or dimensions(prior.get('geometry')) != dimensions(geo.to_json())
+                    or prior.get('nconf') != registered_n or [float(x) for x in prior.get('w', [])] != w_list):
+                raise SystemExit('base ensemble does not match the first internal size rung/grid/sample count')
+            if any(len(prior.get('G', {}).get(f'{w:.6f}', [])) != registered_n
+                   or any(v is None for v in prior.get('G', {}).get(f'{w:.6f}', [])) for w in w_list):
+                raise SystemExit('base ensemble is incomplete for the registered size grid')
+        run_status, data = E.run(ctx, w_list=w_list, nconf=registered_n, resume=True,
+                                 jobs=jobs, label=label, geometry=geo)
         rows = per_w(data)
-        by = {round(row["W"], 6): row for row in rows}
-        per_w_rows = [by[round(w, 6)] for w in w_list if round(w, 6) in by]
-        row = {"label": r["label"], "L": int(r["L"]), "W": r['W'],
-               "status": status, "n_w": len(w_list), "per_w": per_w_rows,
-               "geometry": geo.to_json(), "ensemble_file": f"results/ensemble_{r['label']}.json",
-               "ensemble_sha": sha_file(ctx.results_dir / f"ensemble_{r['label']}.json")}
+        row = {'label':rung['label'],'L':int(rung['L']),'W':rung['W'],
+               'role':role,'roles':[role],'scale_factor':rung.get('scale_factor'),
+               'aspect_rel_error':rung.get('aspect_rel_error'),
+               'status':run_status,'per_w':rows,'geometry':geo.to_json(),
+               'ensemble_file':str(path.relative_to(ctx.root)),'ensemble_sha':sha_file(path)}
         row.update(_window_avg(rows, window))
+        processed[rung['label']] = (row,data)
+        return row,data
+
+    # Run the frozen initial tranche. Extension geometries are already registered
+    # but execute only while the T4 criterion is unresolved and budget remains.
+    projection = protocol.budget_preflight(ctx, sz, remaining_only=True)
+    trial = None
+    adaptive_history = []
+    stop_reason = None
+    for rung in internal_rungs[:initial_count]:
+        row,data=run_rung(rung)
+        out_rows.append(row);datasets.append(data)
+        if len(datasets)>=4:
+            metric='variance_G' if __import__('study').platform(ctx) else 'delta_G'
+            if metric=='variance_G':
+                acc=(__import__('study').policy(ctx) or {}).get('acceptance') or {}
+                limit=float(acc.get('size_variance_rel',.1))
+                absolute=float(acc.get('size_variance_abs',.0001))
+            else:
+                limit=limit;absolute=float(jload(ctx.spec('thresholds.json'),{}).get('size_abs',0.0))
+            trial=protocol.convergence(datasets,sz,limit,
+                size_abs=absolute,metric=metric)
+            adaptive_history.append({'n_rungs':len(datasets),'status':trial['status'],
+                                     'largest':rung['label'],'converged':trial['converged']})
+            if trial['converged']:break
+    if trial is None:
+        metric='variance_G' if __import__('study').platform(ctx) else 'delta_G'
+        acc=(__import__('study').policy(ctx) or {}).get('acceptance') or {}
+        limit=float(acc.get('size_variance_rel',.1)) if metric=='variance_G' else limit
+        absolute=float(acc.get('size_variance_abs',.0001)) if metric=='variance_G' else float(jload(ctx.spec('thresholds.json'),{}).get('size_abs',0.0))
+        result=protocol.convergence(datasets,sz,limit,size_abs=absolute,metric=metric)
+    else: result=trial
+    if not result['converged']:
+        for rung in internal_rungs[len(datasets):]:
+            next_plan=dict(sz)
+            next_plan['rungs']=internal_rungs[:len(datasets)+1]
+            next_plan['paper_rungs']=[]
+            projection=protocol.budget_preflight(ctx,next_plan,remaining_only=True)
+            if projection['status']!=PASS:
+                stop_reason='budget_exhausted'
+                break
+            try:
+                row,data=run_rung(rung)
+            except SystemExit as exc:
+                if 'budget' not in str(exc).lower():
+                    raise
+                stop_reason='budget_exhausted'
+                projection={'status':FAIL,'reasons':[str(exc)]}
+                break
+            out_rows.append(row);datasets.append(data)
+            result=protocol.convergence(datasets,sz,limit,
+                size_abs=absolute,metric=metric)
+            adaptive_history.append({'n_rungs':len(datasets),'status':result['status'],
+                                     'largest':rung['label'],'converged':result['converged']})
+            if result['converged']:break
+    if result['converged']:
+        stop_reason='converged'
+    elif stop_reason is None:
+        stop_reason='maximum_registered_size_reached'
+    # Paper geometries are a separate optional set; exact overlaps reuse the
+    # computed geometry but carry both semantic roles.
+    for rung in sz.get('paper_rungs') or []:
+        if rung['label'] in processed:
+            processed[rung['label']][0]['roles']=['internal','paper']
+            processed[rung['label']][0]['role']='both'
+            continue
+        if stop_reason == 'budget_exhausted':
+            continue
+        row,data=run_rung(rung,'paper')
         out_rows.append(row)
-    ok = [r for r in out_rows if r.get('delta') is not None and r['status'] == PASS
-          and len(r.get('per_w', [])) == len(w_list)]
-    converged = None
-    per_w_cmp = []
-    if len(ok) >= 2:
-        a, b = ok[-1]["delta"], ok[-2]["delta"]
-        converged = abs(a - b) / max(a, b, 1e-12) <= size_rel
-        # Both the window average and every sampled disorder point must agree.
-        large = {round(q["W"], 6): q for q in ok[-1].get("per_w", [])}
-        prev = {round(q["W"], 6): q for q in ok[-2].get("per_w", [])}
-        for w in window:
-            lw, pv = large.get(round(w, 6)), prev.get(round(w, 6))
-            if lw and pv and lw.get('delta') is not None and pv.get('delta') is not None:
-                rel = abs(lw['delta'] - pv['delta']) / max(lw['delta'], pv['delta'], 1e-12)
-                per_w_cmp.append({"W": float(w), "delta_large": float(lw["delta"]),
-                                  "delta_prev": float(pv["delta"]), "rel": float(rel),
-                                  "converged": bool(rel <= size_rel)})
-    per_w_converged = (len(per_w_cmp) == len(window) and all(q['converged'] for q in per_w_cmp))
-    mean_converged = converged
-    converged = bool(mean_converged and per_w_converged and len(ok) == len(rungs))
-    paper_cmp = size_protocol.compare(sz, out_rows)
-    status = (INCOMPLETE if len(ok) != len(rungs) or paper_cmp['status'] == INCOMPLETE
-              else PASS if converged and paper_cmp['status'] == PASS else FAIL)
-    out = {"kind": "scaling", "protocol_schema": 2,
-           "sizes_sha": sha_file(ctx.spec('sizes.json')),
-           "source_claim": sz['source_claim'], "mean_converged": mean_converged,
-           "w": w_list, "window": window, "W": window[len(window) // 2],
-           "EF": sp["targets"]["energies"]["EF"],
-           "rows": out_rows, "per_w": per_w_cmp, "paper_curve": paper_cmp,
-           "converged": converged, "per_w_converged": per_w_converged,
-           "status": status, "criterion_rel": size_rel}
-    jdump(ctx.results_dir / "scaling.json", out)
-    ledger.append(ctx, "stats", {"file": "results/scaling.json", "status": status,
-                                 "converged": converged, "w": w_list,
-                                 "per_w_converged": per_w_converged})
-    ctx.log(f"sizes: " + ", ".join(f"{r['label']}:{r['delta']:.4f}" if r.get("delta") else f"{r['label']}:?"
-                                   for r in out_rows) + f" converged={converged}", tag="[stats] ")
-    ctx.log(f"sizes: W sweep {w_list} per rung; per-W converged={per_w_converged}",
-            tag="[stats] ")
-    return status, out
+    paper_labels={x['label'] for x in (sz.get('paper_rungs') or [])}
+    paper_labels |= {x['label'] for x in (sz.get('paper_curves') or [])}
+    paper_rows = [r for r in out_rows if r['label'] in paper_labels]
+    paper = protocol.compare_paper(sz, paper_rows)
+    internal_complete = all(r['status']==PASS for r in out_rows if 'internal' in r.get('roles', []))
+    status = result['status'] if internal_complete else INCOMPLETE
+    out = {'kind':'scaling', 'protocol_schema':protocol.INTERNAL_SCHEMA,
+           'protocol':'internal_fixed_aspect', 'sizes_sha':sha_file(ctx.spec('sizes.json')),
+           'model_sha':sha_file(ctx.build_dir/'model.json') if (ctx.build_dir/'model.json').is_file() else None,
+           'thresholds_sha':sha_file(ctx.spec('thresholds.json')),
+           'EF':sp['targets']['energies']['EF'], 'w':w_list, 'window':window,
+           'rows':out_rows, 'internal_convergence':result, 'paper_curve':paper,
+           'budget_preflight':projection,
+           'adaptive_history':adaptive_history,'stop_reason':stop_reason,
+           'computed_internal_rungs':len(datasets),
+           'unused_registered_rungs':[r['label'] for r in internal_rungs[len(datasets):]],
+           'converged':result['converged'], 'criterion_rel':limit, 'status':status,
+           'mean_converged':all(p['window_converged'] for p in result['pairs']),
+           'per_w_converged':all(p['per_w_converged'] for p in result['pairs'])}
+    jdump(ctx.results_dir/'scaling.json', out)
+    ledger.append(ctx,'stats',{'file':'results/scaling.json','status':status,
+                              'converged':result['converged'],'w':w_list,
+                              'stop_reason':stop_reason,
+                              'computed_internal_rungs':len(datasets)})
+    ctx.log(f"internal sizes: {status}; paper comparison: {paper['status']}", tag='[stats] ')
+    return status,out
 
 
 def main(argv=None):

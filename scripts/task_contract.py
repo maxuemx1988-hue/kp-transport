@@ -14,10 +14,12 @@ MODE_GATES = {
     'conductance_curve': ['C1', 'C2', 'C3', 'C4', 'B1', 'B2', 'B3', 'C3b', 'H1', 'K1', 'K1b', 'K2', 'E1', 'E2', 'E3'],
     'ucf': ['C1', 'C2', 'C3', 'C4', 'B1', 'B2', 'B3', 'C3b', 'H1', 'K1', 'K1b', 'K2', 'E1', 'E2', 'E3', 'A1', 'A2', 'A3', 'A4', 'T1', 'T2', 'T3', 'R2', 'R3', 'T4'],
 }
+
+
 MODE_FILES = {
     'derivation': ['build/model.json', 'results/principal_layer.json'],
     'solver_validation': ['build/model.json', 'results/principal_layer.json', 'results/clean.json'],
-    'conductance_curve': ['build/model.json', 'results/principal_layer.json', 'results/clean.json', 'results/ensemble.json', 'figures/G_vs_W.png'],
+    'conductance_curve': ['build/model.json', 'results/principal_layer.json', 'results/clean.json', 'results/ensemble.json', 'results/scaling.json', 'figures/G_vs_W.png', 'figures/scaling.png'],
     'ucf': ['build/model.json', 'results/principal_layer.json', 'results/ensemble.json', 'results/stats.json', 'results/scaling.json', 'figures/dG_vs_W.png', 'figures/scaling.png'],
 }
 OUTPUT_GATES = ['P1', 'P2', 'P3', 'P4', 'P6', 'P7', 'D1', 'D2', 'F1', 'F2', 'F3', 'F4', 'F5', 'W1']
@@ -26,7 +28,7 @@ BASE_FILES = ['reports/REPORT.md', 'reports/numbers.json', 'reports/gates.json',
 
 # Metrics that are measurements of conductance fluctuations (the skill's core
 # deliverable).  A paper anchor on one of these is a promise to measure UCF.
-UCF_METRICS = {'delta_G', 'G_mean_min', 'best_beta',
+UCF_METRICS = {'delta_G', 'variance_G', 'G_mean_min', 'best_beta',
                'delta_G_ef_sweep_clean', 'delta_G_ef_sweep_mean',
                'delta_G_ef_sweep_ptp', 'delta_G_ef_sweep_ensemble'}
 # Modes that actually run a disorder ensemble / fluctuation statistic.
@@ -132,7 +134,7 @@ def paper_scope_conflicts(ctx, task=None):
         return []
     import spec as S
     src = ((S.load(ctx.root) or {}).get('meta') or {}).get('source') or {}
-    if src.get('kind') != 'paper':
+    if src.get('kind') != 'paper' or not __import__('study').paper_comparison(ctx):
         return []
     hits = _transport_claims(ctx)
     if not hits:
@@ -165,7 +167,7 @@ def _preregistration_conflicts(ctx, task):
     report COMPLETE.  That is the anti-pattern this check forbids.
     """
     papers = paper_ucf_anchors(ctx)
-    if not papers:
+    if not papers or (__import__('study').platform(ctx) and not __import__('study').paper_comparison(ctx)):
         return []
     errors = []
     ids = ', '.join(str(a.get('id')) for a in papers)
@@ -225,33 +227,48 @@ def validate(ctx, task=None):
                         errors.append('coverage condition differs from model.yaml: ' + item['id'] + ' ' + str(path))
                 except (KeyError, TypeError, IndexError, ValueError):
                     errors.append('invalid coverage condition: ' + item['id'])
-    required_paths = {('targets', 'geometry'), ('targets', 'energies'), ('hamiltonian', 'params')}
+    required_paths = {('targets', 'energies'), ('hamiltonian', 'params')}
+    if not __import__('study').platform(ctx):
+        required_paths.add(('targets','geometry'))
     for item in coverage if isinstance(coverage, list) else []:
         if isinstance(item, dict):
             declared = {tuple(c.get('path', [])) for c in item.get('conditions', []) if isinstance(c, dict) and isinstance(c.get('path'), list)}
             if not required_paths <= declared:
-                errors.append('coverage must pin geometry, energies and all Hamiltonian params: ' + str(item.get('id')))
+                errors.append('coverage must pin ' + ', '.join('.'.join(p) for p in sorted(required_paths)) + ': ' + str(item.get('id')))
     for key in ('deliverables', 'excluded'):
         if not isinstance(task.get(key), list):
             errors.append('task needs ' + key + ' list')
     for name in task.get('deliverables', []) if isinstance(task.get('deliverables'), list) else []:
         if not safe_artifact(name):
             errors.append('invalid deliverable path: ' + str(name))
+    if task.get('assurance') is not None:
+        assurance=task['assurance']
+        if not isinstance(assurance,dict) or assurance.get('schema')!=1:
+            errors.append('assurance needs schema=1')
+        else:
+            for key in ('diagnostics','references',*[k for k in ('runtime','records','statistics') if k in assurance]):
+                if type(assurance.get(key)) is not bool:
+                    errors.append('assurance.'+key+' must be an explicit boolean')
+    if isinstance(task.get('assurance'),dict) and task['assurance'].get('statistics') is True:
+        try:
+            __import__('uncertainty').validate_config((jload(ctx.spec('thresholds.json'),{}) or {}).get('statistics'))
+        except ValueError as exc:
+            errors.append(str(exc))
+    import study
+    errors.extend(study.validate(ctx,task))
     mode = task.get('mode')
-    if mode == 'ucf':
-        sizes = jload(ctx.spec('sizes.json'), {}) or {}
-        if len(sizes.get('rungs', [])) < 3:
-            errors.append('ucf task requires >=3 registered size rungs')
-        if not sizes.get('source_claim'):
-            errors.append('ucf task requires a paper-extracted size source_claim')
-        if not (jload(ctx.spec('plateau.json'), {}) or {}).get('items'):
-            errors.append('ucf task requires a registered plateau window')
     if mode in MEASURING_MODES:
         sizes = jload(ctx.spec('sizes.json'), {}) or {}
-        if sizes.get('rungs'):
+        if sizes.get('protocol') != 'internal_fixed_aspect' or len(sizes.get('rungs', [])) < 4:
+            errors.append('measuring task requires >=4 preregistered internal_fixed_aspect size rungs')
+        else:
             import size_protocol
             errors.extend(size_protocol.problems(ctx, sizes))
+        if not (jload(ctx.spec('plateau.json'), {}) or {}).get('items'):
+            errors.append('measuring task requires a registered plateau window')
     errors.extend(_preregistration_conflicts(ctx, task))
+    if (task.get('study') or {}).get('objective')=='ucf_platform' and not (task.get('study') or {}).get('paper_comparison',False) and paper_ucf_anchors(ctx):
+        errors.append('paper UCF anchors conflict with study.paper_comparison=false; remove only by creating a fresh explicitly scoped CASE, never silently ignore anchors')
     errors.extend(paper_scope_conflicts(ctx, task))
     errors.extend(measuring_inputs(ctx, task))
     if task.get('deferred_to'):
@@ -285,8 +302,12 @@ def completion(ctx, audit):
     task = load(ctx)
     if not ledger.first(ctx, 'anchors'):
         return False, ['task must be registered before completion']
-    required = set(MODE_GATES[task['mode']] + OUTPUT_GATES)
-    if task['mode'] in {'conductance_curve', 'ucf'}:
+    mode_gates=list(MODE_GATES[task['mode']])
+    if task['mode']=='ucf' and __import__('study').platform(ctx):
+        mode_gates=[g for g in mode_gates if g not in {'A1','A2','A3','A4','T3','R2','R3'}]
+    required = set(mode_gates + OUTPUT_GATES)
+    if task['mode']=='ucf' and __import__('study').platform(ctx):
+        required.add('U1')
         required.add('P5')
     # A measuring task that registers a numeric plateau expectation is making a
     # fluctuation claim, so it must show the window is flat (T1) -- whatever mode
@@ -299,10 +320,18 @@ def completion(ctx, audit):
         if any(isinstance(i, dict) and (i.get('expect') or {}).get('delta_G') is not None
                for i in window):
             extra.add('T1')
-    if paper_ucf_anchors(ctx):
+    if paper_ucf_anchors(ctx) and not (task['mode']=='ucf' and __import__('study').platform(ctx) and not __import__('study').paper_comparison(ctx)):
         extra |= {'A1', 'A2', 'A3', 'A4'}
-    if (jload(ctx.spec('sizes.json'), {}) or {}).get('rungs'):
-        extra |= {'G3', 'T4', 'T5'}
+    if task['mode']=='ucf' and __import__('study').platform(ctx):
+        required -= {'T3','R2','R3','A1','A2','A3','A4'}
+        extra |= {'T1','T2','T4','U1'}
+        theory=(task.get('study') or {}).get('theory') or {}
+        if theory.get('required'):extra|={'R2','R3'}
+    if task['mode'] in MEASURING_MODES:
+        extra |= {'G3', 'T4'}
+        sizes = jload(ctx.spec('sizes.json'), {}) or {}
+        if sizes.get('paper_source_claim') or sizes.get('paper_curves'):
+            extra.add('T5')
     import spec as S
     sp = S.load(ctx.root)
     if ((sp.get('targets') or {}).get('wire') or {}).get('enabled', True) and not (
@@ -312,12 +341,16 @@ def completion(ctx, audit):
     rows = {g['code']: g for g in audit['gates']}
     errors = []
     # Scientific conditions requested by a mode need PASS, not vacuous NA.
-    positive = ({'H1', 'T1', 'T2', 'T4', 'R2', 'R3', 'E1', 'E2', 'E3', 'Q1'} & set(MODE_GATES[task['mode']])) | extra
+    positive = ({'H1', 'T1', 'T2', 'T4', 'R2', 'R3', 'E1', 'E2', 'E3', 'Q1', 'U1'} & set(mode_gates)) | extra
     for code in sorted(required):
         row = rows.get(code)
         if row is None or row['status'] not in ({PASS} if code in positive else {PASS, 'NOT_APPLICABLE'}):
             errors.append(code + ': ' + (row['status'] if row else 'missing gate'))
-    for name in set(BASE_FILES + MODE_FILES[task['mode']] + task['deliverables']):
+    size_files = (['reports/size_budget_preflight.json'] if task['mode'] in MEASURING_MODES else [])
+    required_files=set(BASE_FILES + MODE_FILES[task['mode']] + task['deliverables'] + size_files)
+    if task['mode']=='ucf' and __import__('study').platform(ctx):
+        required_files.add('figures/varG_vs_W.png')
+    for name in required_files:
         p = ctx.root / name
         if not p.is_file() or not p.stat().st_size:
             errors.append('missing deliverable: ' + name)

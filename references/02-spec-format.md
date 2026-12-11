@@ -257,7 +257,7 @@ targets:
 | `backend_rel` | 1e-5 | Q1：两后端相对差上限（1e-6 在 40 层器件上低于双精度舍入底噪） |
 | `nconf_min` | 50 | E1：构型数下限 |
 | `plateau_flat` | 0.25 | T1：窗口内 `ΔG` 的 `spread/mean` 上限 |
-| `size_rel` | 0.10 | T4：固定长宽比的完整论文尺寸序列；最大两档窗口均值及逐 W 的 `ΔG` 相对差上限 |
+| `size_rel` | 0.10 | T4：内部固定长宽比尺寸 ladder 的相对等效界限 |
 | `ucf_rel` | 0.30 | R2：UCF 幅度的相对误差上限 |
 | `localization_safe` | 0.5 | L1：`L/xi` 上限（超过 = 不是金属） |
 | `andreev_double_rel` | 0.10 | V1：`G(0)/N_particle` 偏离 2 的上限 |
@@ -325,11 +325,13 @@ targets:
   pilot 只写 `results/pilot.json`，ledger 里是 `kind=pilot`，报告里标 "not a result"。
 
 ```yaml
-# sizes.json —— 不提供 agent 自选默认阶梯。先从论文提取完整尺寸序列；保持全部物理长宽比。
-{"source_claim":"paper-size-series", "rungs":[], "w":[], "paper_curves":[]}
-# extracted.json.items 中的对应记录：
-# {claim, locator, quote, size_unit:"cells", size_series:[{y:40,z:40},{y:80,z:80},...]}
-# 注册前：python3 scripts/size_protocol.py --root CASE --claim paper-size-series
+# sizes.json —— measuring task 的内部固定长宽比 ladder 必须先生成并冻结；论文证据独立。
+{"schema":3, "protocol":"internal_fixed_aspect", "scale_factors":[1,1.25,1.5,2],
+ "rungs":[{"label":"L40W32","L":40,"W":32,"scale_factor":1.0,"role":"internal"}],
+ "w":[], "window":[], "bootstrap":2000, "bootstrap_seed":8142026,
+ "paper_source_claim":null, "paper_rungs":[], "paper_curves":[]}
+# 生成内部梯级（注册前）：python3 scripts/size_protocol.py --root CASE --generate-internal
+# 可选论文尺寸证据：python3 scripts/size_protocol.py --root CASE --claim paper-size-series
 # paper_curves 每档含 label/definition/unit/source{kind,locator,artifacts[{path,sha256}]}/
 # points[{W,delta_G}]/tolerance{abs,rel,basis}。理论横线不能作为 numerical paper_curves。
 ```
