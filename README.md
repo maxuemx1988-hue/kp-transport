@@ -28,9 +28,9 @@
 `kp-transport` 的做法是把这些"事后自由"全部**在第一个结果数字之前冻结**（pre-registration），
 然后做阶段准入；门禁数量由 `python3 scripts/facts.py` 输出（不在此手写）。红了不许往下走，`INCOMPLETE`（没查过）不等于通过。
 
-## v2.9.1 开发版：网页验证闭环
+## v3.0.0-rc1 候选版：研究预筛与原子预算
 
-新 `schema:1` measuring policy 在主 CASE 样本封印后，独立执行网页协议可支持的几何/EF/W网格，再后验读取参考值、报告残差和覆盖。纯推导与旧任务不被 W2 阻塞；未知分支/接触/单位明确列为不可比。W2 离线核验原始样本、快照和计算，数值偏差进入现有有界审核诊断。当前自动适配范围为明确的标量均匀 W 轴；U/K0/v及未知映射不猜测。详见 [验证重放协议](references/17-web-validation-replay.md)。这是本地开发内容，发布状态另见 GitHub release。
+新增可选洁净通道可行性预筛、显式候选器件设计、共享预算预约与model2接管范围保护、Kwant二维/三维有限子集及二维原子级高斯K0无序。筛查只证明必要条件，不代表扩散或UCF平台。新schema为opt-in；老CASE/阈值与封印历史不迁移。程序范围与限制见 [rc1 release说明](releases/v3.0.0-rc1.md)。此版本是本地release candidate，尚未远程推送，也未据此恢复12项队列。
 
 ## 核心主张
 
