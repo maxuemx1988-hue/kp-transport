@@ -84,7 +84,7 @@ def clean(ctx):
         T_model = rgf.transmission(blocks, E)
         T = g * T_model
         c1, cdev = count_for(blocks, model, E, nk)
-        c2, _ = count_for(blocks, model, E, 2 * nk)     # grid-stability probe
+        c2, cdev2 = count_for(blocks, model, E, 2 * nk)     # grid-stability probe
         n, n2 = c1["n_modes"], c2["n_modes"]
         stable = abs(n - n2) <= th.get("mode_grid_stable", 0.01) * max(1.0, n)
         expect = g * n
@@ -105,6 +105,7 @@ def clean(ctx):
             # the certificate moves to the independent backend (gate K1b).
             bound = min(n, cdev["n_modes"])
             row["n_modes_bound"] = bound
+            row["n_modes_device_fine"] = cdev2["n_modes"]
             row["contact_rel"] = (T_model / bound) if bound > 0 else float("nan")
             row["contact_cost"] = (1.0 - row["contact_rel"]) if bound > 0 else float("nan")
             row["e_lead"] = float(ld["EF"])

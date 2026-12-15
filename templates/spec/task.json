@@ -2,7 +2,7 @@
   "schema": 1,
   "status": "draft",
   "mode": "ucf",
-  "model_routing": {"required": true, "pdf_required": true, "decision_role":"model1", "model2_rerun":{"enabled":true}},
+  "model_routing": {"schema": 2, "required": true, "pdf_required": true, "decision_role":"model1", "budget_root":"", "model2_rerun":{"enabled":true,"allowed_root":""}},
   "assurance": {"schema": 1, "diagnostics": true, "references": true, "runtime": true, "records": true, "statistics": true},
   "request": "",
   "objective": "",

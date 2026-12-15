@@ -132,7 +132,7 @@ def execute(ctx, phase, decision_n, command_args, timeout=3600):
                     target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
         prefix=(ctx.reports_dir/'ledger.jsonl').read_bytes()
         (stage/'ledger-prefix.bin').write_bytes(prefix)
-        env=dict(os.environ,KP_MODEL_DECISION=str(decision_n),KP_MODEL_PHASE=phase,KP_ROOT=str(stage))
+        env=dict(os.environ,KP_MODEL_DECISION=str(decision_n),KP_MODEL_PHASE=phase,KP_ROOT=str(stage),KP_CASE_ROOT=str(ctx.root))
         argv=[sys.executable,str(HERE/command_args[0]),*command_args[1:],'--root',str(stage)]
         result=run_control.supervised(ctx.root,argv,cwd=stage,env=env,timeout=timeout,lease_fd=lease_fd)
         staged_ctx=Ctx(stage)

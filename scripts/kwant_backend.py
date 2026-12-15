@@ -49,39 +49,30 @@ def _kwant_builder(kw, lat, model, geo, p=None):
     """Finite device L x W with the model's onsite and range-1 x-hoppings."""
     onsite, hops = _material(model, p)
     b = kw.Builder()
-    Wd = geo.n_transverse          # sites across, i.e. the product of the transverse extents
     for x in range(geo.L):
-        for y in range(Wd):
-            b[lat(x, y)] = onsite
+        for site in geo.transverse_sites():
+            b[lat(x,*site)] = onsite
     for x in range(geo.L):
-        for y in range(Wd):
-            for r, mat in hops.items():
-                tgt = (x + r[0], y + (r[1] if len(r) > 1 else 0))
-                if not (0 <= tgt[0] < geo.L and 0 <= tgt[1] < Wd):
+        for site in geo.transverse_sites():
+            src=(x,*site)
+            for offset,mat in hops.items():
+                target=tuple(a+b for a,b in zip(src,offset))
+                if target<=src or not all(0<=i<n for i,n in zip(target,[geo.L,*geo.W])):
                     continue
-                if tgt <= (x, y):
-                    continue
-                b[lat(x, y), lat(*tgt)] = mat
-    return b, onsite, hops, Wd
+                b[lat(*src),lat(*target)]=mat
+    return b, onsite, hops, geo.n_transverse
 
 
 def _kwant_lead(kw, lat, onsite, hops, geo):
-    sym = kw.TranslationalSymmetry(lat.vec((1, 0)))
-    lead = kw.Builder(sym)
-    Wt = geo.n_transverse
-    for y in range(Wt):
-        lead[lat(0, y)] = onsite
-    for y in range(Wt):
-        for r, mat in hops.items():
-            dy = r[1] if len(r) > 1 else 0
-            if r[0] == 0:                       # within the unit cell of the lead
-                tgt = (0, y + dy)
-                if 0 <= tgt[1] < Wt and tgt > (0, y):
-                    lead[lat(0, y), lat(*tgt)] = mat
-            elif r[0] == 1:                     # hopping into the next unit cell
-                tgt = (1, y + dy)
-                if 0 <= tgt[1] < Wt:
-                    lead[lat(0, y), lat(*tgt)] = mat
+    lead=kw.Builder(kw.TranslationalSymmetry(lat.vec((1,)+(0,)*len(geo.W))))
+    for site in geo.transverse_sites():
+        lead[lat(0,*site)]=onsite
+    for site in geo.transverse_sites():
+        for offset,mat in hops.items():
+            tgt=tuple(i+j for i,j in zip(site,offset[1:]))
+            if (offset[0],*tgt)<=(0,*site) or not all(0<=i<n for i,n in zip(tgt,geo.W)):
+                continue
+            lead[lat(0,*site),lat(offset[0],*tgt)]=mat
     return lead
 
 
@@ -97,8 +88,8 @@ def run(ctx, E=None, params=None):
     # that clean-reference limit instead of comparing it with RGF absorption.
     T_ref = float(R.transmission(blocks, EF, eta=0.0))
     nk = int(sp["targets"]["ensemble"]["nk_modes"])
-    a_raw = sp["lattice"]["a"]
-    a = np.array([a_raw] * 2 if np.isscalar(a_raw) else a_raw, dtype=float)
+    # Only compiled device axes, in transport-first order, not padded Cartesian a.
+    a = np.asarray(m.a, dtype=float)
     lead = blocks.lead
     E_lead = EF if lead is None else float(lead["EF"])
     # the modes that cap the transmission are the *lead's*, at the lead's Fermi level
@@ -114,7 +105,7 @@ def run(ctx, E=None, params=None):
     out.update(T_rgf=T_ref, eta_rgf=0.0, eta_kwant=0.0,
                g=g, n_modes=n_ref, n_modes_device=n_dev, E_lead=E_lead,
                lead_mode=(None if lead is None else "separate"),
-               T_over_gN=T_ref / max(1, g * n_ref))
+               T_over_gN=(T_ref / n_ref if n_ref else None))
     try:
         import kwant as kw
         import kwant.solvers.default  # noqa: F401
@@ -124,12 +115,13 @@ def run(ctx, E=None, params=None):
         __import__("ledger").append(ctx, "backend", {"file": "results/backend.json", "status": out["status"]})
         ctx.log(f"backend: BLOCKED (kwant import: {type(exc).__name__})", tag="[backend] ")
         return out
-    if len(a) != 2 or len(np.atleast_1d(geo.W)) != 1:
-        out.update(status=BLOCKED, detail="this backend only knows 2D devices")
+    if (m.dims not in (2,3) or len(a)!=m.dims or len(geo.W)!=m.dims-1 or geo.flux
+            or any(bc!='open' for bc in geo._tbc()) or (lead and lead['Vc_source']!='device') or n_ref<=0):
+        out.update(status=BLOCKED, detail="Kwant reference requires open 2D/3D nearest-layer device, no flux, device coupling and open channels")
         jdump(ctx.results_dir / "backend.json", out)
         __import__("ledger").append(ctx, "backend", {"file": "results/backend.json", "status": out["status"]})
         return out
-    lat = kw.lattice.general([(a[0], 0.0), (0.0, a[1])], norbs=m.dim)
+    lat = kw.lattice.general(np.diag(a), norbs=m.dim)
     sysb, onsite, hops, _ = _kwant_builder(kw, lat, m, geo, params)
     if lead is None:
         kl = _kwant_lead(kw, lat, onsite, hops, geo)

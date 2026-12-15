@@ -6,6 +6,7 @@ per original CASE; model2 failures do not recursively generate more CASEs.
 """
 from __future__ import annotations
 import argparse
+import os
 import copy
 import json
 import math
@@ -111,25 +112,57 @@ def validate_origin(ctx):
     return origin
 
 
-def prepare(ctx):
+def prepare(ctx, *, allowed_roots=None):
     import pipeline,run_control
+    if os.environ.get('KP_FULLFLOW_FORBID_NEW_CASE','0') != '0':
+        raise ValueError('job scope forbids a model2 sibling CASE')
+    # No destination creation, journal, lock side effect or sibling cleanup until
+    # the ready schema-2 routing and exact canonical containment are checked.
+    task=__import__('task_contract').load(ctx) or {};route=task.get('model_routing') or {};rerun=route.get('model2_rerun') or {}
+    if task.get('schema')!=1 or task.get('status')!='ready' or task.get('mode') not in __import__('task_contract').MEASURING_MODES:
+        raise ValueError('model2 creation requires a ready measuring task contract')
+    if route.get('schema')!=2 or route.get('decision_role','model1')!='model1' or rerun.get('enabled') is not True:
+        raise ValueError('model2 creation requires original schema-2 model1 routing with takeover enabled')
+    declared=rerun.get('allowed_root')
+    if not isinstance(declared,str) or not Path(declared).is_absolute():
+        raise ValueError('model2 allowed_root must be absolute')
+    registration=ledger.first(ctx,'anchors')
+    if registration and registration.get('task_sha')!=sha_file(ctx.spec('task.json')):
+        raise ValueError('registered task scope changed')
+    if allowed_roots is not None:
+        if declared is None:raise ValueError('runtime roots cannot replace the frozen model2 allowed_root contract')
+        roots=[Path(x).resolve() for x in allowed_roots]
+        if len(roots)!=1 or str(roots[0])!=str(Path(declared).resolve()):raise ValueError('runtime and frozen model2 allowed_root differ')
+    else:
+        if declared is None:raise ValueError('model2 rerun requires a frozen absolute allowed_root in model_routing schema 2')
+        roots=[Path(declared).resolve()]
+    parent=ctx.root.resolve();root=roots[0]
+    if not root.is_absolute() or not (parent==root or root in parent.parents):raise ValueError('CASE lies outside authorized model2 roots')
+    target_path=parent.parent/(parent.name+'-model2-rerun')
+    if not (target_path==root or root in target_path.parents):raise ValueError('model2 target lies outside authorized roots')
+    if target_path.is_symlink() or target_path.resolve()!=target_path:
+        raise ValueError('model2 target outside authorized scope')
     path=ctx.reports_dir/'model2-rerun.json'
     with run_control.lease(ctx.root,'model2-fullflow'):
         if path.is_file():
             receipt=jload(path)
-            target=Ctx(receipt['case'])
+            if receipt.get('case')!=str(target_path) or not target_path.is_dir():
+                raise ValueError('model2 receipt target missing or outside authorized scope')
+            target=Ctx(target_path)
             origin=jload(target.spec('rerun-origin.json'),{}) or {}
             if origin.get('parent_case')!=str(ctx.root) or receipt.get('origin_sha256')!=sha_file(target.spec('rerun-origin.json')):
                 raise ValueError('existing model2 rerun identity changed')
             if not any(e['kind']=='fullflow_rerun' and e.get('origin_sha256')==receipt['origin_sha256'] for e in ledger.entries(ctx)):
                 ledger.append(ctx,'fullflow_rerun',{'file':'reports/model2-rerun.json',**receipt})
             return target
+        if ledger.first(ctx,'fullflow_rerun'):
+            raise ValueError('model2 receipt missing for recorded takeover; review required')
         if not ledger.verify(ctx)[0]:raise ValueError('cannot rerun a CASE with a broken ledger')
         if __import__('staged_execution').pending(ctx) or run_control.unsealed(ctx.root):raise ValueError('recover pending/active parent execution before model2 takeover')
         if not ended(ctx):raise ValueError('model2 takeover requires a recorded terminal task event')
         if not configured(ctx):raise ValueError('model2 terminal takeover is disabled or this is already a model2 CASE')
         if measurements(ctx)['available']:raise ValueError('conductance and fluctuations already obtained; no missing-output takeover')
-        target=Ctx(ctx.root.parent/(ctx.root.name+'-model2-rerun'))
+        target=Ctx(target_path)
         parent_spent=ledger.ensemble_wall_s(ctx)
         parent_hash=sha_file(ctx.reports_dir/'ledger.jsonl')
         marker=target.root/'.fullflow-creation.json'

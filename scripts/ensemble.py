@@ -47,6 +47,11 @@ def budget_check(blocks, spec, n_w, nconf, per_config_s, budget_override=None, r
     est = budget.get("estimate") or {}
     caps = budget.get("caps") or {}
     per_reg = float(est.get("cpuh_per_config") or 0.0)
+    geometry_factor = 1.0
+    if budget_override is None and getattr(blocks,'geo',None) is not None:
+        base=D.geometry_from_spec(spec)
+        geometry_factor=(blocks.geo.L/base.L)*(blocks.geo.n_transverse/base.n_transverse)**3
+        per_reg *= geometry_factor
     total = float(est.get("total_cpuh") or 0.0)
     factor = float(caps.get("factor") or 2.0)
     per_meas = per_config_s / 3600.0
@@ -61,7 +66,7 @@ def budget_check(blocks, spec, n_w, nconf, per_config_s, budget_override=None, r
     if total > 0 and spent + need > total * factor and remaining_configs != 0:
         reasons.append(f"spent {spent:.3g} plus pilot projection {need:.3g} hours "
                        f"for {n_w}x{nconf} configs exceeds registered {total:.3g} x {factor:g}")
-    return {"cpuh_per_config_registered": per_reg, "cpuh_per_config_pilot": per_meas,
+    return {"geometry_cost_factor":geometry_factor, "cpuh_per_config_registered": per_reg, "cpuh_per_config_pilot": per_meas,
             "total_cpuh": total, "projected_cpuh": need, "spent_hours": spent,
             "n_w": n_w, "nconf": nconf,
             "verdict": FAIL if reasons else PASS, "reasons": reasons}
@@ -105,6 +110,8 @@ def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry
 def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry=None,
         pilot=False, seed_base=None, energy=None):
     sp = S.load(ctx.root)
+    if not pilot and __import__('feasibility').active(ctx):
+        __import__('feasibility').verify_clean(ctx,sp)
     model = __import__("model").Model.load(ctx.root)
     geo = geometry or D.geometry_from_spec(sp)
     blocks = D.build_blocks(model, geo)
@@ -113,7 +120,7 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
     EF = float(sp["targets"]["energies"]["EF"] if energy is None else energy)
     dis = sp["targets"].get("disorder") or {}
     kind = dis.get("kind", "scalar")
-    disorder_cfg = dict(dis)
+    disorder_cfg = __import__('atomic_gaussian').protocol(sp) if kind=='atomic_gaussian_k0' else dict(dis)
     w_grid = [float(x) for x in (w_list or sp["targets"]["w_grid"])]
     nconf = int(nconf or _nconf(sp))
     seed_base = int((sp["targets"].get("ensemble") or {}).get("seed", 0) if seed_base is None else seed_base)
@@ -188,17 +195,8 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
                               disorder_cfg=disorder_cfg, geometry=geo)
         transmit(blocks, EF, disorder=fn)
     per_config_s = (time.time() - tp) / 2.0 if tasks or pilot else 0.
-    if label.startswith('webval_'):
-        # A larger replay has the same registered cost law as the planner.
-        # Only the per-config baseline scales; the total CASE cap is unchanged.
-        base_geo = D.geometry_from_spec(sp)
-        geometry_factor = (geo.L/base_geo.L) * (geo.n_transverse/base_geo.n_transverse)**3
-        scaled_budget = jload(ctx.spec('budget.json'), {})
-        scaled_budget = __import__('copy').deepcopy(scaled_budget)
-        scaled_budget['estimate']['cpuh_per_config'] *= geometry_factor
-        bget = budget_check(blocks, sp, len(w_grid), nconf, per_config_s, budget_override=scaled_budget, remaining_configs=len(tasks))
-    else:
-        bget = budget_check(blocks, sp, len(w_grid), nconf, per_config_s, remaining_configs=len(tasks))
+    # One scaling path for ordinary, regime, sizes and posthoc ensembles.
+    bget = budget_check(blocks, sp, len(w_grid), nconf, per_config_s, remaining_configs=len(tasks))
     if bget["verdict"] == FAIL:
         raise SystemExit("budget (R6):\n  " + "\n  ".join(bget["reasons"]))
     ctx.log(f"budget: pilot {per_config_s*1000:.0f} ms/config, "

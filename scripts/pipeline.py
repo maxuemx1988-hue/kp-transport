@@ -77,7 +77,18 @@ def snapshot(ctx):
 
 
 def private_dir(ctx):
-    root = Path.home() / 'RSI/kp-transport/work/pipeline-models' / sha_obj(str(ctx.root))[:20]
+    overrides = [os.environ[k] for k in ('KP_PRIVATE_ROOT','KP_PIPELINE_WORK_ROOT') if k in os.environ]
+    if overrides:
+        if any(not Path(p).is_absolute() for p in overrides):
+            raise ValueError('private model state root must be an absolute path')
+        if len({Path(p).resolve() for p in overrides}) != 1:
+            raise ValueError('conflicting private state roots')
+        root = Path(overrides[0]).resolve()
+        if root == ctx.root or ctx.root in root.parents:
+            raise ValueError('private state must be outside CASE')
+    else:
+        root = Path.home() / 'RSI/kp-transport/work/pipeline-models'
+    root = root / sha_obj(str(ctx.root))[:20]
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     os.chmod(root, 0o700)
     return root
@@ -117,8 +128,8 @@ def require_prior_decisions(ctx, phase):
         receipts = [e for e in events if e['kind'] == 'model_decision' and e.get('phase') == prerequisite]
         if not receipts or decision_event(ctx, receipts[-1]['n'])['decision']['action'] != 'proceed':
             raise ValueError('configured full-flow model must approve ' + prerequisite + ' before ' + phase)
-        if decision_role(ctx)=='model2' and receipts[-1].get('approval_dependencies')!=approval_dependencies(ctx,prerequisite):
-            raise ValueError('model2 '+prerequisite+' approval dependencies changed; reapprove before continuing')
+        if (decision_role(ctx)=='model2' or __import__('feasibility').active(ctx)) and receipts[-1].get('approval_dependencies')!=approval_dependencies(ctx,prerequisite):
+            raise ValueError(decision_role(ctx)+' '+prerequisite+' approval dependencies changed; reapprove before continuing')
 
 
 def pdf_required(ctx):
@@ -151,6 +162,9 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
         try:
             if __import__('study').platform(ctx):
                 __import__('study').plan(ctx);__import__('study').plan_regime(ctx)
+            task_preview=jload(ctx.spec('task.json'),{}) or {}
+            if (task_preview.get('study') or {}).get('screening'):
+                __import__('design_screen').review(ctx)
         except (ValueError,OSError) as exc:raise ValueError('pre-approval research/validation plan failed: '+str(exc)) from exc
     if phase == 'web_validate':
         __import__('web_validation').prepare_plan(ctx)
@@ -175,6 +189,8 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
     if (policy(ctx).get('acquisition') or {}).get('mode')=='structured_web':
         __import__('web_inputs').verify_receipt(ctx)
     require_prior_decisions(ctx, phase)
+    if phase=='register' and __import__('feasibility').active(ctx):
+        __import__('design_screen').prepare(ctx)
     original_cfg=model_call.load_config(Path(config_path or model_call.DEFAULT_CONFIG))
     cfg,role=role_config(ctx,original_cfg)
     before = snapshot(ctx)
@@ -182,7 +198,7 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
     import iterate
     evidence = {}
     for name in ('task.json', 'model.yaml', 'leads.yaml', 'extracted.json', 'sizes.json',
-                 'anchors.json', 'plateau.json', 'budget.json', 'decisions.json', 'rerun-origin.json'):
+                 'anchors.json', 'plateau.json', 'budget.json', 'decisions.json', 'rerun-origin.json', 'screening.json'):
         path = ctx.spec(name)
         if path.is_file():
             import yaml
@@ -224,6 +240,9 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
             'size_rel': (jload(ctx.spec('thresholds.json'), {}) or {}).get('size_rel'),
             'size_abs': (jload(ctx.spec('thresholds.json'), {}) or {}).get('size_abs'),
             'budget_projection': size_protocol.budget_preflight(ctx, sizes)}
+    screening=((jload(ctx.spec('task.json'),{}) or {}).get('study') or {}).get('screening')
+    if screening and (ctx.reports_dir/'candidate-review.json').is_file():
+        evidence['reports/candidate-review.json']=jload(ctx.reports_dir/'candidate-review.json')
     if context:
         p = (ctx.root / context).resolve()
         if ctx.root not in p.parents or p.parts[-1] == 'key' or p.suffix not in ('.md', '.txt', '.json'):
@@ -262,7 +281,7 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
     decision = validate_decision(reply['content'])
     if snapshot(ctx) != before:
         raise ValueError('CASE evidence changed during model call; discard approval and retry')
-    dependency=approval_dependencies(ctx,phase) if phase in ('source','design') and role=='model2' else None
+    dependency=approval_dependencies(ctx,phase) if phase in ('source','design') and (role=='model2' or __import__('feasibility').active(ctx)) else None
     data = {'phase': phase, 'model': reply['model'], 'primary': cfg['primary'],
             **({'approval_dependencies':dependency} if dependency is not None else {}),
             'decision_role':role,'configured_model1':original_cfg['primary'],'configured_model2':original_cfg['fallback'],
@@ -335,27 +354,117 @@ def execute(ctx, phase, n, timeout=3600, config_path=None):
     return event
 
 
+def _reserve_registration(ctx):
+    import budget_reservations
+    task=jload(ctx.spec('task.json'),{}) or {}
+    screen=(task.get('study') or {}).get('screening')
+    if screen is None:return None
+    route=task.get('model_routing') or {}
+    root=Path(route.get('budget_root') or '')
+    account=Path(screen.get('account_file') or '')
+    if not root.is_absolute() or not account.is_absolute() or account.resolve()!=root.resolve()/'budget-reservations.json':
+        raise ValueError('shared budget account must be the frozen budget_root/budget-reservations.json')
+    if ctx.root in account.resolve().parents:raise ValueError('shared account must be outside CASE')
+    budget=jload(ctx.spec('budget.json'))
+    amount=budget['estimate']['total_cpuh']*budget['caps']['factor']
+    reservation_id=screen['reservation_id']
+    owner=str(ctx.root)
+    if decision_role(ctx)=='model2':
+        # A screened takeover shares the terminated parent's allocation. A
+        # different CASE cannot claim it just by copying a reservation ID.
+        import fullflow
+        origin=fullflow.validate_origin(ctx)
+        parent=Ctx(origin['parent_case'])
+        receipt=jload(parent.reports_dir/'model2-rerun.json',{})
+        parent_task=jload(parent.spec('task.json'))
+        registration=ledger.first(parent,'anchors')
+        if (ctx.root!=parent.root.with_name(parent.root.name+'-model2-rerun')
+                or receipt.get('case')!=owner
+                or receipt.get('origin_sha256')!=sha_file(ctx.spec('rerun-origin.json'))
+                or not ledger.verify(parent)[0] or not ledger.verify(ctx)[0]
+                or not any(e.get('origin_sha256')==receipt['origin_sha256'] and e.get('case')==owner
+                           for e in ledger.of(parent,'fullflow_rerun'))
+                or not fullflow.ended(parent)
+                or (parent_task.get('study') or {}).get('screening')!=screen
+                or (parent_task.get('model_routing') or {}).get('budget_root')!=str(root)
+                or sha_file(parent.spec('budget.json'))!=sha_file(ctx.spec('budget.json'))):
+            raise ValueError('unverified shared model2 budget origin')
+        if registration:
+            row=budget_reservations._load(account)['reservations'].get(reservation_id,{})
+            inherited=ledger.first(ctx,'fullflow_origin') or {}
+            if (row.get('owner')!=str(parent.root) or row.get('amount')!=amount or row.get('state')!='committed'
+                    or registration.get('task_sha')!=sha_file(parent.spec('task.json'))
+                    or registration.get('budget_sha')!=sha_file(parent.spec('budget.json'))
+                    or inherited.get('parent_spent_s')!=ledger.ensemble_wall_s(parent)
+                    or inherited.get('parent_spent_s')>=amount*3600):
+                raise ValueError('parent budget missing, exhausted or changed')
+            return None  # already committed, never free or charge the parent twice
+    row=budget_reservations.reserve(account,reservation_id,amount,owner)
+    if row['state']!='reserved':raise ValueError('registration budget already committed')
+    return account,reservation_id,owner
+
+
 def _execute(ctx, phase, n, timeout=3600):
     if phase not in COMMANDS:
         raise ValueError('source/design decisions are reviewed by host, not executable scripts')
+    import assurance, math
+    if not math.isfinite(float(timeout)) or float(timeout)<=0:
+        raise ValueError('invalid timeout')
+    if phase in ('ensemble','regime','sizes','web_validate') and ledger.first(ctx,'fullflow_rerun'):
+        raise ValueError('parent production closed after model2 takeover')
+    if phase!='register':return _invoke(ctx,phase,n,timeout)
+    import budget_reservations, run_control, staged_execution
+    # Serialize competing registrations for the same CASE, including settlement.
+    with run_control.lease(ctx.root,'registration'):
+        if staged_execution.pending(ctx) or run_control.unsealed(ctx.root):
+            raise ValueError('resolve pending publication or active invocation before registration')
+        if ledger.first(ctx,'anchors'):raise ValueError('already registered')
+        require_prior_decisions(ctx,phase)
+        authorize(ctx,phase,n)
+        held=_reserve_registration(ctx)
+        event=_invoke(ctx,phase,n,timeout)
+        # An exception or interrupted publication leaves the hold intact for review.
+        if held:
+            path,ident,owner=held
+            if event['returncode']==0:
+                budget_reservations.commit(path,ident,owner=owner)
+            elif not (ledger.first(ctx,'anchors') or staged_execution.pending(ctx) or run_control.unsealed(ctx.root)):
+                budget_reservations.release(path,ident,owner=owner)
+        return event
+
+
+def _invoke(ctx,phase,n,timeout):
     import assurance
     if assurance.enabled(ctx,'runtime'):
         import staged_execution
         return staged_execution.execute(ctx,phase,n,COMMANDS[phase],timeout)
     require_prior_decisions(ctx, phase)
     authorize(ctx, phase, n)
-    env = dict(os.environ, KP_MODEL_DECISION=str(n), KP_MODEL_PHASE=phase)
+    env = dict(os.environ, KP_MODEL_DECISION=str(n), KP_MODEL_PHASE=phase, KP_CASE_ROOT=str(ctx.root))
     command = [sys.executable, str(HERE / COMMANDS[phase][0]), *COMMANDS[phase][1:], '--root', str(ctx.root)]
     before_n = len(ledger.entries(ctx))
-    completed = subprocess.run(command, cwd=ctx.root, env=env, capture_output=True, text=True)
+    try:
+        completed = subprocess.run(command, cwd=ctx.root, env=env, capture_output=True,
+                                   text=True, timeout=float(timeout))
+        timed_out = False
+        stdout, stderr, returncode = completed.stdout, completed.stderr, completed.returncode
+    except subprocess.TimeoutExpired as exc:
+        timed_out = True
+        stdout = exc.stdout or ''
+        stderr = exc.stderr or ''
+        if isinstance(stdout,bytes):stdout=stdout.decode('utf-8','replace')
+        if isinstance(stderr,bytes):stderr=stderr.decode('utf-8','replace')
+        returncode = -15
     path = ctx.results_dir / f'model_execution_{len(ledger.entries(ctx))}.json'
     output = OUTPUTS.get(phase)
     outputs = {output: sha_file(ctx.root / output)} if output and (ctx.root / output).is_file() else {}
     jdump(path, {'phase': phase, 'decision_n': n, 'argv': command,
-                 'returncode': completed.returncode, 'stdout': completed.stdout, 'stderr': completed.stderr,
+                 'returncode': returncode, 'timed_out': timed_out,
+                 'stdout': stdout, 'stderr': stderr,
                  'outputs': outputs, 'producer_events': [e['n'] for e in ledger.entries(ctx)[before_n:]]})
     return ledger.append(ctx, 'model_execution', {'file': str(path.relative_to(ctx.root)),
-        'phase': phase, 'decision_n': n, 'outputs': outputs, 'returncode': completed.returncode})
+        'phase': phase, 'decision_n': n, 'outputs': outputs, 'returncode': returncode,
+        'timed_out': timed_out})
 
 
 def producer_phase(kind, payload):
@@ -519,7 +628,10 @@ def gate(ctx):
             refused=execution.get('disposition')=='complete_refusal' and record['state']=='child_failed' and record['returncode']==1
             if record['state']!='completed' and not refused:
                 newer=[e for e in events if e['kind']=='model_execution' and e.get('phase')==execution.get('phase') and e['n']>execution['n'] and e.get('returncode')==0]
-                if not newer:return INCOMPLETE,'latest invocation did not complete: '+execution['phase'],{}
+                if not newer:
+                    retries=[e for e in events if e['kind']=='model_execution' and e.get('phase')==execution.get('phase') and e['n']>execution['n']]
+                    if not retries or not __import__('recovery_evidence').resolved_refusal(ctx,events,retries[-1]):
+                        return INCOMPLETE,'latest invocation did not complete: '+execution['phase'],{}
         if not ledger.verify(ctx)[0]:
             return FAIL, 'model routing ledger is not intact', {}
         first_producer = next((e['n'] for e in events if producer_phase(e['kind'], e)), None)
@@ -530,8 +642,8 @@ def gate(ctx):
             receipt = decision_event(ctx, receipts[-1]['n'])
             if receipt['decision']['action'] != 'proceed':
                 return INCOMPLETE, 'configured model has not approved the ' + phase + ' phase', {}
-            if decision_role(ctx)=='model2' and receipt.get('approval_dependencies')!=approval_dependencies(ctx,phase):
-                return FAIL,'model2 '+phase+' approval dependencies are stale',{}
+            if (decision_role(ctx)=='model2' or __import__('feasibility').active(ctx)) and receipt.get('approval_dependencies')!=approval_dependencies(ctx,phase):
+                return FAIL,decision_role(ctx)+' '+phase+' approval dependencies are stale',{}
             if first_producer is not None and not any(e['n'] < first_producer
                     and e['decision']['action'] == 'proceed' for e in receipts):
                 return FAIL, 'source/design model decisions were added only after production', {}

@@ -292,6 +292,18 @@ def make_disorder(kind: str, W: float, rng, ops=None, disorder_cfg=None, geometr
     cache = {}
     cfg = disorder_cfg or {}
 
+    if cfg.get('kind',kind) != kind:
+        raise ValueError('disorder protocol kind mismatch')
+    if kind=='atomic_gaussian_k0':
+        if cfg.get('strength_axis')!='K0_exact_finite':
+            raise ValueError('atomic_gaussian_k0 requires strength_axis=K0_exact_finite')
+    elif 'strength_axis' in cfg:
+        raise ValueError('unsupported strength_axis for disorder kind '+str(kind))
+
+    if kind=='atomic_gaussian_k0':
+        field=__import__('atomic_gaussian').draw(geometry,cfg,W,rng)
+        return lambda x,site: np.diag(field[x,site[0]])
+
     if kind in ('graphene_gaussian', 'gaussian_impurity'):
         if geometry is None:
             raise SystemExit('graphene_gaussian disorder needs the device geometry')

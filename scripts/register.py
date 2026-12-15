@@ -23,6 +23,7 @@ mean the numbers were chosen with the data in hand).
 """
 from __future__ import annotations
 
+import os
 import _blas  # noqa: F401  (pins BLAS threads; must precede numpy)
 import argparse
 
@@ -248,6 +249,8 @@ def register(ctx, force=False):
         jdump(ctx.reports_dir / "register.json", {"status": FAIL, "problems": problems})
         raise SystemExit("register: FAIL\n  " + "\n  ".join(problems))
 
+    if __import__('feasibility').active(ctx):
+        __import__('design_screen').verify_registration(ctx,sp)
     payload = _freeze(dec, pl, items, sp, budget, ctx)
     payload["after_pilot"] = bool(pilots)
     payload["input_artifacts"] = {str(p.relative_to(ctx.root)): sha_file(p)

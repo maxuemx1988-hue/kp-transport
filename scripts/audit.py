@@ -104,12 +104,27 @@ def main(argv=None):
             print(json.dumps(out, ensure_ascii=False, indent=2))
         return iterate.auto_exit_code(out)
     if a.json:
+        # Final CLI verdicts belong in the same document. Preserve the legacy
+        # schema for plain --json while --target/--complete-task always emit one
+        # JSON object and keep refusal status machine-readable.
+        output = dict(res)
+        if a.complete_task:
+            import task_contract
+            ok, bad = task_contract.completion(ctx, res)
+            output['completion'] = {'accepted': ok, 'reasons': bad}
+            print(json.dumps(output, indent=2, ensure_ascii=False))
+            return 0 if ok else 1
+        if a.target:
+            ok, bad = admit(res, a.target, final=False if a.entry else None)
+            output['admission'] = {'target': a.target, 'accepted': ok, 'reasons': bad}
+            print(json.dumps(output, indent=2, ensure_ascii=False))
+            return 0 if ok else 1
         print(json.dumps(res, indent=2, ensure_ascii=False))
-    elif a.next:
+        return 0 if res['counts'].get(FAIL, 0) == 0 else 1
+    if a.next:
         import next as next_script
         print(next_script.next_action(ctx)[2])
-    else:
-        print(table(res))
+        return 0
     if a.complete_task:
         import task_contract
         ok, bad = task_contract.completion(ctx, res)
@@ -122,6 +137,7 @@ def main(argv=None):
             return 0
         print(f"\nREFUSE {a.target}:\n  " + "\n  ".join(bad))
         return 1
+    print(table(res))
     return 0 if res["counts"].get(FAIL, 0) == 0 else 1
 
 

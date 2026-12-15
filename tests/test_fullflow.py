@@ -12,7 +12,7 @@ import ledger,fullflow as F,pipeline as P
 def parent(tmp_path):
     ctx=scaffold(tmp_path/'original')
     task=jload(ctx.spec('task.json'));task.update(status='ready',mode='ucf',study=None)
-    task['model_routing']={'required':True,'pdf_required':False}
+    task['model_routing']={'schema':2,'required':True,'pdf_required':False,'model2_rerun':{'enabled':True,'allowed_root':str(ctx.root.parent)}}
     task['assurance']={'schema':1,'diagnostics':False,'references':False,'runtime':False,'records':False,'statistics':False}
     jdump(ctx.spec('task.json'),task)
     ledger.append(ctx,'task_end',{'reason':'stopped without requested transport results'})
@@ -37,7 +37,7 @@ def test_fresh_takeover_preserves_inputs_failure_history_and_budget(parent):
     jdump(ctx.results_dir/'failed-output.json',{'failure':'retained'})
     before={str(p.relative_to(ctx.root)):p.read_bytes() for d in ('spec','results') for p in (ctx.root/d).rglob('*') if p.is_file()}
     prefix=(ctx.reports_dir/'ledger.jsonl').read_bytes()
-    child=F.prepare(ctx)
+    child=F.prepare(ctx,allowed_roots=[ctx.root.parent])
     assert child.root!=ctx.root and child.root.parent==ctx.root.parent
     assert not (child.results_dir/'failed-output.json').exists()
     assert not (child.build_dir/'model.json').exists()
@@ -45,7 +45,7 @@ def test_fresh_takeover_preserves_inputs_failure_history_and_budget(parent):
     assert P.decision_role(child)=='model2' and not F.configured(child)
     assert all((ctx.root/name).read_bytes()==b for name,b in before.items())
     assert (ctx.reports_dir/'ledger.jsonl').read_bytes().startswith(prefix)
-    assert F.prepare(ctx).root==child.root
+    assert F.prepare(ctx,allowed_roots=[ctx.root.parent]).root==child.root
     assert len([e for e in ledger.entries(ctx) if e['kind']=='fullflow_rerun'])==1
     assert F.maybe_restart(child)['action']=='no_model2_rerun'
     assert ledger.verify(ctx)[0] and ledger.verify(child)[0]
@@ -55,12 +55,12 @@ def test_parent_compute_spend_is_not_reset_by_fresh_case(parent):
     task=jload(parent.spec('task.json'));task['model_routing']['required']=False;jdump(parent.spec('task.json'),task)
     ledger.append(parent,'ensemble',{'wall_s':100.,'run_wall_s':100.})
     task['model_routing']['required']=True;jdump(parent.spec('task.json'),task)
-    child=F.prepare(parent)
+    child=F.prepare(parent,allowed_roots=[parent.root.parent])
     assert ledger.ensemble_wall_s(child)==100.
 
 
 def test_model2_role_is_called_directly_and_audited_without_fake_failover(parent,monkeypatch,tmp_path):
-    child=F.prepare(parent);calls=fake_models(monkeypatch,tmp_path)
+    child=F.prepare(parent,allowed_roots=[parent.root.parent]);calls=fake_models(monkeypatch,tmp_path)
     source=P.checkpoint(child,'source');design=P.checkpoint(child,'design')
     assert calls==['two','two']
     assert source['decision_role']=='model2' and source['configured_model1']=='one' and source['configured_model2']=='two'
@@ -72,7 +72,7 @@ def test_model2_role_is_called_directly_and_audited_without_fake_failover(parent
 
 
 def test_fullflow_restarts_every_requested_phase_instead_of_iteration_only(parent,monkeypatch,tmp_path):
-    child=F.prepare(parent);calls=fake_models(monkeypatch,tmp_path);executed=[]
+    child=F.prepare(parent,allowed_roots=[parent.root.parent]);calls=fake_models(monkeypatch,tmp_path);executed=[]
     def execute(ctx,phase,n,timeout=3600,config_path=None):
         executed.append(phase)
         output=P.OUTPUTS[phase];path=ctx.root/output
@@ -95,7 +95,7 @@ def test_fullflow_restarts_every_requested_phase_instead_of_iteration_only(paren
 
 
 def test_model2_revision_is_a_reviewed_plan_not_executed_generated_code(parent,monkeypatch,tmp_path):
-    child=F.prepare(parent);fake_models(monkeypatch,tmp_path)
+    child=F.prepare(parent,allowed_roots=[parent.root.parent]);fake_models(monkeypatch,tmp_path)
     import model_call as M
     monkeypatch.setattr(M,'call_model',lambda *a,**k:{'model':'two','content':json.dumps({'action':'revise','reason':'missing Hamiltonian coefficient','plan':'do not execute arbitrary model code','checks':'source closure'})})
     monkeypatch.setattr(P,'execute',lambda *a,**k:pytest.fail('no stage may run before source approval'))
@@ -106,7 +106,7 @@ def test_model2_revision_is_a_reviewed_plan_not_executed_generated_code(parent,m
 
 def test_pdf_takeover_passes_all_pages_to_independent_ocr(parent,monkeypatch,tmp_path):
     pdf=parent.root/'sources/paper.pdf';pdf.parent.mkdir();pdf.write_bytes(b'fake PDF for call contract')
-    child=F.prepare(parent);fake_models(monkeypatch,tmp_path)
+    child=F.prepare(parent,allowed_roots=[parent.root.parent]);fake_models(monkeypatch,tmp_path)
     seen=[]
     def ocr(ctx,pdf,pages,config_path=None,**kwargs):
         seen.append((pdf,pages,config_path))
@@ -119,7 +119,7 @@ def test_pdf_takeover_passes_all_pages_to_independent_ocr(parent,monkeypatch,tmp
 
 
 def test_pending_publication_is_recovered_before_any_new_model_decision(parent,monkeypatch,tmp_path):
-    child=F.prepare(parent);fake_models(monkeypatch,tmp_path)
+    child=F.prepare(parent,allowed_roots=[parent.root.parent]);fake_models(monkeypatch,tmp_path)
     import staged_execution as X
     marker=child.runs_dir/'publications/run-one/manifest.json';order=[]
     monkeypatch.setattr(X,'pending',lambda ctx:[marker] if not order else [])
@@ -133,7 +133,7 @@ def test_pending_publication_is_recovered_before_any_new_model_decision(parent,m
 
 
 def test_changed_source_requires_new_model2_interpretation(parent,monkeypatch,tmp_path):
-    child=F.prepare(parent);calls=fake_models(monkeypatch,tmp_path)
+    child=F.prepare(parent,allowed_roots=[parent.root.parent]);calls=fake_models(monkeypatch,tmp_path)
     P.checkpoint(child,'source');P.checkpoint(child,'design')
     p=child.root/'sources/note.txt';p.parent.mkdir(exist_ok=True);p.write_text('new source input')
     assert P.gate(child)[0]=='FAIL'
@@ -147,7 +147,7 @@ def test_changed_source_requires_new_model2_interpretation(parent,monkeypatch,tm
 
 
 def test_rerun_does_not_allow_silent_threshold_or_physics_changes(parent):
-    child=F.prepare(parent)
+    child=F.prepare(parent,allowed_roots=[parent.root.parent])
     threshold=jload(child.spec('thresholds.json'));threshold['ucf_rel']=100;jdump(child.spec('thresholds.json'),threshold)
     with pytest.raises(ValueError,match='scientific inputs'):F.validate_origin(child)
     assert P.gate(child)[0]=='FAIL'
@@ -159,9 +159,9 @@ def test_interrupted_creation_resumes_once_and_archives_partial_evidence(parent,
         original(src,dest);counter.append(str(src))
         if len(counter)==1:raise OSError('synthetic interruption during creation')
     monkeypatch.setattr(F,'_copy_tree',interrupted)
-    with pytest.raises(OSError):F.prepare(parent)
+    with pytest.raises(OSError):F.prepare(parent,allowed_roots=[parent.root.parent])
     monkeypatch.setattr(F,'_copy_tree',original)
-    child=F.prepare(parent)
+    child=F.prepare(parent,allowed_roots=[parent.root.parent])
     assert P.decision_role(child)=='model2'
     assert list((child.root/'_creation_archive').rglob('model.yaml'))
     assert len([e for e in ledger.entries(parent) if e['kind']=='fullflow_rerun'])==1
@@ -220,7 +220,7 @@ def test_terminal_report_execution_and_iteration_stop_hooks(parent,monkeypatch):
 
 
 def test_scientific_refusal_is_retained_while_report_can_still_be_written(parent,monkeypatch,tmp_path):
-    child=F.prepare(parent);fake_models(monkeypatch,tmp_path)
+    child=F.prepare(parent,allowed_roots=[parent.root.parent]);fake_models(monkeypatch,tmp_path)
     phases=[]
     monkeypatch.setattr(__import__('size_protocol'),'ensure_internal_ladder',lambda ctx:None)
     monkeypatch.setattr(__import__('size_protocol'),'budget_preflight',lambda *a,**k:{'status':'PASS'})
@@ -243,7 +243,7 @@ def test_scientific_refusal_is_retained_while_report_can_still_be_written(parent
 
 
 def test_fullflow_failure_is_retained_and_not_recursively_retried(parent,monkeypatch,tmp_path):
-    child=F.prepare(parent);fake_models(monkeypatch,tmp_path)
+    child=F.prepare(parent,allowed_roots=[parent.root.parent]);fake_models(monkeypatch,tmp_path)
     monkeypatch.setattr(__import__('size_protocol'),'ensure_internal_ladder',lambda ctx:None)
     monkeypatch.setattr(__import__('size_protocol'),'budget_preflight',lambda *a,**k:{'status':'PASS'})
     def fail(ctx,phase,n,**k):return ledger.append(ctx,'model_execution',{'phase':phase,'decision_n':n,'returncode':1,'outputs':{}})

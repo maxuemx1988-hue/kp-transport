@@ -1,7 +1,7 @@
 ---
 name: kp-transport
 description: 从论文的低能有效哈密顿量（k·p 多项式 / 紧束缚参数）推导可计算的紧束缚格点模型，再求解量子输运电导（透射、量子化台阶、无序系综 ⟨G⟩(W)）与电导涨落（UCF 振幅 δG、P(s)、平台与尺寸收敛），并以门禁保证每个数字可核验、可追溯。当任务涉及「把 k·p 参数映射成 TB 模型」「RGF/Kwant 求解电导与台阶」「无序系综与 UCF 涨落」「结果对不上要归因」时使用。入口 A（已有 tb 模型）与入口 B（只有 k·p 多项式）都覆盖；不适用于纯解析推导或实验数据处理。
-version: 2.9.1
+version: 3.0.0-rc1
 ---
 
 # kp-transport
@@ -23,6 +23,10 @@ version: 2.9.1
 | `references/13-principal-layer-geometry.md` | square/honeycomb/自定义晶格 → H00/H01 与 H1 检查 |
 | `references/08-gates.md` | 门禁完整表（计数由 facts.py 输出），红了先查这里 |
 | `VERSION` | 与本文 frontmatter 的 `version` 必须一致（`scripts/facts.py` 会报） |
+
+## v3.0.0-rc1 使用说明
+
+新 CASE 请先阅读 [候选版说明](releases/v3.0.0-rc1.md)。选择启用 `study.screening` 时，先登记来源、候选与共享预算，再按下文模型路由执行。历史 CASE 的生产者指纹绑定原版本，复核时应使用当时的代码。
 
 ## 新研究目标：形状优先的 UCF 方差平台（v2.9）
 
@@ -105,6 +109,12 @@ python3 $S/review_html.py --root .        # 可选：给专家的自包含 HTML�
   `REPORT.md`。CASE 子目录名描述分支（如 `weyl-A2`、`nodal-B1.5`），不再重复 DOI。
 - 目录已存在时**不覆盖、不改写历史**：新契约版本放进新的 CASE 子目录，旧 CASE 原样
   保留（历史无契约 CASE 记 INCOMPLETE，不追溯补写）。
+
+### v3.0.0-rc1 新 CASE 运行约束
+
+新建任务若启用 model2 接管，在 model_routing 下设 schema=2，并将 model2_rerun.allowed_root 填成允许容纳父 CASE 和接管分支的绝对目录。KP_FULLFLOW_FORBID_NEW_CASE=1 在创建入口阻断该接管。历史任务沿用当时的执行版本，禁止改写已注册 task。私有模型状态支持 KP_PRIVATE_ROOT 或 KP_PIPELINE_WORK_ROOT 两种绝对目录设置，二者同时设置时应指向同一目录。
+
+显式启用 study.screening 时，以独立来源裁决为依据核对 design_screen.canonical 的全部字段。预览仅检验必要条件。先按历史支出、在途任务和预留对账，用预算服务初始化净可用余额，不得将未知历史消耗当零。model_routing.budget_root 指向 CASE 外的共享绝对目录，screening.account_file 为该目录下的 budget-reservations.json，reservation_id 按分支唯一。注册获批并通过授权检查后才预留，正常成功提交，明确拒绝才释放。异常中断保留预留并人工对账。预算预留并不证明物理可行性。
 
 ### 默认模型与故障接管
 
@@ -295,7 +305,7 @@ v2.7.0 的新模板启用 diagnostics/references/runtime/records/statistics。�
 不是"再调调 `nk`"。
 
 **`G = g·T`，而 K1 校验的是 `T = N_modes`。** `g` 在两边抵消，所以弹道恒等式抓不到
-错误的 `g`；`g` 错了会是 `<G>` 差因子、`ΔG` 差 `√g`，由 R2/T3 抓。
+错误的 `g`。同一随机透射 T 乘以 g 时，平均电导和 ΔG 都乘以 g，Var(G) 乘以 g²。独立等分布块相加时 ΔG 才按 √g 缩放，相关块必须计入协方差。
 
 **引线是中心区时恒等式成立；引线是另一种材料时它失效。** `targets.leads.mode: same`
 （默认）下引线就是中心区第 0 块，`T = N_modes` 是恒等式，K1 是硬门。

@@ -47,7 +47,12 @@ def validate(ctx,task):
                 sp=__import__('spec').load(ctx.root);physical_shape(sp)
                 if not (sp['targets']['geometry'].get('transverse_bc')):errors.append('explicit platform geometry requires targets.geometry.transverse_bc')
             except (KeyError,TypeError,ValueError,AttributeError,OSError):errors.append('explicit platform geometry requires a complete geometry and axis mapping')
-        errors.extend(protocol_errors(p))
+        base_length=None
+        if 'screening' in p:
+            if not isinstance(p['screening'],dict) or p['screening'].get('schema')!=1:
+                errors.append('invalid pilot screening schema')
+            base_length=__import__('spec').load(ctx.root)['targets']['geometry']['L']
+        errors.extend(protocol_errors(p,base_length))
         if not p.get('paper_comparison') and not (p.get('theory') or {}).get('required'):
             pl=jload(ctx.spec('plateau.json'),{}) or {}
             if any((x.get('expect') or {}).get('delta_G') is not None for x in pl.get('items',[])):
@@ -69,7 +74,7 @@ def validate(ctx,task):
     return errors
 
 
-def protocol_errors(p):
+def protocol_errors(p,base_length=None):
     errors=[]
     window=p.get('window_selection') or {}
     if window.get('kind')=='preregistered':
@@ -91,7 +96,8 @@ def protocol_errors(p):
             if not isinstance(ref,dict) or type(ref.get('L')) is not int or ref['L']<=0:
                 errors.append('regime length must be a positive integer');continue
             lengths.append(ref['L'])
-            if ref.get('file')!=f"results/ensemble_regime_L{ref['L']}.json":errors.append('regime sample path must match its registered length')
+            expected='results/ensemble.json' if ref['L']==base_length else f"results/ensemble_regime_L{ref['L']}.json"
+            if ref.get('file')!=expected:errors.append('regime sample path must match its registered length')
         if len(set(lengths))!=len(lengths):errors.append('regime lengths must be distinct')
     for key in ('resistance_residual_rel','max_ell_over_L'):
         value=regime.get(key)
@@ -109,7 +115,7 @@ def plan_regime(ctx):
         length=int(S.load(ctx.root)['targets']['geometry']['L']);period=size_protocol.block_period(ctx)
         lengths=sorted({max(period,int(math.floor(length*f/period+.5))*period) for f in (.5,.75,1.)})
         if len(lengths)<3:raise ValueError('baseline too short for three distinct Ohmic diagnostic lengths')
-        cfg['ensembles']=[{'L':n,'file':f'results/ensemble_regime_L{n}.json'} for n in lengths]
+        cfg['ensembles']=[{'L':n,'file':('results/ensemble.json' if n==length and 'screening' in p else f'results/ensemble_regime_L{n}.json')} for n in lengths]
     jdump(ctx.spec('task.json'),task)
     return cfg
 

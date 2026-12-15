@@ -245,6 +245,16 @@ def validate(ctx, task=None):
         route=task['model_routing']
         if not isinstance(route,dict):errors.append('model_routing must be an object')
         else:
+            if route.get('schema') not in (None,2):errors.append('model_routing.schema must be 2')
+            if route.get('schema')==2 and isinstance(route.get('model2_rerun'),dict) and route['model2_rerun'].get('enabled'):
+                raw_root=(route.get('model2_rerun') or {}).get('allowed_root')
+                if not isinstance(raw_root,str) or not raw_root or not Path(raw_root).is_absolute():
+                    errors.append('model2_rerun.allowed_root must be a frozen absolute path')
+                else:
+                    allowed=Path(raw_root).resolve();case_root=ctx.root.resolve()
+                    target=case_root.parent/(case_root.name+'-model2-rerun')
+                    if not (case_root==allowed or allowed in case_root.parents) or not (target==allowed or allowed in target.parents):
+                        errors.append('model2 takeover CASE lies outside allowed_root')
             if route.get('decision_role','model1') not in ('model1','model2'):errors.append('model_routing.decision_role must be model1 or model2')
             takeover=route.get('model2_rerun')
             if takeover is not None:
@@ -267,6 +277,18 @@ def validate(ctx, task=None):
             __import__('uncertainty').validate_config((jload(ctx.spec('thresholds.json'),{}) or {}).get('statistics'))
         except ValueError as exc:
             errors.append(str(exc))
+    screening=(task.get('study') or {}).get('screening')
+    if screening is not None:
+        route=task.get('model_routing') or {};budget_root=route.get('budget_root')
+        if not isinstance(screening,dict) or screening.get('schema')!=1:
+            errors.append('study.screening needs schema=1')
+            return errors
+        if not isinstance(budget_root,str) or not budget_root or not Path(budget_root).is_absolute():
+            errors.append('screened study needs an absolute model_routing.budget_root')
+        elif not isinstance(screening.get('account_file'),str) or not Path(screening['account_file']).is_absolute() or Path(screening['account_file']).resolve()!=Path(budget_root).resolve()/'budget-reservations.json':
+            errors.append('screening account must be budget_root/budget-reservations.json')
+        if not isinstance(screening.get('reservation_id'),str) or not screening.get('reservation_id'):
+            errors.append('screening needs a stable reservation_id')
     import study
     errors.extend(study.validate(ctx,task))
     mode = task.get('mode')

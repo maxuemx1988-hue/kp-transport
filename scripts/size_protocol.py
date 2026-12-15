@@ -356,6 +356,7 @@ def budget_preflight(ctx, sizes, remaining_only=False):
     import study
     if study.platform(ctx):
         for ref in ((study.policy(ctx) or {}).get('regime') or {}).get('ensembles') or []:
+            if int(ref['L'])==L0 and ref['file']=='results/ensemble.json':continue
             r={'label':'regime_L'+str(ref['L']),'L':int(ref['L']),'W':list(W0)}
             geometries[r['label']]=r
     factors=[]
