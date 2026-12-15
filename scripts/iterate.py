@@ -148,9 +148,27 @@ def run_command(ctx, argv, timeout=60, diagnostic=None):
         import uuid
         execution_root = ctx.runs_dir / 'diagnostics' / ('diagnostic-' + uuid.uuid4().hex)
         execution_root.mkdir(parents=True)
-        for folder in ('spec', 'build', 'results', 'sources', 'reports'):
+        for folder in ('spec', 'build', 'results', 'sources', 'reports', 'runs/ensembles', 'runs/executions'):
             if (ctx.root / folder).exists():
                 shutil.copytree(ctx.root / folder, execution_root / folder)
+        # Copy only pinned outputs of prior experiments. Copying the diagnostics
+        # directory into its own new child recurses and duplicates old histories.
+        for previous in events(ctx):
+            if previous['kind']!='iteration_command' or not previous.get('diagnostic_only'):
+                continue
+            relative=Path(previous['execution_root'])
+            original=(ctx.root/relative).resolve()
+            if relative.is_absolute() or '..' in relative.parts or (ctx.runs_dir/'diagnostics').resolve() not in original.parents:
+                raise ValueError('prior diagnostic path escaped CASE')
+            (execution_root/relative).mkdir(parents=True,exist_ok=True)
+            artifact=jload(ctx.root/previous['artifact']['path'])
+            for name,digest in artifact.get('output_hashes',{}).items():
+                source=(original/name).resolve()
+                if original not in source.parents or not source.is_file() or sha_file(source)!=digest:
+                    raise ValueError('prior diagnostic output missing or changed: '+name)
+                target=execution_root/relative/name
+                target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(source,target)
         diagnostic_ref = {'diagnostic_only': True, 'execution_root':str(execution_root.relative_to(ctx.root)),
                           'input_snapshot': st['pending']['diagnostic_inputs']}
     production_before = _tree_hashes(ctx.root) if diagnostic else {}
@@ -185,7 +203,8 @@ def run_command(ctx, argv, timeout=60, diagnostic=None):
             for name in sorted(set(production_before)|set(production_after))
             if production_before.get(name)!=production_after.get(name)}
         diagnostic_ref['output_hashes'] = {str(p.relative_to(execution_root)):sha_file(p)
-            for p in execution_root.rglob('*') if p.is_file() and p.parts[-1] != 'ledger.jsonl'}
+            for p in execution_root.rglob('*') if p.is_file() and p.parts[-1] != 'ledger.jsonl'
+            and not p.relative_to(execution_root).as_posix().startswith('runs/diagnostics/')}
     record = {**execution_receipt, **diagnostic_ref, "source_hash": sha_obj(_sources(ctx)), "outputs": changed_outputs,
               "argv": argv, "cwd": str(execution_root), "timeout_s": timeout,
               "elapsed_s": time.monotonic() - t0, "returncode": code,
@@ -209,14 +228,14 @@ def archive_status(ctx):
         return "FAIL", str(exc), {}
 
 
-def start(ctx, max_rounds=3, no_progress_limit=2):
+def start(ctx, max_rounds=3, no_progress_limit=2, web_validation_sha256=None):
     if max_rounds < 1 or no_progress_limit < 1:
         raise ValueError("limits must be positive integers")
     verify(ctx)
     st = state(ctx)
     if st and not st["stopped"]:
         raise ValueError("an iteration session is already active")
-    return ledger.append(ctx, "iteration_start", {"schema": 2, "max_rounds": max_rounds,
+    return ledger.append(ctx, "iteration_start", {"schema": 2, "web_validation_sha256": web_validation_sha256, "max_rounds": max_rounds,
         "no_progress_limit": no_progress_limit, "fingerprints": _fingerprints(ctx),
         "audit": _audit(ctx)})
 
@@ -229,6 +248,13 @@ def enter(ctx):
     verify(ctx)
     snapshot = _audit(ctx)
     st = state(ctx)
+    mismatch = __import__('web_validation').iteration_evidence(ctx)
+    if st and mismatch and st['start'].get('web_validation_sha256') != mismatch['result_sha256']:
+        linked = [e for e in events(ctx) if e['kind']=='iteration_validation_link' and
+                  e.get('session_n')==st['start']['n'] and e.get('web_validation_sha256')==mismatch['result_sha256']]
+        if not linked:
+            ledger.append(ctx,'iteration_validation_link',{'session_n':st['start']['n'],
+                'web_validation_sha256':mismatch['result_sha256'], 'after_stop':bool(st['stopped']), 'audit':snapshot})
     if st and st["stopped"]:
         return {"action": "report_stop", "reason": st["stopped"]["reason"]}
     if st:
@@ -238,9 +264,12 @@ def enter(ctx):
                checks.STAGES.index(g["stage"]) <= checks.STAGES.index(stage)]
     blockers = [g for g in reached if g["status"] in ("FAIL", "BLOCKED_ENV") or
                 (stage == "report" and g["status"] == "INCOMPLETE")]
+    mismatch = __import__('web_validation').iteration_evidence(ctx)
+    if mismatch and not any(g['code']=='W2' for g in blockers):
+        blockers.append({'code':'W2'})
     if not blockers:
         return {"action": "continue_pipeline"}
-    event = start(ctx)
+    event = start(ctx, web_validation_sha256=mismatch['result_sha256'] if mismatch else None)
     return {"action": "propose_or_stop", "session_n": event["n"],
             "blockers": [g["code"] for g in blockers]}
 
@@ -277,9 +306,13 @@ def auto(ctx, config_path=None, work_root=None):
     # A frozen task that already satisfies its own contract needs no diagnosis, even
     # if unrelated report-stage gates are still INCOMPLETE.
     import task_contract
-    if task_contract.completion(ctx, _audit(ctx))[0]:
+    mismatch = __import__('web_validation').iteration_evidence(ctx)
+    if not mismatch and task_contract.completion(ctx, _audit(ctx))[0]:
         return {"action": "task_complete", "model_called": False}
     result = enter(ctx)
+    if result.get('action')=='report_stop' and __import__('fullflow').configured(ctx):
+        takeover=__import__('fullflow').maybe_restart(ctx,config_path=config_path)
+        if takeover.get('action')!='no_model2_rerun':return takeover
     if result.get("action") != "propose_or_stop":
         return {**result, "model_called": False}
     st = state(ctx)
@@ -320,6 +353,9 @@ def auto(ctx, config_path=None, work_root=None):
                 evidence_payload[name] = {"sha256": sha_file(path), "summary": summary}
             except (OSError, ValueError):
                 evidence_payload[name] = {"status": "unreadable"}
+    if mismatch:
+        evidence.append('results/web-validation.json')
+        evidence_payload['web_validation_diagnosis'] = mismatch
     protocol = (SKILL_DIR / "references/11-auto-iteration.md").read_text(encoding="utf-8")
     history = [{"kind": e["kind"], "round": e.get("round"),
                 "outcome": e.get("outcome"), "reason": e.get("reason"),
@@ -490,13 +526,22 @@ def end(ctx, note_path, diff_path=None, log_path=None, outcome="no_progress"):
         "fingerprints": after, "audit": _audit(ctx)})
 
 
-def stop(ctx, reason, note_path):
+def stop(ctx, reason, note_path, config_path=None):
     st = _active(ctx)
     if st["pending"]:
         raise ValueError("archive the pending round with end before stopping")
     if reason not in REASONS:
         raise ValueError(f"reason must be one of {REASONS}")
     note = _load_note(note_path, ("conclusion", "basis", "remaining", "next_action"))
+    links=[e for e in events(ctx) if e['kind']=='iteration_validation_link' and e.get('session_n')==st['start']['n']]
+    if st['start'].get('web_validation_sha256') or links:
+        boundary=max([st['start']['n']]+[e['n'] for e in links])
+        ends=[e for e in st['ends'] if e.get('begin_n',-1)>boundary]
+        if not ends and reason!='budget_exhausted':
+            raise ValueError('validation mismatch requires a completed captured diagnosis before stopping')
+        if reason=='budget_exhausted' and (len(st['begins'])<st['start'].get('max_rounds',3) and
+                ledger.ensemble_wall_s(ctx)/3600 < float(jload(ctx.spec('budget.json'))['estimate']['total_cpuh'])):
+            raise ValueError('validation diagnosis budget is not exhausted')
     snapshot = _audit(ctx)
     # Completion means all gates checked, including report-stage gates. Do not use
     # audit.admit(target=report), which intentionally skips the target-stage gates.
@@ -509,9 +554,12 @@ def stop(ctx, reason, note_path):
         if not any(r.get("kind") == "paper" and r.get("status") == PASS
                    for r in comparisons.get("rows", [])):
             raise ValueError("within_tolerance needs a passing paper-anchor comparison, not only green internal gates")
-    return ledger.append(ctx, "iteration_stop", {"reason": reason, "note": note,
+    event=ledger.append(ctx, "iteration_stop", {"reason": reason, "note": note,
         "artifact": _evidence(ctx, note_path, "conclusion"),
         "fingerprints": _fingerprints(ctx), "audit": snapshot})
+    if __import__('fullflow').configured(ctx):
+        return {**event,'terminal_followup':__import__('fullflow').maybe_restart(ctx,config_path=config_path)}
+    return event
 
 
 def verify(ctx):
@@ -627,6 +675,7 @@ def main(argv=None):
     p.add_argument("--log", default=None, help="legacy sessions only")
     p.add_argument("--outcome", required=True, choices=("improved", "no_progress", "reverted"))
     p = sub.add_parser("stop")
+    p.add_argument('--config',default=None,help='same explicit model configuration used for this task')
     p.add_argument("--note", required=True)
     p.add_argument("--reason", required=True, choices=REASONS)
     a = ap.parse_args(argv)
@@ -650,7 +699,7 @@ def main(argv=None):
         elif a.cmd == "end":
             result = end(ctx, a.note, a.diff, a.log, a.outcome)
         elif a.cmd == "stop":
-            result = stop(ctx, a.reason, a.note)
+            result = stop(ctx, a.reason, a.note,config_path=a.config)
         else:
             verify(ctx)
             result = state(ctx)

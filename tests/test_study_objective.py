@@ -29,7 +29,7 @@ def test_variance_is_the_size_convergence_observable_not_squared_mean_delta():
     assert not delta['converged']
 
 
-def test_auto_geometry_rejects_unstated_shape_and_designs_3d(tmp_path):
+def test_auto_geometry_chooses_unstated_shape_and_designs_3d(tmp_path):
     import yaml
     from init import scaffold
     from common import jdump,jload
@@ -37,8 +37,9 @@ def test_auto_geometry_rejects_unstated_shape_and_designs_3d(tmp_path):
     task=jload(ctx.spec('task.json'));task['status']='ready';task['study']={'schema':1,'objective':'ucf_platform',
         'observable':'variance_G','paper_comparison':False,'geometry':{'mode':'auto','ratios':[],'transverse_bc':'open'}}
     jdump(ctx.spec('task.json'),task)
-    with pytest.raises(ValueError,match='physical ratios'):
-        study.plan(ctx)
+    selected=study.plan(ctx)
+    assert selected['shape_origin']=='program_designed'
+    assert selected['chosen_ratios']==[5.,1.]
     task['study']['geometry']['ratios']=[2.,1.]
     jdump(ctx.spec('task.json'),task)
     sp=yaml.safe_load(ctx.spec('model.yaml').read_text());sp['lattice']['dims']=3

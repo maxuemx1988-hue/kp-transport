@@ -130,6 +130,18 @@ def _render(ctx, snapshot):
         for key in ('nconf', 'seed_base', 'wall_s'):
             if key in ens:
                 add('* ' + key + ': ' + field('results/ensemble.json', [key]))
+    web=optional('results/web-validation.json')
+    if web:
+        add('### Held-out webpage validation replay and comparison')
+        add('')
+        for key in ('entry_id','dataset_version','execution','semantics'):
+            if key in web:add('* '+key+': '+field('results/web-validation.json',[key]))
+        add('* Post-measurement plan under frozen policy and remaining CASE budget: '+field('results/web-validation-plan.json',[]))
+        if web.get('evaluation'):
+            for key in ('agreement','coverage','cases','tolerances','limits'):
+                add('* '+key+': '+field('results/web-validation.json',['evaluation',key]))
+        add('* Disagreement opens bounded diagnosis; physical inputs and tolerances stay frozen. Unknown protocol equivalence is NOT_COMPARABLE.')
+    add('')
     st = optional('results/stats.json')
     rows = []
     for i, row in enumerate(st.get('per_w', [])):

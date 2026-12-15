@@ -35,8 +35,10 @@ def validate(ctx,task):
         if cfg.get('mode') not in ('auto','explicit'):errors.append('study.geometry.mode must be auto or explicit')
         if cfg.get('mode')=='auto':
             ratios=cfg.get('ratios')
-            if not isinstance(ratios,list) or not ratios or any(not isinstance(x,(int,float)) or not math.isfinite(x) or x<=0 for x in ratios):
-                errors.append('study.geometry.ratios must explicitly state positive physical extents; absolute L/W may remain absent')
+            if ratios is not None and ratios!=[] and (not isinstance(ratios,list) or any(type(x) not in (int,float) or not math.isfinite(x) or x<=0 for x in ratios)):
+                errors.append('study.geometry.ratios must contain positive physical extents when supplied')
+            if cfg.get('family','auto') not in ('auto','quasi_1d','square','cube','explicit_ratio'):
+                errors.append('study.geometry.family must be auto, quasi_1d, square, cube or explicit_ratio')
             bc=cfg.get('transverse_bc')
             if bc not in ('open','periodic') and not (isinstance(bc,list) and bc and all(x in ('open','periodic') for x in bc)):
                 errors.append('study.geometry.transverse_bc must explicitly be open/periodic (or one per transverse axis)')
@@ -51,6 +53,13 @@ def validate(ctx,task):
             if any((x.get('expect') or {}).get('delta_G') is not None for x in pl.get('items',[])):
                 errors.append('platform without a theory/paper comparison must not inherit numeric Delta_G expectations from the toy template')
         if p.get('observable')!='variance_G':errors.append('ucf_platform primary observable must be variance_G')
+        web=p.get('web_validation')
+        if web is not None:
+            if not isinstance(web,dict):errors.append('study.web_validation must be an object')
+            else:
+                for key in ('enabled','agreement_required'):
+                    if type(web.get(key, True if key=='enabled' else False)) is not bool:errors.append('study.web_validation.'+key+' must be boolean')
+                if not isinstance(web.get('tolerance_rel',.3),(int,float)) or not math.isfinite(web.get('tolerance_rel',.3)) or web.get('tolerance_rel',.3)<=0:errors.append('study.web_validation.tolerance_rel must be positive')
         if not (task.get('assurance') or {}).get('statistics',False):errors.append('ucf_platform requires statistics assurance for bootstrap precision evidence')
         for name in ('min_mean_G','max_clean_fraction','max_variance_ci_rel','variance_flat_rel','size_variance_rel','size_variance_abs'):
             x=(p.get('acceptance') or {}).get(name)
@@ -136,6 +145,34 @@ def physical_shape(sp,geo=None):
             'definition':'supercell translation extents; explicit physical boundary offsets require a separate geometry mapping'}
 
 
+def choose_shape(sp,cfg):
+    """Choose a numerical research shape, never infer source-paper dimensions."""
+    axes=[sp['targets']['transport_axis']]+list(sp['targets'].get('transverse_axes') or [])
+    dims=int(sp['lattice']['dims'])
+    if dims not in (2,3) or len(axes)!=dims or len(set(axes))!=dims or any(a not in ('x','y','z') for a in axes):
+        raise ValueError('shape planning needs complete distinct axes for a 2D/3D model; a quasi-1D device has a transverse cross section, unlike a true 1D chain')
+    requested=cfg.get('ratios')
+    family=cfg.get('family','auto')
+    if family not in ('auto','quasi_1d','square','cube','explicit_ratio'):raise ValueError('unsupported research shape family')
+    if requested is not None and requested!=[]:
+        if isinstance(requested,str) or not isinstance(requested,list) or len(requested)!=dims or any(type(x) is not float and type(x) is not int or not math.isfinite(x) or x<=0 for x in requested):
+            raise ValueError('explicit physical ratios must be positive and match [transport, transverse...] axes')
+        chosen=list(map(float,requested));selected='explicit_ratio';origin='provided'
+        reason='explicit supplied physical ratios take precedence over automatic shape choice'
+    else:
+        if family=='explicit_ratio':raise ValueError('explicit_ratio family requires physical ratios')
+        selected='quasi_1d' if family=='auto' else family
+        if selected=='square' and dims!=2:raise ValueError('square research shape requires a 2D model')
+        if selected=='cube' and dims!=3:raise ValueError('cube research shape requires a 3D model')
+        chosen=([5.]+[1.]*(dims-1)) if selected=='quasi_1d' else [1.]*dims
+        origin='program_designed'
+        reason='default elongated coherent device with a finite transverse cross section' if family=='auto' else 'program-designed dimensions for the requested shape family'
+    return {'requested_ratios':requested,'chosen_ratios':chosen,'requested_family':family,
+            'family':selected,'shape_origin':origin,'selection_basis':reason,
+            'candidate_families':['quasi_1d','square' if dims==2 else 'cube'],
+            'theory_applicability':'geometric design only; diffusion, effective anisotropy and theory are checked separately'}
+
+
 def plan(ctx):
     """Materialize optional absolute sizes before approval/snapshot, never after freeze."""
     if not platform(ctx):return None
@@ -150,10 +187,9 @@ def plan(ctx):
         jdump(ctx.reports_dir/'geometry-plan.json',shape)
         jdump(ctx.spec('geometry-plan.json'),shape)
         return shape
-    ratios=cfg.get('ratios')
+    selection=choose_shape(sp,cfg)
+    ratios=selection['chosen_ratios']
     axes=[sp['targets']['transport_axis']]+list(sp['targets'].get('transverse_axes') or [])
-    if not isinstance(ratios,list) or len(ratios)!=len(axes) or any(not isinstance(x,(int,float)) or not math.isfinite(x) or x<=0 for x in ratios):
-        raise ValueError('auto geometry requires physical ratios in [transport, transverse...] order')
     if cfg.get('transverse_bc') not in ('open','periodic') and not (isinstance(cfg.get('transverse_bc'),list) and cfg['transverse_bc'] and all(x in ('open','periodic') for x in cfg['transverse_bc'])):
         raise ValueError('auto geometry requires an explicit transverse_bc: open/periodic')
     if len(axes) not in (2,3):
@@ -197,7 +233,7 @@ def plan(ctx):
     text=yaml.safe_dump(source,allow_unicode=True,sort_keys=False)
     if path.read_text()!=text:path.write_text(text)
     jdump(ctx.spec('task.json'),task)
-    shape=physical_shape(S.load(ctx.root));shape.update(designed_by='program',requested_ratios=ratios,
+    shape=physical_shape(S.load(ctx.root));shape.update(designed_by='program',**selection,
         aspect_rel_error=err,geometry=geo,source='study.geometry; not paper dimensions',
         limitations='baseline planning does not itself establish open channels or diffusive/UCF applicability')
     jdump(ctx.reports_dir/'geometry-plan.json',shape)

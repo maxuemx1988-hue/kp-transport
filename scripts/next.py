@@ -67,6 +67,9 @@ def next_action(ctx):
     from common import SKILL_DIR
     import pipeline
     if pipeline.enabled(ctx):
+        import fullflow
+        if fullflow.configured(ctx) and fullflow.ended(ctx) and not fullflow.measurements(ctx)['available']:
+            return stage,red,f'python3 {SKILL_DIR}/scripts/fullflow.py --root .','Task ended without sealed conductance/fluctuation measurements: model2 restarts source/design and the complete trusted pipeline in a fresh CASE.'
         events = ledger.entries(ctx)
         if pipeline.pdf_required(ctx) and not pipeline.ocr_complete(ctx):
             pdfs = sorted((ctx.root / 'sources').rglob('*.pdf'))
@@ -96,6 +99,8 @@ def next_action(ctx):
                 phases += ['rmt', 'wd']
             elif mode == 'ucf' and ((task_contract.load(ctx).get('study') or {}).get('theory') or {}).get('required'):
                 phases += ['rmt', 'wd']
+            if __import__('web_validation').policy(ctx)[1]:
+                phases.append('web_validate')
             phases.append('anchors')
         phases.append('report')
         for phase in phases:

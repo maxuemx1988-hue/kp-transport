@@ -1,7 +1,7 @@
 ---
 name: kp-transport
 description: 从论文的低能有效哈密顿量（k·p 多项式 / 紧束缚参数）推导可计算的紧束缚格点模型，再求解量子输运电导（透射、量子化台阶、无序系综 ⟨G⟩(W)）与电导涨落（UCF 振幅 δG、P(s)、平台与尺寸收敛），并以门禁保证每个数字可核验、可追溯。当任务涉及「把 k·p 参数映射成 TB 模型」「RGF/Kwant 求解电导与台阶」「无序系综与 UCF 涨落」「结果对不上要归因」时使用。入口 A（已有 tb 模型）与入口 B（只有 k·p 多项式）都覆盖；不适用于纯解析推导或实验数据处理。
-version: 2.8.0
+version: 2.9.1
 ---
 
 # kp-transport
@@ -24,17 +24,15 @@ version: 2.8.0
 | `references/08-gates.md` | 门禁完整表（计数由 facts.py 输出），红了先查这里 |
 | `VERSION` | 与本文 frontmatter 的 `version` 必须一致（`scripts/facts.py` 会报） |
 
-## 新研究目标：形状优先的 UCF 方差平台（v2.8）
+## 新研究目标：形状优先的 UCF 方差平台（v2.9）
 
 新的 `task.json.study.objective: ucf_platform` 将**模型来源**与**研究目标**分开。主要量为
 `Var(G)`（单位 `(e²/h)²`）；`ΔG=√Var(G)`（`e²/h`）仍单独报告，且 `mean(Var(G))`
-不等于 `mean(ΔG)^2`。用户无需给绝对基准尺寸：可提供 transport/transverse 物理尺寸比例，
-注册前由程序按晶格常数、主层周期、尺寸资源上限设计基准几何并冻结；二维与三维均支持。
-形状比例、边界、接触、有效层数等物理约束仍必须明确，自动选尺寸不代表已证明开放通道或扩散区。
+不等于 `mean(ΔG)^2`。用户无需给绝对基准尺寸或形状比例：可指定 shape family，或由 `auto` 选有限横截面 quasi-1D 形状；然后按模型维数、晶格各向异性、主层周期和资源预算设计并冻结具体尺寸。2D/3D `auto` 分别以物理比例约 `5:1` / `5:1:1` 作为研究设计起点。
+程序设计的器件形状是记录明确的研究设计而不是论文输入；已有固定限域、真实边界和接触条件仍须遵守，自动选型不代表已证明通道或扩散区。true 1D chain 不是有限横截面 quasi-1D，不会混同。
 
 新平台任务要求冻结方差平坦度、bootstrap 方差区间精度、`<G>`/洁净通道容量区间，且用
-`Var(G)` 做内部固定形状尺寸收敛。窗口依据与扩散区也必须事前明确：未知窗口通过独立探索 CASE 的 producer-sealed 样本选择，再用不重叠种子确认；扩散诊断采用单独固定横截面的 Ohmic 长度 series，包含斜率置信区间，不是只看 `<G>>1`。数值平台、扩散适用性、可适用理论比较及可选论文锚点
-是独立判定；方形器件不再因准一维 `2/(15β)` 不适用而被挡住。多块/简并预测若未给
+`Var(G)` 做内部固定形状尺寸收敛。真实输入约束仍须尊重；未提供的形状比例由程序作为研究设计明示选择并冻结，缺省为有限横截面的准一维器件，true 1D 不冒称准一维。有限物理厚度不可随比例缩放抹掉；非正交器件几何需显式投影。方形器件不再因准一维 `2/(15β)` 不适用而被挡住。多块/简并预测若未给
 带推导与来源的方差协方差因子，必须 NA，不猜 `√g`。旧 CASE/无 `study` 契约保持原行为，
 不得追溯改写。新窗口若未知，须先做探索并由独立样本确认；不能同样本选窗又确认。接口、真实支持范围和限制详见 `references/15-ucf-platform-objective.md`。
 
@@ -42,6 +40,14 @@ version: 2.8.0
 输入专用哈希回执，替代 OCR 的获取证明（但不绕过 model-1 source/design、注册或 D2）。
 只读取白名单参数行与 Hamiltonian 文本，不开链接论文/PDF，不采纳网页验证标签；表达式保存为
 不可信字符串，绝不 `eval/exec`。来源快照与回执变化须在注册前审核，禁止改写历史 CASE。
+
+不得追溯改写。新窗口若未知，须先做探索并由独立样本确认；不能同样本选窗又确认。接口、形状族和限制见 `references/15-ucf-platform-objective.md`。
+
+当原任务的完整系综/统计输出缺失且 task 明确结束时，model2 在干净 sibling CASE 从 source/design 重新决策并运行全流程，使用model2作为阶段决策模型，保留原失败记录与预算，不继承数值结果/审批/注册，不递归重跑。显式零涨落是数值结果，不因零值自动接管；有限数值已生成但平台验收FAIL时独立保留科学失败。详见 `references/16-model2-fullflow-takeover.md`。
+
+## v2.9.1 网页验证修复
+
+新 measuring CASE 的 `study.web_validation.schema: 1` 启用独立本地验证重放：先完成当前 sealed ensemble/stats，之后才抓取所选网页协议、冻结 posthoc plan、经阶段审批运行各验证几何/EF/W网格的独立样本，最后读取期望值比较。纯推导、solver_validation、disabled及无子schema的旧任务不要求 W2。执行完成、覆盖率、条件可比性和数值一致性分别报告；未知协议不猜参。W2 离线重算样本/残差，缺证据不联网补造。可比数值偏差自动进入既有有界RSI诊断，须审核判别测试并归档停止原因，不能据曲线调物理参数或抽样直到通过。支持范围、预算和绑定协议见 [`references/17-web-validation-replay.md`](references/17-web-validation-replay.md)。
 
 ## 1 · 十一阶段流水线
 
@@ -82,7 +88,7 @@ python3 $S/review_html.py --root .        # 可选：给专家的自包含 HTML�
 新 CASE 必须填写 `spec/task.json`，草稿不能注册；D1 校验实际覆盖与冻结哈希。
 任务类型：`derivation`、`solver_validation`、`conductance_curve`、`ucf`。
 任务模式按**用户请求的研究目标**选择；模型来源是论文，不等于默认复现该论文全部输运结论。新默认是 `ucf_platform`。显式论文复现任务必须覆盖其承诺的电导/涨落结论，不能改成 model-only 来回避；已注册的论文涨落锚点也不能静默跳过。
-新 CASE 任务模式 `ucf` 的研究目标在 `task.json.study` 中另行声明。新模板以 `ucf_platform` 为主：它接受方形/非准一维几何的数值方差平台，仍要求独立的尺寸与扩散区证据；RMT/WD 和论文锚点只在明示比较时要求。未填写物理形状比例时注册前拒绝，不使用 toy L/W 默认值。旧无 `study` CASE 继续旧合同。
+新模板以 `ucf_platform` 为主：接受方形/非准一维器件的数值方差平台，仍要求独立尺寸和扩散区证据；RMT/WD/论文锚点只在明示比较时要求。形状比例可不提供，registration 按注册的 shape-family 策略自行选择有限横截面 quasi-1D/square/cube，并冻结设计记录。旧无 `study` CASE 原样继续旧合同。
 注册后不能缩减任务，历史无契约 CASE 保持 INCOMPLETE，不事后补写为已授权范围。
 多个 CASE 先在项目根 `project.json` 列出全部分支，填写各 CASE task 后，
 用 `task_contract.py --project ROOT --register-project` 在 CASE 注册前冻结项目覆盖。
@@ -115,8 +121,7 @@ model 1 当前为 `deepseek-v4.1-flash`，由 `pipeline.py decide` 决定源文�
 输入/结果变化会使批准过期；决定不得重复使用。D2 检查 OCR、model 1 决策、执行及产物哈希。
 旧 CASE 不补调用记录冒充全流程；D2 INCOMPLETE 是历史限制。完整入口见 references/11。
 
-自纠错/自迭代使用独立路由状态：model 1 连续两次连接/服务失败、截断、空/无效响应或
-无效提案后自动由配置中的 model 2（当前 `gpt-6.1-sol`）接手，该会话保持备用模型。
+**model2 terminal fullflow fallback：**terminal report 结束或由 `pipeline.py --root CASE finish` 明确结束任务时，若 producer-sealed 原始 G 样本尚不能重算完整平均电导与 Var(G)，model2 会在 sibling fresh CASE 从 source/design 开始直接全流程重跑一次。程序记录父失败原因和已耗预算，但不复用原 CASE 的数值/注册/批准；model2 自己重新审批求解。计算阶段的科学 refusal 与程序崩溃区别处理；数值已存在而平台验收 FAIL 时不通过重复抽样隐藏失败。一个原始 CASE 只允许一次接管。实现与恢复证据见 `references/16-model2-fullflow-takeover.md`。
 鉴权/配置错误明确阻塞；物理 FAIL、子进程报错本身不算模型调用失败，先由配置模型诊断。
 主流程不会因为自迭代切换而改用 model 2；主流程/OCR/每个迭代会话状态独立，同一会话不得重置失败计数。
 密钥不进入 prompt、CASE 或日志；配置缺失不得声称已调用。
@@ -263,7 +268,9 @@ F1/F3 验证值/类型、格式、文件与事件哈希，不以同值匹配猜�
 
 ### 新 CASE 的 assurance 合约
 
-v2.8.0 的新模板区分来源与研究目标，并以 Var(G) 方差平台为新默认验收目标；自动基准尺寸只由明确的物理形状比例生成，绝不借用模板 L/W。完整范围与旧合同兼容边界见 references/12。
+v2.9.0 的新模板即使无 shape ratio 也可以按已记录的家族选择研究器件；缺少完整均值电导/涨落统计时，task terminal 的 model2 takeover 在 sibling CASE 从 source/design 重新决策并全流程求解一次。必须保留失败历史、预算、求解器门禁和平台科学 FAIL；不递归调用、不覆盖旧 CASE。
+
+v2.8.0 将 study objective 与模型来源分开，Var(G) 是 UCF 新目标；基准尺寸由显式形状比例和晶格参数设计，fixed-shape 方差收敛、扩散适用性、理论及论文对照分开验收。网页输入快照可代替 OCR 获取路径。
 
 v2.7.0 的新模板启用 diagnostics/references/runtime/records/statistics。正式阶段使用独占 CASE lease、独立暂存目录、进程组超时清理与可恢复的发布清单；失败阶段只保留运行证据，不能把半成品当 production。每个 realization 以模型/求解器/几何/EF/无序网格/seed 身份不可变落盘，恢复只补缺失键，禁止 keep-last 混样。新统计策略在 thresholds.json 冻结：给出 mean/variance/delta 的 bootstrap 区间、分布诊断及离散峰位支持，不把网格最大点当连续精确峰位，也不把采样误差当有限尺寸等系统误差。完整接口、兼容边界和测试见 references/14-assurance-runtime-statistics.md。
 

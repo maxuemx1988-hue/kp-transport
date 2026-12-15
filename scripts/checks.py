@@ -772,6 +772,10 @@ def u1(ctx):
         f"mean Var(G)={mean} (e²/h)²; relative CI half-width={half}; flatness={spread}; diffusive-range={regime}",p
 
 
+@gate('W2','held-out webpage validation case was executed and compared posthoc without feeding results into model inputs','report','R10')
+def w2(ctx):
+    return __import__('web_validation').verify_result(ctx)
+
 @gate("T2", "the window is in a registered diffusive regime, not merely G>1", "stats", "C3")
 def t2(ctx):
     d = jload(ctx.results_dir / "stats.json")

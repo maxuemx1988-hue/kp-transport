@@ -171,7 +171,7 @@ def plateau(ctx, data=None):
             status=FAIL if regime_evidence['status']!=INCOMPLETE else INCOMPLETE
         out['plateau']['status']=status
     jdump(ctx.results_dir / "stats.json", out)
-    ledger.append(ctx, "stats", {"file": "results/stats.json", "status": status,
+    ledger.append(ctx, "stats", {"file": "results/stats.json", "artifact_file":"results/stats.json", "artifact_sha256":sha_file(ctx.results_dir/"stats.json"), "status": status,
                                  "delta_G": d_mean, "flatness": flat,
                                  "expect": expect, "rel_err": rel_err})
     ctx.log(f"stats: <dG>={d_mean:.4f} (expect {expect}), flat={flat:.3f}, "

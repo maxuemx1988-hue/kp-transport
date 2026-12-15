@@ -1,46 +1,26 @@
 # Task contracts, final acceptance and exact numeric provenance
 
+## v2.9 zero-ratio shape planning and terminal model2 rerun
+
+A new `study.objective: ucf_platform` separates model origin from study objective. Providers may omit absolute L/W/H and physical aspect ratios: `study.geometry.family: auto` selects a finite-cross-section quasi-1D research geometry (physical L/W≈5 in 2D, L/Wy/Wz≈5:1:1 in 3D). Explicit `quasi_1d`, `square`, or `cube` families and positive per-axis ratios override that numerical default. Program-selected shape family, requested/selected ratios, actual physical lengths, lattice mapping, resource limits and design rationale are written to `spec/geometry-plan.json` before registration and frozen. They are research-design metadata, never paper-derived geometry. A true 1D chain is not silently labelled a finite-width quasi-1D wire. Fixed confinement and nonorthogonal shape projections must be explicitly honored; shape selection alone does not PASS conductance, diffusion, theory, precision or size convergence.
+
+The primary observable is the mean of per-disorder `Var(G)` in `(e²/h)²`; `ΔG=√Var(G)` remains a separate reported observable in `e²/h`. Window flatness and fixed-shape T4 convergence use variance with separate frozen thresholds and raw-sample bootstrap intervals. `mean(Var(G))` must not be inferred by squaring `mean(ΔG)`.
+
+Diffusion applicability uses frozen conductance bounds and a source-sealed fixed-cross-section Ohmic length diagnostic; it is finite-length operational evidence, not a universal microscopic diffusion proof. RMT/WD theory and paper comparison are independent claims and are optional unless explicitly required. Multiple coherent blocks require a sourced/derived variance covariance model; never infer blanket square-root degeneracy scaling. Unknown windows use a producer-sealed independent exploration CASE, deterministic rule and disjoint confirmation seeds. Complete finite measurements—including `Var(G)=0`—are distinct from PASS platform acceptance.
+
+When the original registered measuring CASE is explicitly ended but lacks complete, producer-sealed ensemble/statistics from which both mean G and Var(G) can be recomputed, `pipeline.py --root CASE finish` creates one clean sibling CASE for a complete model2-decision rerun. Terminal report and iteration-stop hooks perform the same check. The fresh CASE receives original inputs/acquisition evidence and parent failure/budget provenance, but never inherits numeric results, build artifacts, registered anchors, old approvals or the parent ledger. Model2 is directly selected as the full-flow decision role, not represented as an iteration/API fallback. It reruns source/design/registration/model/solver/ensemble/stats/report through trusted scripts and all original scientific gates. Model2 refusal, changed source after approval, budget exhaustion, real physical FAIL or process error remains REVIEW_REQUIRED/FAILED/BLOCKED; one parent CASE cannot recurse into more takeovers. Resume recovers staged publications first. Full contract and boundaries: [references/16-model2-fullflow-takeover.md](16-model2-fullflow-takeover.md).
+
+## v2.9.1 held-out webpage validation
+
+Only new measuring tasks with `study.web_validation.schema: 1` and enabled structured-web acquisition require the independent `web_validate` stage and W2. It captures protocols after sealed base measurements, runs trusted local ensembles at the supported validation geometries/EF/W grids with independent seeds, then reads held-out ordinates. Execution, coverage, comparability and agreement remain distinct. Pure derivation, solver validation, disabled and legacy policies do not acquire numeric validation obligations.
+
+W2 recomputes source/sample identities, residuals and coverage offline. Missing protocols are explicit; unsupported U/K0/v controls are not replaced by guessed Anderson disorder. Comparable disagreement automatically opens bounded reviewed RSI diagnosis, without fitting physical inputs or relaxing tolerances. An optional discrepancy may remain scientifically DISAGREE after an archived diagnostic stop. Full schema, budget, binding, replay and provenance contract: [17-web-validation-replay.md](17-web-validation-replay.md).
+
 ## v2.8 objective policy: UCF platform first, paper comparison optional
 
-For a new contract with `study.objective: ucf_platform`, source origin (paper/web/textbook/own)
-does not choose the task objective. `study.paper_comparison` is an independent explicit switch.
-The primary observable is the mean of per-disorder `Var(G)` in `(e²/h)²`; `ΔG` remains a distinct
-reported quantity in `e²/h`. Window plateau flatness and size convergence are tested on variance,
-with separate preregistered tolerances and raw-sample bootstrap intervals. No conversion by squaring
-the average `ΔG` is allowed.
+Source origin does not dictate study objective. `study.paper_comparison` independently declares whether paper metrics are compared. The older `ucf` contract remains unchanged when `study` is absent. Historical registered CASEs and ledgers are never retroactively modified.
 
-Absolute starting L/W/H values are optional. Auto planning requires a declared physical
-`[transport, transverse...]` ratio, transport and transverse axis mapping, lattice constants, boundary
-condition and any truly fixed dimensions. Before registration approval, `study.plan` integerizes
-a 2D/3D baseline under the resource cap and principal-layer period, records the geometry and ratio error,
-then the already-frozen internal ladder scales every modeled spatial dimension. Fixed physical layers,
-contacts and boundary constraints must not be scaled away. Explicit geometry remains valid. Missing
-shape ratios or unresolved solver geometry is a preflight block, not a reason to reuse template sizes.
-
-Platform completion additionally requires independent U1 evidence: variance flatness, finite positive
-bootstrap confidence interval within the frozen relative-width bound, and registered conductance between
-the minimum metallic threshold and fraction of clean channel capacity. The same regime evaluator also
-requires a source-sealed fixed-width Ohmic length diagnostic with a positive bootstrap slope interval and
-a bounded Drude scale proxy. It is a finite-length operational check, not a microscopic diffusion theorem.
-T4 remains a distinct fixed-shape variance convergence study. The scalar quasi-1D `2/(15 beta)` theory and Wigner-Dyson
-checks are optional unless `study.theory.required`; square/non-quasi-1D output can be a numerical platform
-without claiming universal theory. Multi-block or channel degeneracy predictions remain NA unless a
-positive variance covariance factor, derivation and source are explicitly registered. Never infer a blanket
-`sqrt(g)` law. Paper anchors require paper comparison and same-operation evidence; disabling comparison
-while retaining a paper UCF anchor is a contract conflict.
-
-When the disorder plateau is unknown, `window_selection.py` selects from an independent producer-sealed
-exploration CASE, snapshots its raw samples and ledger, and freezes the deterministic selection receipt
-before collecting confirmation samples. U1 rechecks the rule and requires disjoint exploration/confirmation
-seeds. An a priori window instead needs explicit `window_selection.kind: preregistered` and a basis.
-Neither route searches the confirmation data. Full interfaces and limitations are in [the v2.8 objective protocol](15-ucf-platform-objective.md).
-
-Structured web intake (`scripts/web_inputs.py`) is a separate acquisition path for the validation endpoint.
-It stores only a hash-pinned snapshot of whitelisted webpage input-parameter rows and Hamiltonian text; it
-never follows source links, opens papers, or imports review/quality/expected-output fields. Hamiltonian text
-is untrusted archived data and is never evaluated. The receipt substitutes for OCR acquisition only; model
-source/design decisions, registration, and D2 remain mandatory. Existing registered CASE inputs and ledgers
-are immutable.
+Structured web intake (`scripts/web_inputs.py`) accepts one explicitly selected validation entry per CASE. It archives an input-only snapshot of Hamiltonian text/parameters, never follows links, reads quality/expected-result labels, or executes untrusted text. Upstream page hashes are disclosed as unverified assertions. The revalidated receipt substitutes for OCR acquisition only; source/design review, registration and D2 remain mandatory.
 
 ## 1. Task contract, before registration
 

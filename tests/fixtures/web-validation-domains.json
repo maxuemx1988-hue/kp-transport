@@ -1,0 +1,3628 @@
+{
+  "dataset_version": "ucf-verified-2026-12-10-v8",
+  "items": [
+    {
+      "cases": [
+        {
+          "axis": "W",
+          "case_id": "fig3a-80x80",
+          "issues": [],
+          "metadata": "label: 80*80 (Mz/My=0.4) · 点数 8 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：eV） · plateau window: —\nextraction: method digitized · uncertainty ~1% of axis range (0.006) · tool python/PIL color-threshold + column median\nnotes: 2D square lattice L_y=L_z, Mz/My=0.4, EF=0.4\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：onsite scalar random potential U(r) on the central region\nsystem_size：{\"geometry\": \"2D square lattice L_y = L_z, L_x = 1\", \"transport_axis\": \"z\", \"unit\": \"lattice sites\", \"L_y\": 80, \"L_z\": 80, \"source\": {\"path\": \"output/source_mirror/2503.18091/main.tex\", \"locator\": \"L184\", \"quote\": \"square system with $L_y/L_z=1, L_x=1$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.6
+            }
+          ],
+          "system_size": {
+            "L_y": 80,
+            "L_z": 80,
+            "geometry": "2D square lattice L_y = L_z, L_x = 1",
+            "source": {
+              "locator": "L184",
+              "path": "output/source_mirror/2503.18091/main.tex",
+              "quote": "square system with $L_y/L_z=1, L_x=1$"
+            },
+            "transport_axis": "z",
+            "unit": "lattice sites"
+          },
+          "title": "fig3a-80x80 · DeltaG vs W · Fig. 3(a)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig3a-120x120",
+          "issues": [],
+          "metadata": "label: 120*120 (Mz/My=0.4) · 点数 8 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：eV） · plateau window: —\nextraction: method digitized · uncertainty ~1% of axis range (0.006) · tool python/PIL color-threshold + column median\nnotes: 2D square lattice L_y=L_z, Mz/My=0.4, EF=0.4\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：onsite scalar random potential U(r) on the central region\nsystem_size：{\"geometry\": \"2D square lattice L_y = L_z, L_x = 1\", \"transport_axis\": \"z\", \"unit\": \"lattice sites\", \"L_y\": 120, \"L_z\": 120, \"source\": {\"path\": \"output/source_mirror/2503.18091/main.tex\", \"locator\": \"L184\", \"quote\": \"square system with $L_y/L_z=1, L_x=1$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.6
+            }
+          ],
+          "system_size": {
+            "L_y": 120,
+            "L_z": 120,
+            "geometry": "2D square lattice L_y = L_z, L_x = 1",
+            "source": {
+              "locator": "L184",
+              "path": "output/source_mirror/2503.18091/main.tex",
+              "quote": "square system with $L_y/L_z=1, L_x=1$"
+            },
+            "transport_axis": "z",
+            "unit": "lattice sites"
+          },
+          "title": "fig3a-120x120 · DeltaG vs W · Fig. 3(a)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig3a-300x300",
+          "issues": [],
+          "metadata": "label: 300*300 (Mz/My=0.4) · 点数 8 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：eV） · plateau window: —\nextraction: method digitized · uncertainty ~1% of axis range (0.006) · tool python/PIL color-threshold + column median\nnotes: 2D square lattice L_y=L_z, Mz/My=0.4, EF=0.4\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：onsite scalar random potential U(r) on the central region\nsystem_size：{\"geometry\": \"2D square lattice L_y = L_z, L_x = 1\", \"transport_axis\": \"z\", \"unit\": \"lattice sites\", \"L_y\": 300, \"L_z\": 300, \"source\": {\"path\": \"output/source_mirror/2503.18091/main.tex\", \"locator\": \"L184\", \"quote\": \"square system with $L_y/L_z=1, L_x=1$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.6
+            }
+          ],
+          "system_size": {
+            "L_y": 300,
+            "L_z": 300,
+            "geometry": "2D square lattice L_y = L_z, L_x = 1",
+            "source": {
+              "locator": "L184",
+              "path": "output/source_mirror/2503.18091/main.tex",
+              "quote": "square system with $L_y/L_z=1, L_x=1$"
+            },
+            "transport_axis": "z",
+            "unit": "lattice sites"
+          },
+          "title": "fig3a-300x300 · DeltaG vs W · Fig. 3(a)"
+        }
+      ],
+      "entry_id": "tex:2503.18091",
+      "page_sha256": "7f72b58b7e4fbec5cb8a6270cc9962bd69fb69b705fcdc96ea58a7a28b92284f",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "tex:2503.18091",
+        "reported_nconf": 1200,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": "quasi-2D transport of a 3D model",
+          "fixed_axes": [
+            "Lx=1"
+          ],
+          "transport_axis": "z"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "W",
+          "case_id": "fig3a-phi-1e-3pi",
+          "issues": [],
+          "metadata": "label: phi=10^-3 pi (green) · 点数 11 · confidence medium\nW 定义: U[-W,W] (full width 2W)（W 单位：model unit） · plateau window: —\nextraction: method digitized · uncertainty ~1% of axis range (0.005) · tool ghostscript render + python/PIL color-threshold\nnotes: Lx=10,Ly=20,Lz=100, A=1, EF=0.01, D=0, phi=0.1pi..0\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：onsite scalar random potential U(r)\nsystem_size：{\"L_x\": 10, \"L_y\": 20, \"L_z\": 100, \"unit\": \"model unit\", \"source\": {\"path\": \"output/source_mirror/1708.05212/Newversion1.tex\", \"locator\": \"L135\", \"quote\": \"$L_x=10,L_y=20,L_z=100$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.0
+            }
+          ],
+          "system_size": {
+            "L_x": 10,
+            "L_y": 20,
+            "L_z": 100,
+            "source": {
+              "locator": "L135",
+              "path": "output/source_mirror/1708.05212/Newversion1.tex",
+              "quote": "$L_x=10,L_y=20,L_z=100$"
+            },
+            "unit": "model unit"
+          },
+          "title": "fig3a-phi-1e-3pi · DeltaG vs W · Fig. 3(a)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig3a-phi-1e-4pi",
+          "issues": [],
+          "metadata": "label: phi=10^-4 pi (blue) · 点数 11 · confidence medium\nW 定义: U[-W,W] (full width 2W)（W 单位：model unit） · plateau window: —\nextraction: method digitized · uncertainty ~1% of axis range (0.005) · tool ghostscript render + python/PIL color-threshold\nnotes: Lx=10,Ly=20,Lz=100, A=1, EF=0.01, D=0, phi=0.1pi..0\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：onsite scalar random potential U(r)\nsystem_size：{\"L_x\": 10, \"L_y\": 20, \"L_z\": 100, \"unit\": \"model unit\", \"source\": {\"path\": \"output/source_mirror/1708.05212/Newversion1.tex\", \"locator\": \"L135\", \"quote\": \"$L_x=10,L_y=20,L_z=100$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.0
+            }
+          ],
+          "system_size": {
+            "L_x": 10,
+            "L_y": 20,
+            "L_z": 100,
+            "source": {
+              "locator": "L135",
+              "path": "output/source_mirror/1708.05212/Newversion1.tex",
+              "quote": "$L_x=10,L_y=20,L_z=100$"
+            },
+            "unit": "model unit"
+          },
+          "title": "fig3a-phi-1e-4pi · DeltaG vs W · Fig. 3(a)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig3a-phi0",
+          "issues": [],
+          "metadata": "label: phi=0 (red) · 点数 11 · confidence medium\nW 定义: U[-W,W] (full width 2W)（W 单位：model unit） · plateau window: —\nextraction: method digitized · uncertainty ~1% of axis range (0.005) · tool ghostscript render + python/PIL color-threshold\nnotes: Lx=10,Ly=20,Lz=100, A=1, EF=0.01, D=0, phi=0.1pi..0\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：onsite scalar random potential U(r)\nsystem_size：{\"L_x\": 10, \"L_y\": 20, \"L_z\": 100, \"unit\": \"model unit\", \"source\": {\"path\": \"output/source_mirror/1708.05212/Newversion1.tex\", \"locator\": \"L135\", \"quote\": \"$L_x=10,L_y=20,L_z=100$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.0
+            }
+          ],
+          "system_size": {
+            "L_x": 10,
+            "L_y": 20,
+            "L_z": 100,
+            "source": {
+              "locator": "L135",
+              "path": "output/source_mirror/1708.05212/Newversion1.tex",
+              "quote": "$L_x=10,L_y=20,L_z=100$"
+            },
+            "unit": "model unit"
+          },
+          "title": "fig3a-phi0 · DeltaG vs W · Fig. 3(a)"
+        }
+      ],
+      "entry_id": "tex:1708.05212",
+      "page_sha256": "bbd7a493a1520442cfe30f7a454e73700ff833e3781ff35ac9b6f3ca141981c8",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "tex:1708.05212",
+        "reported_nconf": 400,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 3,
+          "fixed_axes": [],
+          "transport_axis": "z"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "W",
+          "case_id": "fig1b-E0.0093-red",
+          "issues": [],
+          "metadata": "label: E=0.0093 eV (red) · 点数 20 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：lattice/eV） · plateau window: —\nextraction: method digitized · uncertainty ~1.5 px marker centroid + axis calibration; DeltaG ~ +/-0.002 e^2/h · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: panel b; rms(G)=sqrt(<G^2>-<G>^2) in e^2/h\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/source_mirror/1110.3883/3D_TI.tex · Fig.1 caption (L68-73) (Color online)Conductance and its fluctuation vs disorder strength for different transport directions, $G_{zz}$ for panel $(a)$ and $(b)$, $G_{xx}$, $G_{yy}$ and $G_{xy}$ for panel $(c)$ and $(d)$, $G_{xz}$ for panel $(e)$ and $(f)$. Each data point on the figure is averaged over 5000 configurations.\ndisorder.axis：W\naddition_method：Anderson-type disorder added to the on-site energy\nsystem_size：{\"L\": 20, \"geometry\": \"cubic L x L x L\", \"unit\": \"lattice sites (a=5 A)\", \"source\": {\"path\": \"output/source_mirror/1110.3883/3D_TI.tex\", \"locator\": \"L143\", \"quote\": \"a $L\\\\times L\\\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.034
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.634
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.234
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.843
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.46
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.069
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.678
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.286
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.895
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.512
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.121
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.738
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.338
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.955
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.564
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 9.173
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 9.79
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 10.39
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 11.067
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 11.616
+            }
+          ],
+          "system_size": {
+            "L": 20,
+            "geometry": "cubic L x L x L",
+            "source": {
+              "locator": "L143",
+              "path": "output/source_mirror/1110.3883/3D_TI.tex",
+              "quote": "a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$"
+            },
+            "unit": "lattice sites (a=5 A)"
+          },
+          "title": "fig1b-E0.0093-red · rmsG vs W · Fig. 1(b)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig1b-E0.0178-blue",
+          "issues": [],
+          "metadata": "label: E=0.0178 eV (blue) · 点数 15 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：lattice/eV） · plateau window: —\nextraction: method digitized · uncertainty ~1.5 px marker centroid + axis calibration; DeltaG ~ +/-0.002 e^2/h · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: panel b; rms(G)=sqrt(<G^2>-<G>^2) in e^2/h\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/source_mirror/1110.3883/3D_TI.tex · Fig.1 caption (L68-73) (Color online)Conductance and its fluctuation vs disorder strength for different transport directions, $G_{zz}$ for panel $(a)$ and $(b)$, $G_{xx}$, $G_{yy}$ and $G_{xy}$ for panel $(c)$ and $(d)$, $G_{xz}$ for panel $(e)$ and $(f)$. Each data point on the figure is averaged over 5000 configurations.\ndisorder.axis：W\naddition_method：Anderson-type disorder added to the on-site energy\nsystem_size：{\"L\": 20, \"geometry\": \"cubic L x L x L\", \"unit\": \"lattice sites (a=5 A)\", \"source\": {\"path\": \"output/source_mirror/1110.3883/3D_TI.tex\", \"locator\": \"L143\", \"quote\": \"a $L\\\\times L\\\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.234
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.843
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.46
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.678
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.286
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.895
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.512
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.121
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.955
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.564
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 9.173
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 9.79
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 10.39
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 11.067
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 11.616
+            }
+          ],
+          "system_size": {
+            "L": 20,
+            "geometry": "cubic L x L x L",
+            "source": {
+              "locator": "L143",
+              "path": "output/source_mirror/1110.3883/3D_TI.tex",
+              "quote": "a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$"
+            },
+            "unit": "lattice sites (a=5 A)"
+          },
+          "title": "fig1b-E0.0178-blue · rmsG vs W · Fig. 1(b)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig1d-E0.1382-x-red",
+          "issues": [],
+          "metadata": "label: x direction, E=0.1382 eV (red) · 点数 13 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：lattice/eV） · plateau window: —\nextraction: method digitized · uncertainty ~1.5 px marker centroid + axis calibration; DeltaG ~ +/-0.002 e^2/h · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: panel d; rms(G)=sqrt(<G^2>-<G>^2) in e^2/h\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/source_mirror/1110.3883/3D_TI.tex · Fig.1 caption (L68-73) (Color online)Conductance and its fluctuation vs disorder strength for different transport directions, $G_{zz}$ for panel $(a)$ and $(b)$, $G_{xx}$, $G_{yy}$ and $G_{xy}$ for panel $(c)$ and $(d)$, $G_{xz}$ for panel $(e)$ and $(f)$. Each data point on the figure is averaged over 5000 configurations.\ndisorder.axis：W\naddition_method：Anderson-type disorder added to the on-site energy\nsystem_size：{\"L\": 20, \"geometry\": \"cubic L x L x L\", \"unit\": \"lattice sites (a=5 A)\", \"source\": {\"path\": \"output/source_mirror/1110.3883/3D_TI.tex\", \"locator\": \"L143\", \"quote\": \"a $L\\\\times L\\\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.201
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.801
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.402
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.002
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.603
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.203
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.404
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.197
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.797
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.398
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.998
+            }
+          ],
+          "system_size": {
+            "L": 20,
+            "geometry": "cubic L x L x L",
+            "source": {
+              "locator": "L143",
+              "path": "output/source_mirror/1110.3883/3D_TI.tex",
+              "quote": "a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$"
+            },
+            "unit": "lattice sites (a=5 A)"
+          },
+          "title": "fig1d-E0.1382-x-red · rmsG vs W · Fig. 1(d)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig1d-E0.1382-y-blue",
+          "issues": [],
+          "metadata": "label: y direction, E=0.1382 eV (blue) · 点数 13 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：lattice/eV） · plateau window: —\nextraction: method digitized · uncertainty ~1.5 px marker centroid + axis calibration; DeltaG ~ +/-0.002 e^2/h · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: panel d; rms(G)=sqrt(<G^2>-<G>^2) in e^2/h\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/source_mirror/1110.3883/3D_TI.tex · Fig.1 caption (L68-73) (Color online)Conductance and its fluctuation vs disorder strength for different transport directions, $G_{zz}$ for panel $(a)$ and $(b)$, $G_{xx}$, $G_{yy}$ and $G_{xy}$ for panel $(c)$ and $(d)$, $G_{xz}$ for panel $(e)$ and $(f)$. Each data point on the figure is averaged over 5000 configurations.\ndisorder.axis：W\naddition_method：Anderson-type disorder added to the on-site energy\nsystem_size：{\"L\": 20, \"geometry\": \"cubic L x L x L\", \"unit\": \"lattice sites (a=5 A)\", \"source\": {\"path\": \"output/source_mirror/1110.3883/3D_TI.tex\", \"locator\": \"L143\", \"quote\": \"a $L\\\\times L\\\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.201
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.801
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.402
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.002
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.603
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.203
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.804
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.404
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.996
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.597
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.197
+            }
+          ],
+          "system_size": {
+            "L": 20,
+            "geometry": "cubic L x L x L",
+            "source": {
+              "locator": "L143",
+              "path": "output/source_mirror/1110.3883/3D_TI.tex",
+              "quote": "a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$"
+            },
+            "unit": "lattice sites (a=5 A)"
+          },
+          "title": "fig1d-E0.1382-y-blue · rmsG vs W · Fig. 1(d)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig1d-E0.1382-xy-black",
+          "issues": [],
+          "metadata": "label: x-y direction, E=0.1382 eV (black) · 点数 19 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：lattice/eV） · plateau window: —\nextraction: method digitized · uncertainty ~1.5 px marker centroid + axis calibration; DeltaG ~ +/-0.002 e^2/h · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: panel d; rms(G)=sqrt(<G^2>-<G>^2) in e^2/h\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/source_mirror/1110.3883/3D_TI.tex · Fig.1 caption (L68-73) (Color online)Conductance and its fluctuation vs disorder strength for different transport directions, $G_{zz}$ for panel $(a)$ and $(b)$, $G_{xx}$, $G_{yy}$ and $G_{xy}$ for panel $(c)$ and $(d)$, $G_{xz}$ for panel $(e)$ and $(f)$. Each data point on the figure is averaged over 5000 configurations.\ndisorder.axis：W\naddition_method：Anderson-type disorder added to the on-site energy\nsystem_size：{\"L\": 20, \"geometry\": \"cubic L x L x L\", \"unit\": \"lattice sites (a=5 A)\", \"source\": {\"path\": \"output/source_mirror/1110.3883/3D_TI.tex\", \"locator\": \"L143\", \"quote\": \"a $L\\\\times L\\\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.201
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.801
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.402
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.002
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.603
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.203
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.804
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.404
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.996
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.597
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.197
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.398
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.998
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 9.599
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 10.199
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 10.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 11.4
+            }
+          ],
+          "system_size": {
+            "L": 20,
+            "geometry": "cubic L x L x L",
+            "source": {
+              "locator": "L143",
+              "path": "output/source_mirror/1110.3883/3D_TI.tex",
+              "quote": "a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$"
+            },
+            "unit": "lattice sites (a=5 A)"
+          },
+          "title": "fig1d-E0.1382-xy-black · rmsG vs W · Fig. 1(d)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig1f-E0.1382-blue",
+          "issues": [],
+          "metadata": "label: E=0.1382 eV (blue) · 点数 15 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：lattice/eV） · plateau window: —\nextraction: method digitized · uncertainty ~1.5 px marker centroid + axis calibration; DeltaG ~ +/-0.002 e^2/h · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: panel f; rms(G)=sqrt(<G^2>-<G>^2) in e^2/h\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/source_mirror/1110.3883/3D_TI.tex · Fig.1 caption (L68-73) (Color online)Conductance and its fluctuation vs disorder strength for different transport directions, $G_{zz}$ for panel $(a)$ and $(b)$, $G_{xx}$, $G_{yy}$ and $G_{xy}$ for panel $(c)$ and $(d)$, $G_{xz}$ for panel $(e)$ and $(f)$. Each data point on the figure is averaged over 5000 configurations.\ndisorder.axis：W\naddition_method：Anderson-type disorder added to the on-site energy\nsystem_size：{\"L\": 20, \"geometry\": \"cubic L x L x L\", \"unit\": \"lattice sites (a=5 A)\", \"source\": {\"path\": \"output/source_mirror/1110.3883/3D_TI.tex\", \"locator\": \"L143\", \"quote\": \"a $L\\\\times L\\\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.201
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.801
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.402
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.002
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.603
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.203
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.804
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.404
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.995
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.596
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.397
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 10.799
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 11.4
+            }
+          ],
+          "system_size": {
+            "L": 20,
+            "geometry": "cubic L x L x L",
+            "source": {
+              "locator": "L143",
+              "path": "output/source_mirror/1110.3883/3D_TI.tex",
+              "quote": "a $L\\times L\\times L$ cubic sample with $L=20$ and the lattice constant $a=5$"
+            },
+            "unit": "lattice sites (a=5 A)"
+          },
+          "title": "fig1f-E0.1382-blue · rmsG vs W · Fig. 1(f)"
+        }
+      ],
+      "entry_id": "tex:1110.3883",
+      "page_sha256": "9d1b7891a60c3a7a77992ad1ab40997a998325e1b46c35a181435841df24c53e",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "tex:1110.3883",
+        "reported_nconf": 1000,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 3,
+          "fixed_axes": [],
+          "transport_axis": "z"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "U",
+          "case_id": "fig1-bottom-VarG",
+          "issues": [],
+          "metadata": "label: Var[G] and DeltaG vs U/t (Fig.1 bottom) · 点数 20 · confidence medium\nU 定义: U[-U/2,U/2]（U 单位：t） · plateau window: —\nextraction: method digitized · uncertainty ~1 px on the 300 dpi render; VarG ~ +/-0.0003, propagated to DeltaG · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: variance converted, never used directly as DeltaG\n派生/换算 · raw_quantity：VarG · 换算：ΔG = sqrt(VarG)（由 raw 派生，非直接数字化列） · conversion：DeltaG = sqrt(VarG) · conversion_note：Fig.1 bottom plots the normalised variance var[G]/(2e^2/h)^2 (source: var[G]/(2e^2/h)^2 = 2/15). DeltaG=sqrt(VarG); at the U=0.65t plateau VarG~0.133 -> DeltaG~0.365. Unit recorded as e2/h per the T52 convention. · error_propagation：sigma_DeltaG = sigma_VarG / (2*DeltaG) · variance_derivation：VarG (digitized variance directly; not squared)\nsource: output/source_mirror/1809.08466/peakwire.tex · Fig.1 caption (L70-71) The average (up) and variance (down) of conductance in function of electrostatic potential $U/t$ to fix Fermi energy $E = 1.5 t$. They were obtained from 15,000 disorder realizations. The numerical data of variance were fitted and found that the universal valuer of variance arises at $U=0.65 t$.\ndisorder.axis：U\naddition_method：random electrostatic potential varying from site to site\nsystem_size：{\"L\": \"310a\", \"W\": \"25a\", \"unit\": \"lattice sites\", \"source\": {\"path\": \"output/source_mirror/1809.08466/peakwire.tex\", \"locator\": \"L99\", \"quote\": \"square lattice with length $L=310 a$ and width $W=25 a$\"}}\nvariance_source：VarG\nvariance_unit：(2e2/h)^2",
+          "metrics": [
+            "delta_G",
+            "variance_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 0.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 0.1
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 0.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 0.3
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 0.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 0.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 0.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 0.7
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 0.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 0.9
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 1.1
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 1.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 1.3
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 1.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 1.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 1.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 1.7
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 1.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": null,
+              "x": 1.9
+            }
+          ],
+          "system_size": {
+            "L": "310a",
+            "W": "25a",
+            "source": {
+              "locator": "L99",
+              "path": "output/source_mirror/1809.08466/peakwire.tex",
+              "quote": "square lattice with length $L=310 a$ and width $W=25 a$"
+            },
+            "unit": "lattice sites"
+          },
+          "title": "fig1-bottom-VarG · DeltaG vs U · Fig. 1 (bottom)"
+        }
+      ],
+      "entry_id": "tex:1809.08466",
+      "page_sha256": "2902cd3c55fd6236ac803c5d897352daa4ee543f5a17cda7f80f9575424724aa",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "tex:1809.08466",
+        "reported_nconf": 15000,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 2,
+          "fixed_axes": [],
+          "transport_axis": "x"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "K0",
+          "case_id": "fig2b-K0-L72a",
+          "issues": [],
+          "metadata": "label: VarG vs K0 (mu0=0 (Dirac point)) · 点数 26 · confidence medium\nK0 定义: U_imp(r)=Σ_n U_n exp(-|r-R_n|^2/2ξ^2); disorder strength = K0 correlator (dimensionless), not W（K0 单位：dimensionless） · plateau window: —\nextraction: method digitized · uncertainty 0.010 e4/h2 (fig2b) / 0.025 e4/h2 (fig3b) · tool ghostscript 400dpi render + python/PIL colour-threshold + morphological opening + log-axis calibration\nnotes: filled squares L=72a only; K0 dimensionless\n派生/换算 · variance_derivation：VarG (digitized normalized VarG * 1.44 e4/h2)\nsource: output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L85 (Fig. 2 caption) Average and variance of the conductance as a function of the strength of the disorder potential, quantified by the correlator (\\ref{K0def}).\ndisorder.axis：K0\naddition_method：smooth Gaussian-correlated impurity potential (N_imp sites, amplitude in (-δ,δ), Gaussian smoothing ξ)\nsystem_size：{\"L_over_a\": 72, \"W_over_L\": 3, \"L\": \"72a\", \"W\": \"216a\"}\nvariance_source：VarG\nvariance_unit：e4/h2",
+          "metrics": [
+            "variance_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.00321
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.0072
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.01275
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.01983
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.03871
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.07888
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.17711
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.31368
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.48812
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.70433
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.95263
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.24744
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.57297
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.94114
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.80096
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.78839
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.96078
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.25537
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.71948
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 11.1388
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 15.06558
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 19.72795
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 25.01074
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 30.69866
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 47.77018
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 68.92988
+            }
+          ],
+          "system_size": {
+            "L": "72a",
+            "L_over_a": 72,
+            "W": "216a",
+            "W_over_L": 3
+          },
+          "title": "fig2b-K0-L72a · VarG vs K0 · Fig. 2(b)"
+        },
+        {
+          "axis": "K0",
+          "case_id": "fig3b-K0-L72a",
+          "issues": [],
+          "metadata": "label: VarG vs K0 (mu0=tau/2) · 点数 26 · confidence medium\nK0 定义: U_imp(r)=Σ_n U_n exp(-|r-R_n|^2/2ξ^2); disorder strength = K0 correlator (dimensionless), not W（K0 单位：dimensionless） · plateau window: —\nextraction: method digitized · uncertainty 0.010 e4/h2 (fig2b) / 0.025 e4/h2 (fig3b) · tool ghostscript 400dpi render + python/PIL colour-threshold + morphological opening + log-axis calibration\nnotes: filled squares L=72a only; K0 dimensionless\n派生/换算 · variance_derivation：VarG (digitized normalized VarG * 1.44 e4/h2)\nsource: output/source_mirror/cond-mat0612446/graphene_UCF_EPL.tex · L85 (Fig. 2 caption) Average and variance of the conductance as a function of the strength of the disorder potential, quantified by the correlator (\\ref{K0def}).\ndisorder.axis：K0\naddition_method：smooth Gaussian-correlated impurity potential (N_imp sites, amplitude in (-δ,δ), Gaussian smoothing ξ)\nsystem_size：{\"L_over_a\": 72, \"W_over_L\": 3, \"L\": \"72a\", \"W\": \"216a\"}\nvariance_source：VarG\nvariance_unit：e4/h2",
+          "metrics": [
+            "variance_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.00319
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.00718
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.01274
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.01982
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.03867
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.07912
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.17701
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.31415
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.48881
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.70284
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.95374
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.24738
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.57243
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.94089
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.79071
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.8069
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.95287
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.24351
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.7065
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 11.13928
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 15.11571
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 19.66592
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 24.92134
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 30.76097
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 48.11558
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 68.81994
+            }
+          ],
+          "system_size": {
+            "L": "72a",
+            "L_over_a": 72,
+            "W": "216a",
+            "W_over_L": 3
+          },
+          "title": "fig3b-K0-L72a · VarG vs K0 · Fig. 3(b)"
+        }
+      ],
+      "entry_id": "tex:cond-mat0612446",
+      "page_sha256": "de3271e20ea51bc9f11f023a3dc2c5e1d81d957115bed94a4c0e14611332ac37",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "tex:cond-mat0612446",
+        "reported_nconf": null,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 2,
+          "fixed_axes": [],
+          "transport_axis": "x"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "W",
+          "case_id": "fig1d-E0.8",
+          "issues": [],
+          "metadata": "label: red (E=0.8) · 点数 7 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：t） · plateau window: —\nextraction: method digitized · uncertainty ~3% (low-res crop) · tool python/PIL color-threshold\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：static Anderson-type disorder added to the on-site energy\nsystem_size：{\"L\": 2000, \"W\": 40, \"unit\": \"lattice sites\", \"symmetry\": \"beta=1\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/54/result/54.md\", \"locator\": \"p.1\", \"quote\": \"\\\\(40 \\\\times 2000\\\\) for \\\\(\\\\beta=1,2\\\\) [Figs. 1(a) and 1(b)] and \\\\(40 \\\\times 800\\\\) for \\\\(\\\\beta=4\\\\)\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.05
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.1
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.15
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.25
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.3
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.4
+            }
+          ],
+          "system_size": {
+            "L": 2000,
+            "W": 40,
+            "source": {
+              "locator": "p.1",
+              "path": "output/haina_mirror/parse-ucf_paper1/54/result/54.md",
+              "quote": "\\(40 \\times 2000\\) for \\(\\beta=1,2\\) [Figs. 1(a) and 1(b)] and \\(40 \\times 800\\) for \\(\\beta=4\\)"
+            },
+            "symmetry": "beta=1",
+            "unit": "lattice sites"
+          },
+          "title": "fig1d-E0.8 · rmsG vs W · Fig. 1(d)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig1d-E0.2",
+          "issues": [],
+          "metadata": "label: black (E=0.2) · 点数 7 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：t） · plateau window: —\nextraction: method digitized · uncertainty ~3% (low-res crop) · tool python/PIL color-threshold\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：static Anderson-type disorder added to the on-site energy\nsystem_size：{\"L\": 2000, \"W\": 40, \"unit\": \"lattice sites\", \"symmetry\": \"beta=1\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/54/result/54.md\", \"locator\": \"p.1\", \"quote\": \"\\\\(40 \\\\times 2000\\\\) for \\\\(\\\\beta=1,2\\\\) [Figs. 1(a) and 1(b)] and \\\\(40 \\\\times 800\\\\) for \\\\(\\\\beta=4\\\\)\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.05
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.1
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.15
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.25
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.3
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.4
+            }
+          ],
+          "system_size": {
+            "L": 2000,
+            "W": 40,
+            "source": {
+              "locator": "p.1",
+              "path": "output/haina_mirror/parse-ucf_paper1/54/result/54.md",
+              "quote": "\\(40 \\times 2000\\) for \\(\\beta=1,2\\) [Figs. 1(a) and 1(b)] and \\(40 \\times 800\\) for \\(\\beta=4\\)"
+            },
+            "symmetry": "beta=1",
+            "unit": "lattice sites"
+          },
+          "title": "fig1d-E0.2 · rmsG vs W · Fig. 1(d)"
+        }
+      ],
+      "entry_id": "haina:parse-ucf_paper1:54",
+      "page_sha256": "ea313ce24a26454dc3c8c9d15e07d404460ba738d71bd7229058af941756ea30",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "haina:parse-ucf_paper1:54",
+        "reported_nconf": null,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 2,
+          "fixed_axes": [],
+          "transport_axis": "x"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "W",
+          "case_id": "fig5b-EF0.1",
+          "issues": [],
+          "metadata": "label: EF=0.1 eV (red) · 点数 7 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：eV） · plateau window: —\nextraction: method digitized · uncertainty ~3% (low-res crop) · tool python/PIL color-threshold\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：Anderson-disordered model: random on-site potential W_i\nsystem_size：{\"N_width\": 34, \"width_nm\": 13, \"length_nm\": 51, \"unit\": \"nm / ribbon sites\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/27/result/27.md\", \"locator\": \"p.4\", \"quote\": \"N = 34 (~13 nm width) and 51 nm length\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.0
+            }
+          ],
+          "system_size": {
+            "N_width": 34,
+            "length_nm": 51,
+            "source": {
+              "locator": "p.4",
+              "path": "output/haina_mirror/parse-ucf_paper1/27/result/27.md",
+              "quote": "N = 34 (~13 nm width) and 51 nm length"
+            },
+            "unit": "nm / ribbon sites",
+            "width_nm": 13
+          },
+          "title": "fig5b-EF0.1 · deltaGc vs W · Fig. 5(b)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig5b-EF0.35",
+          "issues": [],
+          "metadata": "label: EF=0.35 eV (blue) · 点数 8 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：eV） · plateau window: —\nextraction: method digitized · uncertainty ~3% (low-res crop) · tool python/PIL color-threshold\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：Anderson-disordered model: random on-site potential W_i\nsystem_size：{\"N_width\": 34, \"width_nm\": 13, \"length_nm\": 51, \"unit\": \"nm / ribbon sites\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/27/result/27.md\", \"locator\": \"p.4\", \"quote\": \"N = 34 (~13 nm width) and 51 nm length\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.0
+            }
+          ],
+          "system_size": {
+            "N_width": 34,
+            "length_nm": 51,
+            "source": {
+              "locator": "p.4",
+              "path": "output/haina_mirror/parse-ucf_paper1/27/result/27.md",
+              "quote": "N = 34 (~13 nm width) and 51 nm length"
+            },
+            "unit": "nm / ribbon sites",
+            "width_nm": 13
+          },
+          "title": "fig5b-EF0.35 · deltaGc vs W · Fig. 5(b)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig5b-EF1.4",
+          "issues": [],
+          "metadata": "label: EF=1.4 eV (green) · 点数 8 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：eV） · plateau window: —\nextraction: method digitized · uncertainty ~3% (low-res crop) · tool python/PIL color-threshold\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：W\naddition_method：Anderson-disordered model: random on-site potential W_i\nsystem_size：{\"N_width\": 34, \"width_nm\": 13, \"length_nm\": 51, \"unit\": \"nm / ribbon sites\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/27/result/27.md\", \"locator\": \"p.4\", \"quote\": \"N = 34 (~13 nm width) and 51 nm length\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.0
+            }
+          ],
+          "system_size": {
+            "N_width": 34,
+            "length_nm": 51,
+            "source": {
+              "locator": "p.4",
+              "path": "output/haina_mirror/parse-ucf_paper1/27/result/27.md",
+              "quote": "N = 34 (~13 nm width) and 51 nm length"
+            },
+            "unit": "nm / ribbon sites",
+            "width_nm": 13
+          },
+          "title": "fig5b-EF1.4 · deltaGc vs W · Fig. 5(b)"
+        }
+      ],
+      "entry_id": "haina:parse-ucf_paper1:27",
+      "page_sha256": "48eda418d5bd73109fdcceaccbf7b1f1845537a572de2963999e24c6cd135557",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "haina:parse-ucf_paper1:27",
+        "reported_nconf": 100,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 2,
+          "fixed_axes": [],
+          "transport_axis": "zigzag"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "W",
+          "case_id": "fig12-0T",
+          "issues": [],
+          "metadata": "label: 0 T (red) · 点数 5 · confidence low\nW 定义: random onsite potential; disorder variable Vpp (stored x key is \"W\" for backward compatibility)（W 单位：eV） · plateau window: —\nextraction: method manual · uncertainty ~2% of the (4e^2/h) axis (0.01) · tool visual reading of high-res crop\nnotes: values kept as plotted (in units of 4e^2/h); multiply by 4 to obtain e^2/h\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：Vpp\naddition_method：random electrostatic (impurity) potential, amplitude Vpp\nsystem_size：{\"width_atoms\": 199, \"width_nm\": 24.348, \"slices\": 100, \"length_nm\": 21.158, \"unit\": \"atoms / nm\", \"note\": \"Fig.12 ribbon width is 3p+1 (199 atoms); 100 slices, two columns per slice.\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/20/result/20.md\", \"locator\": \"p.10\", \"quote\": \"longitudinal length of 21.158 nm, while the width is 24.348 nm for 199 atoms in each column\"}}\nvariance_source：DeltaG^2\nvariance_unit：16 e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 0.07
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 1.4
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 2.8
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 4.2
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 5.6
+            }
+          ],
+          "system_size": {
+            "length_nm": 21.158,
+            "note": "Fig.12 ribbon width is 3p+1 (199 atoms); 100 slices, two columns per slice.",
+            "slices": 100,
+            "source": {
+              "locator": "p.10",
+              "path": "output/haina_mirror/parse-ucf_paper1/20/result/20.md",
+              "quote": "longitudinal length of 21.158 nm, while the width is 24.348 nm for 199 atoms in each column"
+            },
+            "unit": "atoms / nm",
+            "width_atoms": 199,
+            "width_nm": 24.348
+          },
+          "title": "fig12-0T · rms_deltaG vs W · Fig. 12"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig12-4T",
+          "issues": [],
+          "metadata": "label: 4 T (blue) · 点数 5 · confidence low\nW 定义: random onsite potential; disorder variable Vpp (stored x key is \"W\" for backward compatibility)（W 单位：eV） · plateau window: —\nextraction: method manual · uncertainty ~2% of the (4e^2/h) axis (0.01) · tool visual reading of high-res crop\nnotes: values kept as plotted (in units of 4e^2/h); multiply by 4 to obtain e^2/h\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：Vpp\naddition_method：random electrostatic (impurity) potential, amplitude Vpp\nsystem_size：{\"width_atoms\": 199, \"width_nm\": 24.348, \"slices\": 100, \"length_nm\": 21.158, \"unit\": \"atoms / nm\", \"note\": \"Fig.12 ribbon width is 3p+1 (199 atoms); 100 slices, two columns per slice.\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/20/result/20.md\", \"locator\": \"p.10\", \"quote\": \"longitudinal length of 21.158 nm, while the width is 24.348 nm for 199 atoms in each column\"}}\nvariance_source：DeltaG^2\nvariance_unit：16 e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 0.07
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 1.4
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 2.8
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 4.2
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 5.6
+            }
+          ],
+          "system_size": {
+            "length_nm": 21.158,
+            "note": "Fig.12 ribbon width is 3p+1 (199 atoms); 100 slices, two columns per slice.",
+            "slices": 100,
+            "source": {
+              "locator": "p.10",
+              "path": "output/haina_mirror/parse-ucf_paper1/20/result/20.md",
+              "quote": "longitudinal length of 21.158 nm, while the width is 24.348 nm for 199 atoms in each column"
+            },
+            "unit": "atoms / nm",
+            "width_atoms": 199,
+            "width_nm": 24.348
+          },
+          "title": "fig12-4T · rms_deltaG vs W · Fig. 12"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig12-10T",
+          "issues": [],
+          "metadata": "label: 10 T (green) · 点数 5 · confidence low\nW 定义: random onsite potential; disorder variable Vpp (stored x key is \"W\" for backward compatibility)（W 单位：eV） · plateau window: —\nextraction: method manual · uncertainty ~2% of the (4e^2/h) axis (0.01) · tool visual reading of high-res crop\nnotes: values kept as plotted (in units of 4e^2/h); multiply by 4 to obtain e^2/h\n派生/换算 · variance_derivation：DeltaG**2\ndisorder.axis：Vpp\naddition_method：random electrostatic (impurity) potential, amplitude Vpp\nsystem_size：{\"width_atoms\": 199, \"width_nm\": 24.348, \"slices\": 100, \"length_nm\": 21.158, \"unit\": \"atoms / nm\", \"note\": \"Fig.12 ribbon width is 3p+1 (199 atoms); 100 slices, two columns per slice.\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/20/result/20.md\", \"locator\": \"p.10\", \"quote\": \"longitudinal length of 21.158 nm, while the width is 24.348 nm for 199 atoms in each column\"}}\nvariance_source：DeltaG^2\nvariance_unit：16 e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 0.07
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 1.4
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 2.8
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 4.2
+            },
+            {
+              "amplitude_scale": 4.0,
+              "variance_scale": 16.0,
+              "x": 5.6
+            }
+          ],
+          "system_size": {
+            "length_nm": 21.158,
+            "note": "Fig.12 ribbon width is 3p+1 (199 atoms); 100 slices, two columns per slice.",
+            "slices": 100,
+            "source": {
+              "locator": "p.10",
+              "path": "output/haina_mirror/parse-ucf_paper1/20/result/20.md",
+              "quote": "longitudinal length of 21.158 nm, while the width is 24.348 nm for 199 atoms in each column"
+            },
+            "unit": "atoms / nm",
+            "width_atoms": 199,
+            "width_nm": 24.348
+          },
+          "title": "fig12-10T · rms_deltaG vs W · Fig. 12"
+        }
+      ],
+      "entry_id": "haina:parse-ucf_paper1:20",
+      "page_sha256": "e42f093c89d8600656ee4bdf325fc26e0caa574141f2922efc1e93544dedff28",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "haina:parse-ucf_paper1:20",
+        "reported_nconf": null,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 2,
+          "fixed_axes": [],
+          "transport_axis": "length"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "W",
+          "case_id": "fig1c-E0",
+          "issues": [],
+          "metadata": "label: deltaG vs W at E=0 meV (N=60, L=300) · 点数 44 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：meV） · plateau window: —\nextraction: method digitized · uncertainty ~0.03 e2/h (one colourbar step band 0.02-0.05), propagated to variance via 2*deltaG*error · tool python/PIL colourbar-as-legend nearest-colour lookup + median over patch + axis calibration\nnotes: deltaG(E,W) colour map at fixed N=60, L=300, 5000 disorder configurations; each series is a fixed-E horizontal cut. White overlays (labels \"Metal\"/\"QSH Insulator\"/\"Ordinary Insulator\" and circled letters A-F) are excluded; W values with <70% usable pixels are skipped and listed per series.\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/haina_mirror/parse-ucf_paper1/18/result/18.md · FIG.1 caption The phase diagrams of (b) the mean conductance \\(\\langle G\\rangle\\) and (c) the standard deviation \\(\\delta G\\) in the E - W plane using 5000 disorder configurations.\ndisorder.axis：W\naddition_method：random on-site energy\nsystem_size：{\"N\": 60, \"L\": 300, \"unit\": \"lattice sites\", \"transport_axis\": \"x\", \"boundary\": \"open\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/18/result/18.md\", \"locator\": \"p.4\", \"quote\": \"we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 10.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 12.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 14.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 16.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 18.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 20.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 22.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 24.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 26.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 28.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 30.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 34.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 36.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 38.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 40.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 42.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 44.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 46.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 48.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 50.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 52.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 54.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 56.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 58.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 60.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 62.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 64.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 66.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 68.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 70.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 72.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 74.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 76.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 78.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 82.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 84.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 86.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 88.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 90.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 92.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 94.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 96.0
+            }
+          ],
+          "system_size": {
+            "L": 300,
+            "N": 60,
+            "boundary": "open",
+            "source": {
+              "locator": "p.4",
+              "path": "output/haina_mirror/parse-ucf_paper1/18/result/18.md",
+              "quote": "we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction"
+            },
+            "transport_axis": "x",
+            "unit": "lattice sites"
+          },
+          "title": "fig1c-E0 · deltaG vs W · Fig. 1(c)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig1c-E4",
+          "issues": [],
+          "metadata": "label: deltaG vs W at E=4 meV (N=60, L=300) · 点数 45 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：meV） · plateau window: —\nextraction: method digitized · uncertainty ~0.03 e2/h (one colourbar step band 0.02-0.05), propagated to variance via 2*deltaG*error · tool python/PIL colourbar-as-legend nearest-colour lookup + median over patch + axis calibration\nnotes: deltaG(E,W) colour map at fixed N=60, L=300, 5000 disorder configurations; each series is a fixed-E horizontal cut. White overlays (labels \"Metal\"/\"QSH Insulator\"/\"Ordinary Insulator\" and circled letters A-F) are excluded; W values with <70% usable pixels are skipped and listed per series.\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/haina_mirror/parse-ucf_paper1/18/result/18.md · FIG.1 caption The phase diagrams of (b) the mean conductance \\(\\langle G\\rangle\\) and (c) the standard deviation \\(\\delta G\\) in the E - W plane using 5000 disorder configurations.\ndisorder.axis：W\naddition_method：random on-site energy\nsystem_size：{\"N\": 60, \"L\": 300, \"unit\": \"lattice sites\", \"transport_axis\": \"x\", \"boundary\": \"open\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/18/result/18.md\", \"locator\": \"p.4\", \"quote\": \"we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 10.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 14.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 16.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 18.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 20.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 22.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 24.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 26.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 28.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 30.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 34.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 36.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 38.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 40.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 42.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 44.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 46.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 48.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 50.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 52.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 54.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 56.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 58.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 60.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 62.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 64.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 66.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 68.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 70.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 72.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 74.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 76.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 78.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 80.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 82.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 84.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 86.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 88.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 90.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 92.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 94.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 96.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 98.0
+            }
+          ],
+          "system_size": {
+            "L": 300,
+            "N": 60,
+            "boundary": "open",
+            "source": {
+              "locator": "p.4",
+              "path": "output/haina_mirror/parse-ucf_paper1/18/result/18.md",
+              "quote": "we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction"
+            },
+            "transport_axis": "x",
+            "unit": "lattice sites"
+          },
+          "title": "fig1c-E4 · deltaG vs W · Fig. 1(c)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig1c-E8",
+          "issues": [],
+          "metadata": "label: deltaG vs W at E=8 meV (N=60, L=300) · 点数 46 · confidence medium\nW 定义: U[-W/2,W/2]（W 单位：meV） · plateau window: —\nextraction: method digitized · uncertainty ~0.03 e2/h (one colourbar step band 0.02-0.05), propagated to variance via 2*deltaG*error · tool python/PIL colourbar-as-legend nearest-colour lookup + median over patch + axis calibration\nnotes: deltaG(E,W) colour map at fixed N=60, L=300, 5000 disorder configurations; each series is a fixed-E horizontal cut. White overlays (labels \"Metal\"/\"QSH Insulator\"/\"Ordinary Insulator\" and circled letters A-F) are excluded; W values with <70% usable pixels are skipped and listed per series.\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/haina_mirror/parse-ucf_paper1/18/result/18.md · FIG.1 caption The phase diagrams of (b) the mean conductance \\(\\langle G\\rangle\\) and (c) the standard deviation \\(\\delta G\\) in the E - W plane using 5000 disorder configurations.\ndisorder.axis：W\naddition_method：random on-site energy\nsystem_size：{\"N\": 60, \"L\": 300, \"unit\": \"lattice sites\", \"transport_axis\": \"x\", \"boundary\": \"open\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/18/result/18.md\", \"locator\": \"p.4\", \"quote\": \"we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 12.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 14.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 16.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 18.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 20.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 22.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 24.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 26.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 28.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 30.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 32.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 34.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 36.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 38.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 40.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 42.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 44.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 46.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 48.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 50.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 52.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 54.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 56.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 58.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 60.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 62.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 64.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 66.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 68.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 70.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 72.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 74.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 76.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 78.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 80.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 82.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 84.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 86.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 88.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 90.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 92.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 94.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 96.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 98.0
+            }
+          ],
+          "system_size": {
+            "L": 300,
+            "N": 60,
+            "boundary": "open",
+            "source": {
+              "locator": "p.4",
+              "path": "output/haina_mirror/parse-ucf_paper1/18/result/18.md",
+              "quote": "we set the number of sites along the y- and x-direction to N = 60 and L = 300, respectively, and assume the transport to be along the x-direction"
+            },
+            "transport_axis": "x",
+            "unit": "lattice sites"
+          },
+          "title": "fig1c-E8 · deltaG vs W · Fig. 1(c)"
+        }
+      ],
+      "entry_id": "haina:parse-ucf_paper1:18",
+      "page_sha256": "701cf603e76f6a84e8a6380aa0ca65dae7f192ca282114a275d1959e5b606b45",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "haina:parse-ucf_paper1:18",
+        "reported_nconf": 5000,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 2,
+          "fixed_axes": [],
+          "transport_axis": "x"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "U",
+          "case_id": "fig3b-EF-16",
+          "issues": [],
+          "metadata": "label: E_F=-16 meV (Fig.3(b)) · 点数 14 · confidence medium\nU 定义: U[-U/2,U/2]（U 单位：meV） · plateau window: —\nextraction: method digitized · uncertainty ~2-3% (~1.5 px on the 0.5 panel range); low-res stacked 3-panel figure · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: filled circles (DeltaG); E_F in meV\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/haina_mirror/parse-ucf_paper1/25/result/25.md · FIG.3 caption (p.2) FIG. 3. (Color online) Dependence of the amplitude of conductance fluctuations \\( \\Delta G \\) (filled circles) and the average conductance \\( (G) \\) (open circles) on the strength U of short-range disorder when the Fermi level is located in the valence band. The Fermi energy \\( E_{F} \\) is (a) -5 meV, (b) -16 meV, and (c) -18 meV. The lattice constant a of the square tight-binding lattice was set to be 2 nm. The statistical uncertainties are smaller than the symbols.\ndisorder.axis：U\naddition_method：short-range disorder modifying the on-site energy\nsystem_size：{\"width_nm\": 100, \"length_um\": 2, \"a_nm\": 2.0, \"unit\": \"nm / um\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/25/result/25.md\", \"locator\": \"Fig.2 caption\", \"quote\": \"The width of the topological insulator strip is 100 nm. The length of the disordered region is 2 \\\\(\\\\mu\\\\)m.\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.51
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.01
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.01
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.51
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.01
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.42
+            }
+          ],
+          "system_size": {
+            "a_nm": 2.0,
+            "length_um": 2,
+            "source": {
+              "locator": "Fig.2 caption",
+              "path": "output/haina_mirror/parse-ucf_paper1/25/result/25.md",
+              "quote": "The width of the topological insulator strip is 100 nm. The length of the disordered region is 2 \\(\\mu\\)m."
+            },
+            "unit": "nm / um",
+            "width_nm": 100
+          },
+          "title": "fig3b-EF-16 · DeltaG vs U · Fig. 3(b)"
+        },
+        {
+          "axis": "U",
+          "case_id": "fig3c-EF-18",
+          "issues": [],
+          "metadata": "label: E_F=-18 meV (Fig.3(c)) · 点数 15 · confidence medium\nU 定义: U[-U/2,U/2]（U 单位：meV） · plateau window: —\nextraction: method digitized · uncertainty ~2-3% (~1.5 px on the 0.5 panel range); low-res stacked 3-panel figure · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: filled circles (DeltaG); E_F in meV\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/haina_mirror/parse-ucf_paper1/25/result/25.md · FIG.3 caption (p.2) FIG. 3. (Color online) Dependence of the amplitude of conductance fluctuations \\( \\Delta G \\) (filled circles) and the average conductance \\( (G) \\) (open circles) on the strength U of short-range disorder when the Fermi level is located in the valence band. The Fermi energy \\( E_{F} \\) is (a) -5 meV, (b) -16 meV, and (c) -18 meV. The lattice constant a of the square tight-binding lattice was set to be 2 nm. The statistical uncertainties are smaller than the symbols.\ndisorder.axis：U\naddition_method：short-range disorder modifying the on-site energy\nsystem_size：{\"width_nm\": 100, \"length_um\": 2, \"a_nm\": 2.0, \"unit\": \"nm / um\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper1/25/result/25.md\", \"locator\": \"Fig.2 caption\", \"quote\": \"The width of the topological insulator strip is 100 nm. The length of the disordered region is 2 \\\\(\\\\mu\\\\)m.\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.51
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.01
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.51
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.51
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.5
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.88
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.76
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.51
+            }
+          ],
+          "system_size": {
+            "a_nm": 2.0,
+            "length_um": 2,
+            "source": {
+              "locator": "Fig.2 caption",
+              "path": "output/haina_mirror/parse-ucf_paper1/25/result/25.md",
+              "quote": "The width of the topological insulator strip is 100 nm. The length of the disordered region is 2 \\(\\mu\\)m."
+            },
+            "unit": "nm / um",
+            "width_nm": 100
+          },
+          "title": "fig3c-EF-18 · DeltaG vs U · Fig. 3(c)"
+        }
+      ],
+      "entry_id": "haina:parse-ucf_paper1:25",
+      "page_sha256": "1ec8ec52201bcc4780999d03d0a719e0eef3254efe010df1c8835ff0e2b8624c",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "haina:parse-ucf_paper1:25",
+        "reported_nconf": 200,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 2,
+          "fixed_axes": [],
+          "transport_axis": "length"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "v",
+          "case_id": "fig4a-Ni10",
+          "issues": [],
+          "metadata": "label: deltaG vs impurity potential v (Ni=10) · 点数 20 · confidence medium\nv 定义: impurity on-site energy ε_i uniform in [-v/2, v/2] at Ni sites (sign random)（v 单位：t (transfer integral)） · plateau window: —\nextraction: method digitized · uncertainty ~0.015 e2/h (1.5 px marker centroid) · tool python/PIL colour-threshold + morphological opening + axis-calibration\nnotes: deltaG is the rms conductance fluctuation delta g (e^2/h); variance=deltaG^2 (e^4/h^2); L=W=50 sites, EF=-0.5; markers solid squares only (dashed lines are the single-site theory).\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption Conductance fluctuations as a function of impurity potential. The size of the disordered region is chosen to be L=50 and M=50\ndisorder.axis：v / Ni\naddition_method：short-range impurity potentials of strength v placed at Ni impurity sites\nsystem_size：{\"L\": 50, \"M\": 50, \"unit\": \"lattice sites\", \"Ni_impurities\": 10}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            }
+          ],
+          "system_size": {
+            "L": 50,
+            "M": 50,
+            "Ni_impurities": 10,
+            "unit": "lattice sites"
+          },
+          "title": "fig4a-Ni10 · deltaG vs v · Fig. 4"
+        },
+        {
+          "axis": "v",
+          "case_id": "fig4b-Ni20",
+          "issues": [],
+          "metadata": "label: deltaG vs impurity potential v (Ni=20) · 点数 20 · confidence medium\nv 定义: impurity on-site energy ε_i uniform in [-v/2, v/2] at Ni sites (sign random)（v 单位：t (transfer integral)） · plateau window: —\nextraction: method digitized · uncertainty ~0.015 e2/h (1.5 px marker centroid) · tool python/PIL colour-threshold + morphological opening + axis-calibration\nnotes: deltaG is the rms conductance fluctuation delta g (e^2/h); variance=deltaG^2 (e^4/h^2); L=W=50 sites, EF=-0.5; markers solid squares only (dashed lines are the single-site theory).\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption Conductance fluctuations as a function of impurity potential. The size of the disordered region is chosen to be L=50 and M=50\ndisorder.axis：v / Ni\naddition_method：short-range impurity potentials of strength v placed at Ni impurity sites\nsystem_size：{\"L\": 50, \"M\": 50, \"unit\": \"lattice sites\", \"Ni_impurities\": 20}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            }
+          ],
+          "system_size": {
+            "L": 50,
+            "M": 50,
+            "Ni_impurities": 20,
+            "unit": "lattice sites"
+          },
+          "title": "fig4b-Ni20 · deltaG vs v · Fig. 4"
+        },
+        {
+          "axis": "v",
+          "case_id": "fig4c-Ni30",
+          "issues": [],
+          "metadata": "label: deltaG vs impurity potential v (Ni=30) · 点数 20 · confidence medium\nv 定义: impurity on-site energy ε_i uniform in [-v/2, v/2] at Ni sites (sign random)（v 单位：t (transfer integral)） · plateau window: —\nextraction: method digitized · uncertainty ~0.015 e2/h (1.5 px marker centroid) · tool python/PIL colour-threshold + morphological opening + axis-calibration\nnotes: deltaG is the rms conductance fluctuation delta g (e^2/h); variance=deltaG^2 (e^4/h^2); L=W=50 sites, EF=-0.5; markers solid squares only (dashed lines are the single-site theory).\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/haina_mirror/parse-ucf_paper1/26/result/26.md · Fig.4 caption Conductance fluctuations as a function of impurity potential. The size of the disordered region is chosen to be L=50 and M=50\ndisorder.axis：v / Ni\naddition_method：short-range impurity potentials of strength v placed at Ni impurity sites\nsystem_size：{\"L\": 50, \"M\": 50, \"unit\": \"lattice sites\", \"Ni_impurities\": 30}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.2
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.4
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.6
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.8
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            }
+          ],
+          "system_size": {
+            "L": 50,
+            "M": 50,
+            "Ni_impurities": 30,
+            "unit": "lattice sites"
+          },
+          "title": "fig4c-Ni30 · deltaG vs v · Fig. 4"
+        }
+      ],
+      "entry_id": "haina:parse-ucf_paper1:26",
+      "page_sha256": "5f4805969d9df4df0a9ed08a846e84be6c437167b865d8dc96d1b769adb9158e",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "haina:parse-ucf_paper1:26",
+        "reported_nconf": 4000,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 2,
+          "fixed_axes": [],
+          "transport_axis": "x"
+        }
+      }
+    },
+    {
+      "cases": [
+        {
+          "axis": "W",
+          "case_id": "fig2b-EF0.05",
+          "issues": [],
+          "metadata": "label: E_F=0.05 eV (Fig.2(b)) · 点数 10 · confidence low\nW 定义: Anderson disorder (uniform)（W 单位：eV） · plateau window: —\nextraction: method digitized · uncertainty ~1-2% of the 0.3 axis range (0.003-0.006 e^2/h); dashed curves · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: dashed curves; symplectic class beta=4\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · FIG.2 caption (p.3) FIG. 2. (a) The mean conductance \\( \\{G\\} \\) and (b) the standard deviation of conductance \\( \\delta G \\) of disordered \\( Bi_{2}Se_{3} \\) as a function of disorder strength W, with \\( N_{QL} = 4 \\) and the number of in-plane sites \\( L_{x} = L_{y} = 10 . E_{F} = 0.05 eV \\) is related to surface states (any \\( E_{F} < 0.15 eV \\)is), and as shown in (b), conductance fluctuations are negligible for weak disorder, indicating surface states' robustness to disorder.\ndisorder.axis：W\naddition_method：Anderson disorder (on-site uniform)\nsystem_size：{\"N_QL\": 4, \"L_x\": 10, \"L_y\": 10, \"unit\": \"lattice sites\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md\", \"locator\": \"Fig.2 caption\", \"quote\": \"with \\\\(N_{QL} = 4\\\\) and the number of in-plane sites \\\\(L_{x} = L_{y} = 10 .\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 9.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 10.0
+            }
+          ],
+          "system_size": {
+            "L_x": 10,
+            "L_y": 10,
+            "N_QL": 4,
+            "source": {
+              "locator": "Fig.2 caption",
+              "path": "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md",
+              "quote": "with \\(N_{QL} = 4\\) and the number of in-plane sites \\(L_{x} = L_{y} = 10 ."
+            },
+            "unit": "lattice sites"
+          },
+          "title": "fig2b-EF0.05 · DeltaG vs W · Fig. 2(b)"
+        },
+        {
+          "axis": "W",
+          "case_id": "fig2b-EF0.20",
+          "issues": [],
+          "metadata": "label: E_F=0.20 eV (Fig.2(b)) · 点数 11 · confidence low\nW 定义: Anderson disorder (uniform)（W 单位：eV） · plateau window: —\nextraction: method digitized · uncertainty ~1-2% of the 0.3 axis range (0.003-0.006 e^2/h); dashed curves · tool python/PIL colour-threshold + axis-calibration (T41 scripts, /tmp/t41; points frozen in evidence/t41_work/*_pts.json; see T52 report)\nnotes: dashed curves; symplectic class beta=4\n派生/换算 · variance_derivation：DeltaG**2\nsource: output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md · FIG.2 caption (p.3) FIG. 2. (a) The mean conductance \\( \\{G\\} \\) and (b) the standard deviation of conductance \\( \\delta G \\) of disordered \\( Bi_{2}Se_{3} \\) as a function of disorder strength W, with \\( N_{QL} = 4 \\) and the number of in-plane sites \\( L_{x} = L_{y} = 10 . E_{F} = 0.05 eV \\) is related to surface states (any \\( E_{F} < 0.15 eV \\)is), and as shown in (b), conductance fluctuations are negligible for weak disorder, indicating surface states' robustness to disorder.\ndisorder.axis：W\naddition_method：Anderson disorder (on-site uniform)\nsystem_size：{\"N_QL\": 4, \"L_x\": 10, \"L_y\": 10, \"unit\": \"lattice sites\", \"source\": {\"path\": \"output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md\", \"locator\": \"Fig.2 caption\", \"quote\": \"with \\\\(N_{QL} = 4\\\\) and the number of in-plane sites \\\\(L_{x} = L_{y} = 10 .\"}}\nvariance_source：DeltaG^2\nvariance_unit：e4/h2",
+          "metrics": [
+            "delta_G",
+            "mean_G",
+            "variance_G"
+          ],
+          "points": [
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 0.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 1.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 2.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 3.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 4.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 5.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 6.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 7.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 8.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 9.0
+            },
+            {
+              "amplitude_scale": 1.0,
+              "variance_scale": 1.0,
+              "x": 10.0
+            }
+          ],
+          "system_size": {
+            "L_x": 10,
+            "L_y": 10,
+            "N_QL": 4,
+            "source": {
+              "locator": "Fig.2 caption",
+              "path": "output/haina_mirror/parse-ucf_paper_exp1/29/result/29.md",
+              "quote": "with \\(N_{QL} = 4\\) and the number of in-plane sites \\(L_{x} = L_{y} = 10 ."
+            },
+            "unit": "lattice sites"
+          },
+          "title": "fig2b-EF0.20 · DeltaG vs W · Fig. 2(b)"
+        }
+      ],
+      "entry_id": "haina:parse-ucf_paper_exp1:29",
+      "page_sha256": "356caf0180616ae80cbef38a8a17fa8e9fa7ce172a3a7a80d036f7b5a5ebac96",
+      "protocol": {
+        "dataset_version": "ucf-verified-2026-12-10-v8",
+        "entry_id": "haina:parse-ucf_paper_exp1:29",
+        "reported_nconf": 200,
+        "schema_version": "ucf-validation-2.1",
+        "shape": {
+          "boundary": "open",
+          "dims": 2,
+          "fixed_axes": [
+            "N_QL=4"
+          ],
+          "transport_axis": "film"
+        }
+      }
+    }
+  ],
+  "schema": 1,
+  "schema_version": "ucf-validation-2.1",
+  "scope": "validation metadata inventory, not execution or scientific admission"
+}

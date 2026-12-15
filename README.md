@@ -28,6 +28,10 @@
 `kp-transport` 的做法是把这些"事后自由"全部**在第一个结果数字之前冻结**（pre-registration），
 然后做阶段准入；门禁数量由 `python3 scripts/facts.py` 输出（不在此手写）。红了不许往下走，`INCOMPLETE`（没查过）不等于通过。
 
+## v2.9.1 开发版：网页验证闭环
+
+新 `schema:1` measuring policy 在主 CASE 样本封印后，独立执行网页协议可支持的几何/EF/W网格，再后验读取参考值、报告残差和覆盖。纯推导与旧任务不被 W2 阻塞；未知分支/接触/单位明确列为不可比。W2 离线核验原始样本、快照和计算，数值偏差进入现有有界审核诊断。当前自动适配范围为明确的标量均匀 W 轴；U/K0/v及未知映射不猜测。详见 [验证重放协议](references/17-web-validation-replay.md)。这是本地开发内容，发布状态另见 GitHub release。
+
 ## 核心主张
 
 > 任何写进报告的物理数字，都必须能回答"谁算的、用哪份代码、在哪个时刻、
@@ -94,7 +98,9 @@ conductance_curve / ucf，诊断阶段不能替代整体任务。
 
 新模板默认开启 `assurance`。RSI 诊断需提出至少两个竞争假设，在 CASE 副本 `runs/diagnostics/` 中捕获执行并审查结论；诊断不等于物理 PASS，不能解锁生产。独立 reference 需记录实现身份/hash、共享部件、适用范围和自验证残差；仅“另一个函数名”不算独立。旧 CASE 不追溯补 receipt。
 
-v2.8.0 新 CASE 将模型来源与 study objective 分离，默认 UCF 平台主量为 Var(G)；基准 L/W/H 可由明确的物理形状比例、晶格常数和资源预算在注册前设计。尺寸收敛比较 Var(G)，数值平台、diffusive applicability、可适用理论及论文比较分别验收；非准一维模型不再被准一维 RMT 拦截。另提供 input-only webpage snapshot receipt 替代 PDF OCR 获取证明，不读取网页验证标签、不跟随论文链接、不执行表达式。旧 CASE 不追溯改写。
+v2.9.0 支持不提供 shape ratios：程序默认选择有限横截面的准一维研究形状（二维约5:1、三维约5:1:1），也可显式选择 square/cube 或自定义比例；实际形状来源与物理长度比例会归档，绝不假称论文参数。真 1D 链不混称准一维。任务明确结束、而严格来源封印与原始样本校验仍无完整平均电导/涨落时，model2 在全新 sibling CASE 直接从 source/design 全流程重跑一次；既不继承结果/批准/注册/账本，也不无限递归，父预算和失败原因保留。Var(G)=0 或单纯平台 FAIL 不算缺数据，也不会靠第二次抽样隐藏结果。细则见 [UCF 平台目标](references/15-ucf-platform-objective.md) 与 [model2 全流程接管](references/16-model2-fullflow-takeover.md)。
+
+v2.8.0 将模型来源与目标分开，Var(G) 为 UCF 平台主量；采样精度、扩散区和固定形状尺寸收敛分开验收。结构化网页 input-only receipt 仅替代 OCR 获取证明，保留 source/design 与 D2。
 
 v2.7.0 新 CASE 还默认启用 runtime/records/statistics：生产在暂存 CASE 执行，成功退出再按可恢复清单发布；进程组超时清理、运行锁、不可变样本与严格恢复，防止孤儿 producer 污染。统计输出加入 bootstrap 区间、偏度/峰度和离散峰位不确定性；T1 从原始 ensemble 重算校验，报告区分采样与系统误差。详见 [五项改进接口与边界](references/14-assurance-runtime-statistics.md)。
 

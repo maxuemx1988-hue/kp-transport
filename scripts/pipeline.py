@@ -24,15 +24,16 @@ COMMANDS = {
     'ensemble': ('ensemble.py',), 'regime':('regime_run.py',), 'stats': ('stats.py', 'plateau'),
     'sizes': ('stats.py', 'sizes'), 'rmt': ('predict.py', 'rmt'),
     'wd': ('predict.py', 'wd'), 'anchors': ('anchors_check.py',),
-    'report': ('report.py',), 'fermi': ('fermi.py',), 'localization': ('localization.py',),
+    'web_validate':('web_validation.py',), 'report': ('report.py',), 'fermi': ('fermi.py',), 'localization': ('localization.py',),
     'andreev': ('andreev.py',), 'scan': ('scan.py',), 'ef_sweep': ('ef_sweep.py',),
     'clean_sweep': ('solve.py', 'sweep'),
 }
 PHASES = ('source', 'design', *COMMANDS)
 OUTPUTS = {
+    'register':'reports/register.json',
     'build': 'build/model.json', 'layers': 'results/principal_layer.json', 'symmetry': 'results/symmetry.json', 'wire': 'results/wire.json',
     'clean': 'results/clean.json', 'backend': 'results/backend.json', 'ensemble': 'results/ensemble.json',
-    'stats': 'results/stats.json', 'regime':'results/regime.json', 'sizes': 'results/scaling.json', 'rmt': 'results/predict.json',
+    'stats': 'results/stats.json', 'regime':'results/regime.json', 'web_validate':'results/web-validation.json', 'sizes': 'results/scaling.json', 'rmt': 'results/predict.json',
     'wd': 'results/wigner.json', 'anchors': 'results/anchors.json', 'report': 'reports/REPORT.md',
     'fermi': 'results/fermi.json', 'localization': 'results/localization.json',
     'andreev': 'results/andreev.json', 'scan': 'results/scan.json',
@@ -40,12 +41,25 @@ OUTPUTS = {
 }
 EVENT_PHASES = {'anchors': 'register', 'principal_layer': 'layers', 'wire': 'wire', 'ensemble': 'ensemble',
                 'anchor_comparison': 'anchors', 'backend': 'backend', 'scan': 'scan',
-                'fermi': 'fermi', 'regime':'regime', 'localization': 'localization', 'andreev': 'andreev'}
+                'fermi': 'fermi', 'regime':'regime', 'web_validation':'web_validate', 'localization': 'localization', 'andreev': 'andreev'}
 
 
 def policy(ctx):
     task = jload(ctx.spec('task.json'), {}) or {}
     return task.get('model_routing') or {}
+
+
+def decision_role(ctx):
+    role=policy(ctx).get('decision_role','model1')
+    if role not in ('model1','model2'):raise ValueError('decision_role must be model1 or model2')
+    return role
+
+
+def role_config(ctx,config):
+    """Select the declared full-flow model without reusing iteration failover state."""
+    role=decision_role(ctx)
+    selected=config['primary'] if role=='model1' else config['fallback']
+    return ({**config} if role=='model1' else {**config,'primary':selected,'fallback':selected}),role
 
 
 def enabled(ctx):
@@ -85,13 +99,26 @@ def validate_decision(content):
     return d
 
 
+def approval_dependencies(ctx,phase):
+    """Source/design dependencies exclude later numerical outputs and approvals."""
+    files={str(p.relative_to(ctx.root)):sha_file(p) for p in (ctx.root/'sources').rglob('*') if p.is_file()}
+    names=['extracted.json']+(['model.yaml','leads.yaml','task.json'] if phase=='design' else [])
+    for name in names:
+        if ctx.spec(name).is_file():files['spec/'+name]=sha_file(ctx.spec(name))
+    for event in ledger.entries(ctx):
+        if event['kind']=='model_ocr' and valid_ocr(ctx,event):files[event['artifact_file']]=event['artifact_sha256']
+    return files
+
+
 def require_prior_decisions(ctx, phase):
     phases = () if phase == 'source' else ('source',) if phase == 'design' else ('source', 'design')
     events = ledger.entries(ctx)
     for prerequisite in phases:
         receipts = [e for e in events if e['kind'] == 'model_decision' and e.get('phase') == prerequisite]
         if not receipts or decision_event(ctx, receipts[-1]['n'])['decision']['action'] != 'proceed':
-            raise ValueError('model 1 must approve ' + prerequisite + ' before ' + phase)
+            raise ValueError('configured full-flow model must approve ' + prerequisite + ' before ' + phase)
+        if decision_role(ctx)=='model2' and receipts[-1].get('approval_dependencies')!=approval_dependencies(ctx,prerequisite):
+            raise ValueError('model2 '+prerequisite+' approval dependencies changed; reapprove before continuing')
 
 
 def pdf_required(ctx):
@@ -120,6 +147,14 @@ def ocr_complete(ctx):
 def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
     if phase not in PHASES:
         raise ValueError('unknown pipeline phase')
+    if phase in ('source','design','register') and decision_role(ctx)=='model1':
+        try:
+            if __import__('study').platform(ctx):
+                __import__('study').plan(ctx);__import__('study').plan_regime(ctx)
+        except (ValueError,OSError) as exc:raise ValueError('pre-approval research/validation plan failed: '+str(exc)) from exc
+    if phase == 'web_validate':
+        __import__('web_validation').prepare_plan(ctx)
+    if decision_role(ctx)=='model2':__import__('fullflow').validate_origin(ctx)
     if phase == 'register':
         import study
         try:
@@ -140,18 +175,23 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
     if (policy(ctx).get('acquisition') or {}).get('mode')=='structured_web':
         __import__('web_inputs').verify_receipt(ctx)
     require_prior_decisions(ctx, phase)
-    cfg = model_call.load_config(Path(config_path or model_call.DEFAULT_CONFIG))
+    original_cfg=model_call.load_config(Path(config_path or model_call.DEFAULT_CONFIG))
+    cfg,role=role_config(ctx,original_cfg)
     before = snapshot(ctx)
     # Summaries only; API configuration/key is never an evidence source.
     import iterate
     evidence = {}
     for name in ('task.json', 'model.yaml', 'leads.yaml', 'extracted.json', 'sizes.json',
-                 'anchors.json', 'plateau.json', 'budget.json', 'decisions.json'):
+                 'anchors.json', 'plateau.json', 'budget.json', 'decisions.json', 'rerun-origin.json'):
         path = ctx.spec(name)
         if path.is_file():
             import yaml
             data = yaml.safe_load(path.read_text())
             evidence['spec/' + name] = iterate._evidence_summary(data)
+    if phase == 'web_validate':
+        evidence['results/web-validation-plan.json']=jload(ctx.results_dir/'web-validation-plan.json')
+    outcome=ctx.root/'sources/parent-outcome.json'
+    if outcome.is_file():evidence['parent_failure_diagnostics']=iterate._evidence_summary(jload(outcome))
     for name in ('principal_layer.json', 'clean.json', 'stats.json', 'scaling.json', 'backend.json', 'predict.json'):
         path = ctx.results_dir / name
         if path.is_file():
@@ -191,7 +231,7 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
         evidence['context'] = p.read_text()[:24000]
     messages = [
         {'role': 'system', 'content': (
-            'You are model 1, the decision model for the entire kp-transport workflow. '
+            'You are the configured '+role+', the decision model for this complete kp-transport workflow. '
             'Explain source/model choices, plan the requested phase, interpret current results and give verification checks. '
             'The host only executes tools and verifies your proposal. Return one JSON object with action '
             '(proceed/revise/stop), reason, plan, checks. Never invent paper data or relax frozen inputs to chase PASS. '
@@ -209,25 +249,31 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
                         for e in ledger.entries(ctx) if e['kind'] in ('model_decision', 'model_execution')][-20:]},
             ensure_ascii=False)}]
     work = private_dir(ctx)
-    state_path = work / 'pipeline-state.json'
+    state_path = work / ('pipeline-state.json' if role=='model1' else 'pipeline-model2-state.json')
     state = model_call.load_state(state_path, cfg)
     if state['active'] != 'primary':
-        raise ValueError('main pipeline must use model 1, not iteration fallback state')
+        raise ValueError('full-flow model selection must not reuse iteration fallback state')
     try:
         reply = model_call.call_model(messages, cfg, state, allow_failover=False,
                                      response_validator=validate_decision, max_tokens=max_tokens)
     finally:
         model_call.save_state(state_path, state)
+    if reply['model']!=cfg['primary']:raise ValueError('provider response does not match selected full-flow model')
     decision = validate_decision(reply['content'])
     if snapshot(ctx) != before:
         raise ValueError('CASE evidence changed during model call; discard approval and retry')
+    dependency=approval_dependencies(ctx,phase) if phase in ('source','design') and role=='model2' else None
     data = {'phase': phase, 'model': reply['model'], 'primary': cfg['primary'],
+            **({'approval_dependencies':dependency} if dependency is not None else {}),
+            'decision_role':role,'configured_model1':original_cfg['primary'],'configured_model2':original_cfg['fallback'],
             'decision': decision, 'evidence_hashes': before,
             'request_sha256': sha_obj(messages), 'attempts': state['attempts'][-1:]}
     path = ctx.results_dir / f'model_decision_{len(ledger.entries(ctx))}.json'
     jdump(path, data)
     return ledger.append(ctx, 'model_decision', {'file': str(path.relative_to(ctx.root)),
         'phase': phase, 'model': reply['model'], 'primary': cfg['primary'], 'decision': decision,
+        'decision_role':role,'configured_model1':original_cfg['primary'],'configured_model2':original_cfg['fallback'],
+        **({'approval_dependencies':dependency} if dependency is not None else {}),
         'evidence_hashes': before})
 
 
@@ -238,8 +284,13 @@ def decision_event(ctx, n):
     path = ctx.root / event['artifact_file']
     if not path.is_file() or sha_file(path) != event['artifact_sha256']:
         raise ValueError('decision artifact missing/changed')
+    role=event.get('decision_role','model1')
+    if role!=decision_role(ctx):raise ValueError('decision model role differs from declared full-flow routing')
+    if 'decision_role' in event:
+        configured=event.get('configured_'+role)
+        if event['model']!=configured:raise ValueError('decision did not use the configured full-flow model')
     record = jload(path)
-    if any(record.get(k) != event.get(k) for k in ('phase', 'model', 'primary', 'decision', 'evidence_hashes')):
+    if any(record.get(k) != event.get(k) for k in ('phase', 'model', 'primary', 'decision', 'evidence_hashes','decision_role','configured_model1','configured_model2','approval_dependencies')):
         raise ValueError('decision receipt differs from sealed model response record')
     return event
 
@@ -273,7 +324,18 @@ def guard(ctx, phase):
     authorize(ctx, phase, int(n))
 
 
-def execute(ctx, phase, n, timeout=3600):
+def execute(ctx, phase, n, timeout=3600, config_path=None):
+    event=_execute(ctx,phase,n,timeout)
+    if phase=='web_validate' and __import__('web_validation').iteration_evidence(ctx):
+        outcome=__import__('iterate').auto(ctx,config_path=config_path)
+        return {**event,'validation_followup':outcome}
+    if phase=='report' and __import__('fullflow').configured(ctx):
+        outcome=__import__('fullflow').maybe_restart(ctx,config_path=config_path,timeout=timeout)
+        return {**event,'terminal_followup':outcome}
+    return event
+
+
+def _execute(ctx, phase, n, timeout=3600):
     if phase not in COMMANDS:
         raise ValueError('source/design decisions are reviewed by host, not executable scripts')
     import assurance
@@ -298,6 +360,9 @@ def execute(ctx, phase, n, timeout=3600):
 
 def producer_phase(kind, payload):
     payload = payload or {}
+    if kind == 'ensemble':
+        file=payload.get('file','')
+        return 'web_validate' if str(file).startswith('results/ensemble_webval_') else 'ensemble'
     if kind == 'result':
         result = payload.get('result') or payload.get('kind')
         file = payload.get('file', '')
@@ -331,7 +396,8 @@ def stamp(ctx, kind, payload):
     n = os.environ.get('KP_MODEL_DECISION')
     execution_phase = os.environ.get('KP_MODEL_PHASE')
     # sizes invokes the trusted ensemble producer internally.
-    if n is None or execution_phase not in (phase, 'sizes' if phase == 'ensemble' else phase, 'regime' if phase=='ensemble' else phase):
+    allowed=(phase,'sizes' if phase=='ensemble' else phase,'regime' if phase=='ensemble' else phase,'web_validate' if phase=='ensemble' else phase)
+    if n is None or execution_phase not in allowed:
         raise ValueError('model routing required: run the approved phase through pipeline.py run')
     event = decision_event(ctx, int(n))
     if any(e['kind'] == 'model_execution' and e.get('decision_n') == int(n) for e in ledger.entries(ctx)):
@@ -435,13 +501,14 @@ def ocr(ctx, pdf, pages, config_path=None, max_tokens=None, scale=2.0, image_for
 
 def gate(ctx):
     if not enabled(ctx):
-        return INCOMPLETE, 'no mandatory model-routing contract; historical CASE is not model-1 full-flow evidence', {}
+        return INCOMPLETE, 'no mandatory full-flow model-routing contract; historical CASE lacks this evidence', {}
     routing=policy(ctx);acq=(routing.get('acquisition') or {}).get('mode')
     if acq=='structured_web':
         try:__import__('web_inputs').verify_receipt(ctx)
         except (ValueError,OSError) as exc:return FAIL,str(exc),{}
     events = ledger.entries(ctx)
     try:
+        if decision_role(ctx)=='model2':__import__('fullflow').validate_origin(ctx)
         import staged_execution, run_control
         if staged_execution.pending(ctx):
             return INCOMPLETE, 'unfinished staged publication; recover before acceptance', {}
@@ -462,7 +529,9 @@ def gate(ctx):
                 return INCOMPLETE, 'missing model-1 ' + phase + ' decision', {}
             receipt = decision_event(ctx, receipts[-1]['n'])
             if receipt['decision']['action'] != 'proceed':
-                return INCOMPLETE, 'model 1 has not approved the ' + phase + ' phase', {}
+                return INCOMPLETE, 'configured model has not approved the ' + phase + ' phase', {}
+            if decision_role(ctx)=='model2' and receipt.get('approval_dependencies')!=approval_dependencies(ctx,phase):
+                return FAIL,'model2 '+phase+' approval dependencies are stale',{}
             if first_producer is not None and not any(e['n'] < first_producer
                     and e['decision']['action'] == 'proceed' for e in receipts):
                 return FAIL, 'source/design model decisions were added only after production', {}
@@ -499,6 +568,11 @@ def gate(ctx):
             if not runs:
                 return INCOMPLETE, 'missing model-1 execution receipt for ' + phase, {}
             run = runs[-1]
+            if phase=='register' and output not in (run.get('outputs') or {}):
+                prior=decision_event(ctx,run['decision_n'])
+                if 'decision_role' not in prior:
+                    # Pre-2.9 registration executions had no OUTPUTS mapping.
+                    continue
             receipt = decision_event(ctx, run['decision_n'])
             if receipt['phase'] != phase or receipt['decision']['action'] != 'proceed':
                 return FAIL, 'invalid execution approval for ' + phase, {}
@@ -521,9 +595,9 @@ def gate(ctx):
                 if n >= e['n']:
                     return FAIL, 'model decision must precede production', {}
                 receipt = decision_event(ctx, n)
-                if receipt['phase'] != e.get('model_phase'):
+                if receipt['phase'] != e.get('model_phase') and not (e['kind']=='ensemble' and e.get('model_phase')=='web_validate' and str(e.get('file','')).startswith('results/ensemble_webval_')):
                     return FAIL, 'producer/model phase mismatch', {}
-        return PASS, 'model-1 decisions and configured OCR linked to production; iteration has independent fallback routing', {}
+        return PASS, decision_role(ctx)+' full-flow decisions and configured acquisition linked to production; iteration routing remains separate', {}
     except (ValueError, KeyError, OSError) as exc:
         return FAIL, str(exc), {}
 
@@ -541,13 +615,16 @@ def main(argv=None):
     p = sub.add_parser('ocr'); p.add_argument('--pdf', required=True); p.add_argument('--pages', nargs='+', type=int, help='default: all PDF pages')
     p.add_argument('--max-tokens', type=int); p.add_argument('--scale', type=float, default=2.0)
     p.add_argument('--image-format', choices=('png', 'jpeg'), default='png'); p.add_argument('--tile-rows', type=int, default=1)
+    sub.add_parser('finish',help='record task end and run model2 full flow if mean conductance/fluctuations are missing')
     sub.add_parser('status')
     args = ap.parse_args(argv); ctx = Ctx(args.root).require_spec()
     try:
         if args.command == 'decide':
             result = checkpoint(ctx, args.phase, args.context, args.config, args.max_tokens)
         elif args.command == 'run':
-            result = execute(ctx, args.phase, args.decision, args.timeout)
+            result = execute(ctx, args.phase, args.decision, args.timeout,config_path=args.config)
+        elif args.command=='finish':
+            result=__import__('fullflow').maybe_restart(ctx,config_path=args.config,terminal=True)
         elif args.command=='recover':
             result=__import__('staged_execution').recover(ctx,args.run_id)
         elif args.command == 'ocr':

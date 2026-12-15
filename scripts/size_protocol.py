@@ -378,11 +378,15 @@ def budget_preflight(ctx, sizes, remaining_only=False):
                         'completed_configurations':completed,
                         'remaining_configurations':remaining,
                         'projected_hours':per*remaining*cost_factor})
+    # Held-out protocols are opened only after measurement. Their replay must
+    # fit the same remaining CASE budget (web_validation._estimate), never add
+    # an unregistered allowance or import page answers during registration.
     projected=sum(x['projected_hours'] for x in factors)
     spent=ledger.ensemble_wall_s(ctx)/3600.0
     reasons=[]
-    if (spent+projected if remaining_only else projected)>total*cap:
-        prefix=f'spent {spent:.4g} h plus remaining size-ladder projection' if remaining_only else 'full registered size-ladder projection'
+    committed=spent if remaining_only or ledger.first(ctx,'fullflow_origin') else 0.
+    if committed+projected>total*cap:
+        prefix=f'spent {committed:.4g} h plus remaining size-ladder projection' if committed else 'full registered size-ladder projection'
         reasons.append(f"{prefix} {projected:.4g} h exceeds registered {total:.4g} x {cap:g}")
     return {'status':FAIL if reasons else PASS,'registered_cpuh_per_config':per,
             'total_cpuh':total,'cap_factor':cap,'spent_hours':spent,

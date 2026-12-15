@@ -227,7 +227,7 @@ def test_register_phase_automatically_materializes_mandatory_ladder(tmp_path, mo
     import pipeline
     monkeypatch.setattr(pipeline.require_prior_decisions,'__call__',lambda *a,**k:None,raising=False)
     monkeypatch.setattr(pipeline,'require_prior_decisions',lambda *a,**k:None)
-    monkeypatch.setattr(pipeline.model_call,'load_config',lambda p:{'primary':'unused'})
+    monkeypatch.setattr(pipeline.model_call,'load_config',lambda p:{'primary':'unused','fallback':'unused-secondary'})
     observed={}
     def no_api_call(messages,cfg,state,**kwargs):
         observed.update(json.loads(messages[-1]['content'])['evidence'])

@@ -61,7 +61,7 @@ def append(ctx, kind: str, payload: dict | None = None, tag: str = "") -> dict:
     from pathlib import Path
     if (os.environ.get('KP_DIAGNOSTIC_ONLY') == '1' and
             Path(ctx.root).resolve() == Path(os.environ.get('KP_PRODUCTION_ROOT', ctx.root)).resolve() and
-            kind in ('result','ensemble','stats','predict','backend','wire','principal_layer','anchors')):
+            kind in ('result','ensemble','stats','predict','backend','wire','principal_layer','anchors','fullflow_origin')):
         raise ValueError('diagnostic-only execution cannot seal production evidence in the original CASE')
     ok, bad = verify(ctx)
     if not ok:
@@ -131,14 +131,15 @@ def ensemble_wall_s(ctx) -> float:
     Legacy restarts at exactly the same elapsed time cannot be distinguished.
     """
     previous = {}
-    total = 0.0
+    total = sum(max(0.,float(e.get('parent_spent_s',0))) for e in entries(ctx) if e['kind']=='fullflow_origin')
     # Interrupted staged producers spent real compute even though their partial
     # numerical events were never promoted into the CASE ledger.
     for event in [e for e in entries(ctx) if e['kind'] in ('model_execution','execution_abandoned')]:
-        if event.get('phase') in ('ensemble','sizes','regime') and event.get('returncode')!=0 and event.get('disposition')!='complete_refusal' and event.get('execution_receipt'):
+        if event.get('phase') in ('ensemble','sizes','regime','web_validate') and event.get('returncode')!=0 and event.get('disposition')!='complete_refusal' and event.get('execution_receipt'):
             import run_control
             receipt=run_control.verify_receipt(ctx.root,event['execution_receipt'],event['execution_receipt_sha256'])
             total+=max(0.,float(receipt.get('elapsed_s',0)))
+    total += sum(max(0., float(e.get('run_overhead_s', 0))) for e in of(ctx, 'web_validation'))
     for event in of(ctx, 'ensemble'):
         key = event.get('file', event.get('label', 'ensemble'))
         generation = tuple(event.get(k) for k in ('sha_code', 'sha_model', 'sha_leads'))

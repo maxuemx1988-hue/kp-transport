@@ -110,7 +110,7 @@ def test_real_scripts_close_the_routed_derivation_flow(routed,runtime):
     ctx = routed
     ready(ctx, 'derivation')
     task = json.loads(ctx.spec('task.json').read_text())
-    task['model_routing'] = {'required': True, 'pdf_required': False}
+    task['model_routing'] = {'required': True, 'pdf_required': False,'decision_role':'model1'}
     task['deliverables'] = []
     task['assurance'].update(runtime=runtime,records=runtime)
     jdump(ctx.spec('task.json'), task)
@@ -124,6 +124,8 @@ def test_real_scripts_close_the_routed_derivation_flow(routed,runtime):
         record = json.loads((ctx.root / execution['artifact_file']).read_text())
         assert execution['returncode'] == 0, record
     assert P.gate(ctx)[0] == 'PASS', P.gate(ctx)
+    decisions=[e for e in ledger.entries(ctx) if e['kind']=='model_decision']
+    assert all(e.get('decision_role','model1')=='model1' and e['model']=='model-one' for e in decisions)
     import checks
     assert checks.f1(ctx)[0] == 'PASS', checks.f1(ctx)
     assert checks.f2(ctx)[0] == 'PASS', checks.f2(ctx)

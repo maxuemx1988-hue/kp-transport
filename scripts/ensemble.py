@@ -36,14 +36,14 @@ def _nconf(spec: dict) -> int:
     return int((spec["targets"].get("ensemble") or {}).get("nconf", 0))
 
 
-def budget_check(blocks, spec, n_w, nconf, per_config_s) -> dict:
+def budget_check(blocks, spec, n_w, nconf, per_config_s, budget_override=None, remaining_configs=None) -> dict:
     """Pilot-measured cost vs the budget registered *before* the run (R6).
 
     The registered `estimate.cpuh_per_config` is a promise, the pilot is a
     measurement.  We block when the measurement turns the promise into a lie by
     more than `caps.factor`, instead of quietly overspending.
     """
-    budget = jload(Ctx(spec["_root"]).spec("budget.json"), {}) or {}
+    budget = budget_override if budget_override is not None else (jload(Ctx(spec["_root"]).spec("budget.json"), {}) or {})
     est = budget.get("estimate") or {}
     caps = budget.get("caps") or {}
     per_reg = float(est.get("cpuh_per_config") or 0.0)
@@ -52,13 +52,13 @@ def budget_check(blocks, spec, n_w, nconf, per_config_s) -> dict:
     per_meas = per_config_s / 3600.0
     ctx = Ctx(spec['_root'])
     spent = ledger.ensemble_wall_s(ctx) / 3600.0
-    need = per_meas * n_w * nconf
+    need = per_meas * (n_w*nconf if remaining_configs is None else remaining_configs)
     reasons = []
     if per_reg > 0 and per_meas > per_reg * factor:
         reasons.append(f"pilot {per_meas:.4g} CPU-h/config exceeds the registered "
                        f"{per_reg:.4g} by more than x{factor}: update spec/budget.json "
                        f"(or cut nconf) before producing numbers")
-    if total > 0 and spent + need > total * factor:
+    if total > 0 and spent + need > total * factor and remaining_configs != 0:
         reasons.append(f"spent {spent:.3g} plus pilot projection {need:.3g} hours "
                        f"for {n_w}x{nconf} configs exceeds registered {total:.3g} x {factor:g}")
     return {"cpuh_per_config_registered": per_reg, "cpuh_per_config_pilot": per_meas,
@@ -67,30 +67,56 @@ def budget_check(blocks, spec, n_w, nconf, per_config_s) -> dict:
             "verdict": FAIL if reasons else PASS, "reasons": reasons}
 
 
-def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry=None, pilot=False):
+def sample_identity(ctx, geometry, energy, label, w_list, nconf, seed_base):
+    sp = S.load(ctx.root)
+    solver = sp['targets'].get('solver') or {}
+    return {'EF': float(energy), 'g': int(sp['basis']['degeneracy']['g']), 'label': label,
+            'model_sha': sha_file(ctx.build_dir/'model.json'), 'physics_sha': __import__('common').physics_sha(),
+            'geometry': geometry.to_json(), 'solver': {'backend': solver.get('backend','rgf'), 'eta': float(solver.get('eta',1e-8))},
+            'seed_base': int(seed_base), 'w': list(map(float,w_list)), 'nconf': int(nconf),
+            'disorder': sp['targets'].get('disorder') or {}}
+
+
+def cached_samples(ctx, identity):
+    """Verify partial immutable checkpoints without creating any evidence."""
+    import ensemble_records
+    from common import sha_obj
+    generation = sha_obj({'schema': ensemble_records.SCHEMA, 'identity': identity})
+    root = ctx.runs_dir/'ensembles'/generation
+    path = root/'manifest.json'
+    if not path.is_file():
+        return {}
+    manifest = jload(path)
+    if manifest != {'schema': ensemble_records.SCHEMA, 'generation': generation, 'identity': identity}:
+        raise ValueError('immutable cached sample identity differs')
+    seeds = [seeds_for(identity['seed_base'],i,identity['nconf']) for i in range(len(identity['w']))]
+    return ensemble_records.Store(ctx, root, manifest).load(seeds)
+
+
+def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry=None, pilot=False, seed_base=None, energy=None):
     import assurance, run_control
     if assurance.enabled(ctx,'records'):
         import hashlib
         with run_control.lease(ctx.root,'ensemble-'+hashlib.sha256(label.encode()).hexdigest()[:16]):
-            return _run(ctx,w_list,nconf,resume,jobs,label,geometry,pilot)
-    return _run(ctx,w_list,nconf,resume,jobs,label,geometry,pilot)
+            return _run(ctx,w_list,nconf,resume,jobs,label,geometry,pilot,seed_base,energy)
+    return _run(ctx,w_list,nconf,resume,jobs,label,geometry,pilot,seed_base,energy)
 
 
 def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry=None,
-        pilot=False):
+        pilot=False, seed_base=None, energy=None):
     sp = S.load(ctx.root)
     model = __import__("model").Model.load(ctx.root)
     geo = geometry or D.geometry_from_spec(sp)
     blocks = D.build_blocks(model, geo)
     th = jload(ctx.spec("thresholds.json"), {})
     g = int(sp["basis"]["degeneracy"]["g"])
-    EF = float(sp["targets"]["energies"]["EF"])
+    EF = float(sp["targets"]["energies"]["EF"] if energy is None else energy)
     dis = sp["targets"].get("disorder") or {}
     kind = dis.get("kind", "scalar")
     disorder_cfg = dict(dis)
     w_grid = [float(x) for x in (w_list or sp["targets"]["w_grid"])]
     nconf = int(nconf or _nconf(sp))
-    seed_base = int((sp["targets"].get("ensemble") or {}).get("seed", 0))
+    seed_base = int((sp["targets"].get("ensemble") or {}).get("seed", 0) if seed_base is None else seed_base)
     ops = S.operators(sp)
     solver_cfg = sp['targets'].get('solver') or {}
     backend = solver_cfg.get('backend', 'rgf')
@@ -102,21 +128,6 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
         if backend == 'sparse':
             return rgf.sparse_transmission(blocks, energy, eta=eta, disorder=disorder, contacts=contacts)
         return rgf.transmission(blocks, energy, eta=eta, disorder=disorder)
-    # pilot: two realizations at the middle of the W grid, discarded from the run
-    pilot_w = float(w_grid[len(w_grid) // 2])
-    tp = time.time()
-    for i in range(2):
-        fn = D.make_disorder(kind, pilot_w, np.random.default_rng(seeds_for(seed_base, -1, 2)[i]), ops,
-                              disorder_cfg=disorder_cfg, geometry=geo)
-        transmit(blocks, EF, disorder=fn)
-    per_config_s = (time.time() - tp) / 2.0
-    bget = budget_check(blocks, sp, len(w_grid), nconf, per_config_s)
-    if bget["verdict"] == FAIL:
-        raise SystemExit("budget (R6):\n  " + "\n  ".join(bget["reasons"]))
-    ctx.log(f"budget: pilot {per_config_s*1000:.0f} ms/config, "
-            f"projected {bget['projected_cpuh']:.3g} CPU-h vs cap {bget['total_cpuh']:.3g}",
-            tag="[ensemble] ")
-
     if pilot:
         path = ctx.results_dir / "pilot.json"
     else:
@@ -133,6 +144,9 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
             ctx.log(f"resume refused for {path.name}: results were computed with a "
                     f"different solver/model, recomputing", tag="[ensemble] ")
             data = {}
+    if data and (data.get('seed_base') != seed_base or data.get('geometry') != geo.to_json()
+                 or data.get('solver') != {'backend': backend, 'eta': eta}):
+        raise ValueError('ensemble resume identity differs: seed/geometry/solver')
     if not data or data.get("EF") != EF or data.get("label", "") != label:
         data = {"kind": "ensemble", "label": label, "EF": EF, "g": g, "disorder": kind,
                 "geometry": geo.to_json(), "seed_base": seed_base,
@@ -148,10 +162,7 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
     expected_seeds=[seeds_for(seed_base,wi,nconf) for wi in range(len(w_grid))]
     if assurance.enabled(ctx,'records') and not pilot:
         import ensemble_records
-        identity={'EF':EF,'g':g,'label':label,'model_sha':sha_file(ctx.build_dir/'model.json'),
-                  'physics_sha':__import__('common').physics_sha(),'geometry':geo.to_json(),
-                  'solver':{'backend':backend,'eta':eta},'seed_base':seed_base,
-                  'w':w_grid,'nconf':nconf,'disorder':disorder_cfg}
+        identity=sample_identity(ctx,geo,EF,label,w_grid,nconf,seed_base)
         data.update({name:identity[name] for name in ('EF','g','label','model_sha','physics_sha','geometry','solver','seed_base')})
         store=ensemble_records.create(ctx,identity)
         cached=store.load(expected_seeds)
@@ -169,6 +180,31 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
         for ci in range(nconf):
             if arr[ci] is None:
                 tasks.append((wi, W, ci, sd[ci]))
+    # Pilot discarded from production; cached records are validated first.
+    pilot_w = float(w_grid[len(w_grid) // 2])
+    tp = time.time()
+    for i in range(2 if tasks or pilot else 0):
+        fn = D.make_disorder(kind, pilot_w, np.random.default_rng(seeds_for(seed_base, -1, 2)[i]), ops,
+                              disorder_cfg=disorder_cfg, geometry=geo)
+        transmit(blocks, EF, disorder=fn)
+    per_config_s = (time.time() - tp) / 2.0 if tasks or pilot else 0.
+    if label.startswith('webval_'):
+        # A larger replay has the same registered cost law as the planner.
+        # Only the per-config baseline scales; the total CASE cap is unchanged.
+        base_geo = D.geometry_from_spec(sp)
+        geometry_factor = (geo.L/base_geo.L) * (geo.n_transverse/base_geo.n_transverse)**3
+        scaled_budget = jload(ctx.spec('budget.json'), {})
+        scaled_budget = __import__('copy').deepcopy(scaled_budget)
+        scaled_budget['estimate']['cpuh_per_config'] *= geometry_factor
+        bget = budget_check(blocks, sp, len(w_grid), nconf, per_config_s, budget_override=scaled_budget, remaining_configs=len(tasks))
+    else:
+        bget = budget_check(blocks, sp, len(w_grid), nconf, per_config_s, remaining_configs=len(tasks))
+    if bget["verdict"] == FAIL:
+        raise SystemExit("budget (R6):\n  " + "\n  ".join(bget["reasons"]))
+    ctx.log(f"budget: pilot {per_config_s*1000:.0f} ms/config, "
+            f"projected {bget['projected_cpuh']:.3g} CPU-h vs cap {bget['total_cpuh']:.3g}",
+            tag="[ensemble] ")
+
     t0 = time.time()
     run_wall_s = 0.0
     if tasks:
@@ -205,7 +241,7 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
         jdump(path, data)
         return (PASS if done else "INCOMPLETE"), data
     ledger.append(ctx, "ensemble", {"file": str(path.relative_to(ctx.root)), "label": label,
-                                    "sha_ensemble": sha_file(path),
+                                    "sha_ensemble": sha_file(path), "artifact_sha256": sha_file(path), "artifact_file": str(path.relative_to(ctx.root)),
                                     "nconf": nconf, "n_w": len(w_grid),
                                     "n_new": len(tasks), "complete": bool(done),
                                     "pilot_s_per_config": round(per_config_s, 4),

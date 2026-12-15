@@ -241,6 +241,19 @@ def validate(ctx, task=None):
     for name in task.get('deliverables', []) if isinstance(task.get('deliverables'), list) else []:
         if not safe_artifact(name):
             errors.append('invalid deliverable path: ' + str(name))
+    if task.get('model_routing') is not None:
+        route=task['model_routing']
+        if not isinstance(route,dict):errors.append('model_routing must be an object')
+        else:
+            if route.get('decision_role','model1') not in ('model1','model2'):errors.append('model_routing.decision_role must be model1 or model2')
+            takeover=route.get('model2_rerun')
+            if takeover is not None:
+                if not isinstance(takeover,dict) or type(takeover.get('enabled')) is not bool:
+                    errors.append('model_routing.model2_rerun.enabled must be boolean')
+                elif takeover['enabled'] and route.get('decision_role','model1')!='model1':
+                    errors.append('model2 takeover is only enabled for an original model1 CASE; model2 CASEs cannot recurse')
+            if route.get('decision_role','model1')=='model2' and not jload(ctx.spec('rerun-origin.json'),{}):
+                errors.append('model2 decision role requires a source-backed fullflow rerun origin')
     if task.get('assurance') is not None:
         assurance=task['assurance']
         if not isinstance(assurance,dict) or assurance.get('schema')!=1:
@@ -271,6 +284,7 @@ def validate(ctx, task=None):
         errors.append('paper UCF anchors conflict with study.paper_comparison=false; remove only by creating a fresh explicitly scoped CASE, never silently ignore anchors')
     errors.extend(paper_scope_conflicts(ctx, task))
     errors.extend(measuring_inputs(ctx, task))
+    errors.extend(__import__('web_validation').config_errors(task))
     if task.get('deferred_to'):
         if task.get('mode') not in MODEL_ONLY_MODES:
             errors.append('deferred_to is only valid for derivation/solver_validation tasks')
@@ -315,6 +329,8 @@ def completion(ctx, audit):
     # fluctuation anchor must in addition actually be compared (A1-A4).  These are
     # added as PASS gates: a vacuous NA does not satisfy them.
     extra = set()
+    if __import__('web_validation').policy(ctx)[1]:
+        extra.add('W2')
     if task['mode'] in MEASURING_MODES:
         window = (jload(ctx.spec('plateau.json'), {}) or {}).get('items') or []
         if any(isinstance(i, dict) and (i.get('expect') or {}).get('delta_G') is not None
@@ -348,6 +364,8 @@ def completion(ctx, audit):
             errors.append(code + ': ' + (row['status'] if row else 'missing gate'))
     size_files = (['reports/size_budget_preflight.json'] if task['mode'] in MEASURING_MODES else [])
     required_files=set(BASE_FILES + MODE_FILES[task['mode']] + task['deliverables'] + size_files)
+    if __import__('web_validation').policy(ctx)[1]:
+        required_files.add('results/web-validation.json')
     if task['mode']=='ucf' and __import__('study').platform(ctx):
         required_files.add('figures/varG_vs_W.png')
     for name in required_files:

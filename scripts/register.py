@@ -155,6 +155,7 @@ def amend(ctx, reason, force=False):
 def register(ctx, force=False):
     # Refuse an unapproved routed invocation before any generated input/freeze.
     __import__('pipeline').guard(ctx,'register')
+    if __import__('pipeline').decision_role(ctx)=='model2':__import__('fullflow').validate_origin(ctx)
     sp = S.load(ctx.root)
     problems: list[str] = []
     import task_contract, study
@@ -164,7 +165,7 @@ def register(ctx, force=False):
             study.plan(ctx)
             study.plan_regime(ctx)
             sp=S.load(ctx.root)
-        except ValueError as exc:
+        except (ValueError,OSError) as exc:
             problems.append('physical-shape geometry preflight: ' + str(exc))
     if task.get('mode') in task_contract.MEASURING_MODES:
         import size_protocol

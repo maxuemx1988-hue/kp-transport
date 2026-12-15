@@ -108,12 +108,12 @@ def test_platform_must_have_bootstrap_statistics_to_be_acceptance_eligible():
     assert any('statistics assurance' in e for e in validate(ctx,task))
 
 
-def test_geometry_auto_initial_size_optional_but_ratios_mandatory(tmp_path):
+def test_geometry_auto_initial_size_and_ratios_are_optional(tmp_path):
     from common import jdump,jload
     import study
     ctx=scaffold(tmp_path)
     task=jload(ctx.spec('task.json'));task['status']='ready';task['study']={'schema':1,'objective':'ucf_platform','observable':'variance_G',
-        'paper_comparison':False,'geometry':{'mode':'auto','ratios':[]},'acceptance':{'min_mean_G':1.,'max_clean_fraction':.5,
+        'paper_comparison':False,'geometry':{'mode':'auto','transverse_bc':'open'},'acceptance':{'min_mean_G':1.,'max_clean_fraction':.5,
       'max_variance_ci_rel':.2,'variance_flat_rel':.25,'size_variance_rel':.1,'size_variance_abs':.0001}}
     jdump(ctx.spec('task.json'),task)
-    with pytest.raises(ValueError,match='physical ratios'):study.plan(ctx)
+    assert study.plan(ctx)['chosen_ratios']==[5.,1.]

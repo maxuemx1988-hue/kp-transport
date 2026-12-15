@@ -1,4 +1,4 @@
-# UCF 方差平台：研究契约、形状设计、探索与扩散区（v2.8）
+# UCF 方差平台：研究契约、形状设计、探索与扩散区（v2.9）
 
 ## 研究目标与来源
 
@@ -30,13 +30,13 @@
 }
 ```
 
-这些数值是新任务的事前数值策略，不是从某篇论文借来的 UCF 常数。应在模型设计时根据预算与研究要求核验，注册后不得根据结果放宽。`status: draft` 不注册。设置 `status: ready` 后，registration checkpoint 在请求模型批准前设计具体几何、Ohmic 长度诊断、内部尺寸候选及完整预算。`study` 缺失时保留旧合同，历史 CASE 不迁移。
+新模板中的阈值、网格和budget是新CASE的事前数值方案，依据预算核验且注册后冻结；不是论文常数或文献输入。`status:draft` 不注册。注册前由planner选择缺省几何族/基准尺寸，随后生成Ohmic诊断长度与固定形状尺寸候选并审核完整预算。旧无 `study` CASE 不迁移。
 
 没有论文数值比较时不要保留 toy template 中 `expect.delta_G=0.3651` 等期望；D1 拒绝这种混入。`paper_comparison: false` 与论文 UCF anchor 同时出现也是矛盾。算法恒等式仍须注册核验；改变来源获取方式不删除 B1–B4/H1/K1/K1b/K2/Q1 等模型与求解器检查。
 
 ## 绝对尺寸由程序设计
 
-外部可以只提供物理尺寸比例，不必提供绝对 L/W/H 或尺寸梯级。`ratios` 顺序必须是 `[transport_axis, transverse_axes...]`；程序用每条实际轴的晶格常数、主层周期、整数化误差和基准晶胞数上限选择最小可用基准。二维/三维均支持，三维 W 保存两个横向尺寸。`reports/geometry-plan.json` 是展示副本，注册时冻结的权威几何计划位于 `spec/geometry-plan.json`；报告数字绑定到冻结版本。它们说明具体尺寸、物理长度和比例误差。
+`study.geometry.ratios` 顺序是 `[transport_axis, transverse_axes...]`。显式正有限比例被尊重；missing/null/[] 时由 `family` 选择数值研究形状，缺省 `auto` 选择准一维族，物理比 `[5,1]`/`[5,1,1]`。可选 `quasi_1d`、`square`、`cube`；family only 是模型外研究设计，不是 paper 形状结论。资源上限选择最小整数基准。权威选择回执位于 `spec/geometry-plan.json`，在注册时哈希冻结；报告绑定该证据。它同时记录请求族/比例、程序选择族/比例、各轴尺寸和物理长度、主层周期、整数化误差与预算。
 
 必须明确边界条件。斜超胞目前拒绝自动物理长度/长宽比计算，需另建经过核验的正交边界映射；不能把向量模长当投影宽度。固定物理厚度、固定层数等是模型定义，不能随全部空间轴缩放；当前自动规划拒绝 `fixed_axes`，应先定义合适的有效维度分支再设计。自动基准只满足几何/资源条件，不保证 EF 处通道数足够，更不保证最终一定存在可签收平台。
 
@@ -90,7 +90,17 @@ R2/WD 默认是可选诊断。显式 `study.theory.required: true` 时要求 R2/
 
 单相干块公式只处理 `(s,k)=(1,1)`。多块模型需 `symmetry.predicted.block_covariance` 的正 `variance_factor`、source、derivation；否则 R2 NA。这个因子处理显式块的方差与协方差，不由 s/k 隐含推断。ensemble 使用确定性的 `G=g*T`，所以理论 Var 额外乘 `g²`、ΔG 乘 g；独立随机块的方差另按和/协方差处理。不能默认 `sqrt(g)`。
 
-## 网页输入获取回执
+## 7. 网页 validation case 的独立重放与事后比较
+
+新 `schema:1` measuring policy 才要求 W2；纯推导、solver_validation、disabled及无子schema的旧任务不增加数值义务。当前 CASE 完成 producer-sealed ensemble/stats 后，独立执行网页支持的几何/EF/W 网格，再读取期望值计算残差、bootstrap区间和覆盖率；不是只拿主 CASE 的重叠W点比较。模型、主样本、窗口和阈值保持冻结。未知接触/分支/单位明确标不可比，参考曲线不能反向进入模型推导或参数拟合。
+
+执行、覆盖、可比性、一致性分开记录。无可执行case为 INCOMPLETE。可比差异会自动打开既有有界RSI审核诊断，须归档停止原因；若事前注册 agreement_required=true，不一致仍为 FAIL。W2只离线读取已有封印证据，不联网补造。支持范围及完整协议见 [`17-web-validation-replay.md`](17-web-validation-replay.md)。
+
+## 8. 终止任务的 model2 全流程接管
+
+终止条件、producer-sealed 数值判定、父失败摘要、预算继承、幂等 sibling CASE、中断恢复、model2 phase routing、source/design 哈希审批及失败分类详见 [`references/16-model2-fullflow-takeover.md`](16-model2-fullflow-takeover.md)。重要区分：完整 Var(G)=0 是已经求得的涨落数字；方差窗口平坦/扩散/有限尺寸收敛/理论判定失败仍报告 FAIL，不能因“不满意”随机抽样直到通过。没有可封印完整统计数时才触发一次 fresh-flow takeover。
+
+## 9. 网页输入获取回执
 
 ```bash
 python3 scripts/web_inputs.py --root CASE --snapshot inputs-only.json --entry-id 'tex:2503.18091'
