@@ -370,35 +370,9 @@ def _reserve_registration(ctx):
     reservation_id=screen['reservation_id']
     owner=str(ctx.root)
     if decision_role(ctx)=='model2':
-        # A screened takeover shares the terminated parent's allocation. A
-        # different CASE cannot claim it just by copying a reservation ID.
-        import fullflow
-        origin=fullflow.validate_origin(ctx)
-        parent=Ctx(origin['parent_case'])
-        receipt=jload(parent.reports_dir/'model2-rerun.json',{})
-        parent_task=jload(parent.spec('task.json'))
-        registration=ledger.first(parent,'anchors')
-        if (ctx.root!=parent.root.with_name(parent.root.name+'-model2-rerun')
-                or receipt.get('case')!=owner
-                or receipt.get('origin_sha256')!=sha_file(ctx.spec('rerun-origin.json'))
-                or not ledger.verify(parent)[0] or not ledger.verify(ctx)[0]
-                or not any(e.get('origin_sha256')==receipt['origin_sha256'] and e.get('case')==owner
-                           for e in ledger.of(parent,'fullflow_rerun'))
-                or not fullflow.ended(parent)
-                or (parent_task.get('study') or {}).get('screening')!=screen
-                or (parent_task.get('model_routing') or {}).get('budget_root')!=str(root)
-                or sha_file(parent.spec('budget.json'))!=sha_file(ctx.spec('budget.json'))):
-            raise ValueError('unverified shared model2 budget origin')
-        if registration:
-            row=budget_reservations._load(account)['reservations'].get(reservation_id,{})
-            inherited=ledger.first(ctx,'fullflow_origin') or {}
-            if (row.get('owner')!=str(parent.root) or row.get('amount')!=amount or row.get('state')!='committed'
-                    or registration.get('task_sha')!=sha_file(parent.spec('task.json'))
-                    or registration.get('budget_sha')!=sha_file(parent.spec('budget.json'))
-                    or inherited.get('parent_spent_s')!=ledger.ensemble_wall_s(parent)
-                    or inherited.get('parent_spent_s')>=amount*3600):
-                raise ValueError('parent budget missing, exhausted or changed')
-            return None  # already committed, never free or charge the parent twice
+        budget_reservations.require_model2_inheritance(ctx,account,reservation_id,amount)
+        return None
+    row=budget_reservations.reserve(account,reservation_id,amount,owner)
     row=budget_reservations.reserve(account,reservation_id,amount,owner)
     if row['state']!='reserved':raise ValueError('registration budget already committed')
     return account,reservation_id,owner
