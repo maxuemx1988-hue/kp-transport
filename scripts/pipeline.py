@@ -287,8 +287,18 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
     if state['active'] != 'primary':
         raise ValueError('full-flow model selection must not reuse iteration fallback state')
     try:
-        reply = model_call.call_model(messages, cfg, state, allow_failover=False,
-                                     response_validator=validate_decision, max_tokens=max_tokens)
+        try:
+            reply = model_call.call_model(messages, cfg, state, allow_failover=False,
+                                         response_validator=validate_decision, max_tokens=max_tokens)
+        except model_call.ModelError:
+            # Keep the same model and state. A truncated reply is not a scientific
+            # refusal. Retry once with room for reasoning plus the required JSON,
+            # unless the caller explicitly fixed its output-token ceiling.
+            last=(state.get('attempts') or [{}])[-1]
+            if max_tokens is not None or last.get('status')!='truncated_response':raise
+            larger=max(32768,4*cfg.get('max_tokens',4096))
+            reply=model_call.call_model(messages,cfg,state,allow_failover=False,
+                                        response_validator=validate_decision,max_tokens=larger)
     finally:
         model_call.save_state(state_path, state)
     if reply['model']!=cfg['primary']:raise ValueError('provider response does not match selected full-flow model')

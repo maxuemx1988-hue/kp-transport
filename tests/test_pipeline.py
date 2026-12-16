@@ -52,6 +52,28 @@ def test_decision_accepts_a_single_json_block_and_structured_checklists():
         P.validate_decision('unstructured model commentary')
 
 
+def test_truncated_implicit_budget_retries_same_model_and_state(routed,monkeypatch):
+    calls=[];original=M.call_model
+    def truncate_once(messages,cfg,state,**kw):
+        calls.append((id(state),cfg['primary'],kw.get('max_tokens')))
+        if len(calls)==1:
+            state['attempts'].append({'status':'truncated_response'})
+            raise M.ModelError('truncated')
+        return original(messages,cfg,state,**kw)
+    monkeypatch.setattr(M,'call_model',truncate_once)
+    assert P.checkpoint(routed,'source')['decision']['action']=='proceed'
+    assert calls[0][:2]==calls[1][:2] and calls[1][2]>=32768
+
+
+def test_explicit_token_ceiling_is_respected(routed,monkeypatch):
+    def fail(messages,cfg,state,**kw):
+        state['attempts'].append({'status':'truncated_response'})
+        raise M.ModelError('truncated')
+    monkeypatch.setattr(M,'call_model',fail)
+    with pytest.raises(M.ModelError):P.checkpoint(routed,'source',max_tokens=8192)
+    assert not ledger.of(routed,'model_decision')
+
+
 def test_stats_checkpoint_supplies_real_ensemble_evidence(routed,monkeypatch):
     ctx=routed
     P.checkpoint(ctx,'source');P.checkpoint(ctx,'design')
