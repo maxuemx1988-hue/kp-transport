@@ -52,6 +52,35 @@ def test_decision_accepts_a_single_json_block_and_structured_checklists():
         P.validate_decision('unstructured model commentary')
 
 
+def test_stats_checkpoint_supplies_real_ensemble_evidence(routed,monkeypatch):
+    ctx=routed
+    P.checkpoint(ctx,'source');P.checkpoint(ctx,'design')
+    raw={'w':[0.,.65],'G':{'0.000000':[20.,20.],'0.650000':[5.,7.]},
+         'EF':1.5,'g':2,'nconf':2,'seed_base':777,'geometry':{'L':310,'W':25}}
+    jdump(ctx.results_dir/'ensemble.json',raw)
+    observed={}
+    original=M.call_model
+    def capture(messages,*a,**kw):
+        observed.update(json.loads(messages[-1]['content'])['evidence'])
+        return original(messages,*a,**kw)
+    monkeypatch.setattr(M,'call_model',capture)
+    P.checkpoint(ctx,'stats')
+    row=observed['results/ensemble.json']
+    assert row['sha256']==sha_file(ctx.results_dir/'ensemble.json')
+    assert row['nconf']==2 and row['EF']==1.5
+    assert row['per_w'][1]['mean']==6 and row['per_w'][1]['var']==2
+
+
+def test_stats_checkpoint_rejects_unsealed_samples(routed,monkeypatch):
+    ctx=routed
+    task=json.loads(ctx.spec('task.json').read_text());task['assurance']['records']=True
+    jdump(ctx.spec('task.json'),task)
+    P.checkpoint(ctx,'source');P.checkpoint(ctx,'design')
+    jdump(ctx.results_dir/'ensemble.json',{'w':[0.],'G':{'0.000000':[20.,20.]}})
+    with pytest.raises(ValueError,match='receipt missing'):
+        P.checkpoint(ctx,'stats')
+
+
 def test_model_interpretation_cannot_be_skipped(routed):
     with pytest.raises(ValueError, match='approve source'):
         P.checkpoint(routed, 'build')

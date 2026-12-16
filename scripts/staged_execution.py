@@ -123,6 +123,11 @@ def execute(ctx, phase, decision_n, command_args, timeout=3600):
         # Failed runs keep validated raw checkpoints; they never become production G arrays.
         for previous in (ctx.runs_dir/'staged').glob('*'):
             if previous==stage:continue
+            # Completed publications already put all immutable records into the
+            # authoritative CASE. Re-reading every old staging copy on each phase
+            # makes otherwise linear sample handling quadratic in stage count.
+            published=jload(ctx.runs_dir/'publications'/previous.name/'manifest.json',{}) or {}
+            if published.get('state')=='published':continue
             for source in (previous/'runs/ensembles').rglob('*.json'):
                 relative=source.relative_to(previous)
                 target=stage/relative

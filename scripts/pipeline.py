@@ -243,6 +243,20 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
     screening=((jload(ctx.spec('task.json'),{}) or {}).get('study') or {}).get('screening')
     if screening and (ctx.reports_dir/'candidate-review.json').is_file():
         evidence['reports/candidate-review.json']=jload(ctx.reports_dir/'candidate-review.json')
+    # Never ask the decision model to infer raw-sample existence from execution history.
+    # Verify producer-sealed samples, then provide bounded numeric summaries and hashes.
+    ensemble_path=ctx.results_dir/'ensemble.json'
+    if phase in ('stats','sizes','anchors','web_validate','report') and ensemble_path.is_file():
+        import ensemble_records, stats
+        raw=jload(ensemble_path)
+        if __import__('assurance').enabled(ctx,'records'):
+            ensemble_records.verify(ctx,raw)
+        evidence['results/ensemble.json']={
+            'sha256':sha_file(ensemble_path),
+            **{k:raw.get(k) for k in ('EF','g','nconf','w','geometry','solver','seed_base','model_sha','physics_sha','record_receipt')},
+            'per_w':stats.per_w(raw),
+            'producer_events':[e['n'] for e in ledger.of(ctx,'ensemble') if e.get('file')=='results/ensemble.json'],
+            'semantics':'Verified sealed raw samples. Summary calculated without replacing the stats producer.'}
     if context:
         p = (ctx.root / context).resolve()
         if ctx.root not in p.parents or p.parts[-1] == 'key' or p.suffix not in ('.md', '.txt', '.json'):

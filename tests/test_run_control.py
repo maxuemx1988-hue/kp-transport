@@ -120,6 +120,24 @@ def test_staged_failure_never_publishes_partial_output(tmp_path,monkeypatch):
     assert len(list((ctx.runs_dir/'staged').glob('*/results/clean.json')))==1
 
 
+def test_published_staging_cache_is_not_reimported(tmp_path,monkeypatch):
+    import pipeline as P,staged_execution as S,ledger
+    ctx=scaffold(tmp_path/'case')
+    task=jload(ctx.spec('task.json'));task.update(status='ready',model_routing={'required':False})
+    jdump(ctx.spec('task.json'),task);ledger.append(ctx,'test',{})
+    monkeypatch.setattr(P,'require_prior_decisions',lambda *a:None)
+    monkeypatch.setattr(P,'authorize',lambda *a:None)
+    prior=ctx.runs_dir/'staged/already-published/runs/ensembles/generation/samples/0-0.json'
+    prior.parent.mkdir(parents=True);prior.write_text('obsolete staging copy deliberately invalid')
+    jdump(ctx.runs_dir/'publications/already-published/manifest.json',{'state':'published'})
+    script=tmp_path/'producer.py';script.write_text('raise SystemExit(4)')
+    result=S.execute(ctx,'clean',0,(str(script),),timeout=2)
+    assert result['returncode']==4
+    stages=[p for p in (ctx.runs_dir/'staged').iterdir() if p.name!='already-published']
+    assert len(stages)==1
+    assert not (stages[0]/'runs/ensembles/generation/samples/0-0.json').exists()
+
+
 def test_real_ensemble_records_match_fresh_solve_and_recover_missing_aggregate(tmp_path):
     import ensemble, model, yaml
     ctx=scaffold(tmp_path/'case')
