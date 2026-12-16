@@ -51,6 +51,12 @@ version: 3.0.0-rc1
 
 新任务默认每篇累计 500 CPUh，最多 4 个数值进程，每进程 BLAS 单线程。按所有分支共享账户扣除历史、预留和在途消耗。注册的 total_cpuh × factor 不能超过净额。并行系综以进程上限乘运行时间保守计费，旧 CASE 仍按其原版本核算。Route A 显式跃迁支持已声明算符表达式、方阵列表和 Matrix 方阵，位移按原始晶轴填写。
 
+## 统一命令入口
+
+对已经完成来源和 spec 整理的 CASE，优先使用 `kp-transport run --root CASE --context sources/review.md`。命令自动核对输入、申请配置模型的阶段审批、执行可信脚本、恢复已封印样本和生成最终报告。用 `--detach` 后台运行，用 `kp-transport status --root CASE --json` 查看状态。只有报告准入与冻结任务签收同时通过才返回 COMPLETE。
+
+`kp-transport doctor --api` 验证当前解释器、依赖和主模型连接，不显示密钥。完整参数、退出码和恢复边界见 [references/19-command-runner.md](references/19-command-runner.md)。下面的逐阶段命令保留用于明确的排错与审核。
+
 ## 1 · 十一阶段流水线
 
 ```bash

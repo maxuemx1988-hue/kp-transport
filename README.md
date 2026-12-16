@@ -15,6 +15,20 @@
 
 ---
 
+## 直接使用
+
+准备好真实论文 CASE 后，使用统一入口。
+
+```bash
+kp-transport doctor --api
+kp-transport run --root /path/to/CASE --context sources/review.md --detach
+kp-transport status --root /path/to/CASE --json
+```
+
+再次运行同一条 run 命令会核验已有产物并续跑。它保留每篇共享预算、注册承诺和封印样本，最多四个数值进程。只有报告准入与冻结任务签收都接受，才返回 COMPLETE。模型要求修订、程序错误、任务只完成前缀分别有独立状态和退出码。
+
+安装路径、部分阶段运行、断点恢复与完整退出码见 [命令入口](references/19-command-runner.md)。
+
 ## 它解决什么问题
 
 把论文的低能模型落到格点上再算输运，最常见的失败不是"算不动"，而是**悄悄对齐**：
