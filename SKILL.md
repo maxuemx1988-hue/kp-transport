@@ -49,6 +49,8 @@ version: 3.0.0-rc1
 
 新 measuring CASE 的 `study.web_validation.schema: 1` 启用独立本地验证重放：先完成当前 sealed ensemble/stats，之后才抓取所选网页协议、冻结 posthoc plan、经阶段审批运行各验证几何/EF/W网格的独立样本，最后读取期望值比较。纯推导、solver_validation、disabled及无子schema的旧任务不要求 W2。执行完成、覆盖率、条件可比性和数值一致性分别报告；未知协议不猜参。W2 离线重算样本/残差，缺证据不联网补造。可比数值偏差自动进入既有有界RSI诊断，须审核判别测试并归档停止原因，不能据曲线调物理参数或抽样直到通过。支持范围、预算和绑定协议见 [`references/17-web-validation-replay.md`](references/17-web-validation-replay.md)。
 
+新任务默认每篇累计 500 CPUh，最多 4 个数值进程，每进程 BLAS 单线程。按所有分支共享账户扣除历史、预留和在途消耗。注册的 total_cpuh × factor 不能超过净额。并行系综以进程上限乘运行时间保守计费，旧 CASE 仍按其原版本核算。Route A 显式跃迁支持已声明算符表达式、方阵列表和 Matrix 方阵，位移按原始晶轴填写。
+
 ## 1 · 十一阶段流水线
 
 ```bash
@@ -66,13 +68,13 @@ python3 $S/solve.py clean                 # clean    : T = g*N_modes 必须精�
 python3 $S/andreev.py                     # clean    : 可选：BdG 分通道 Andreev（门 V1）
 python3 $S/localization.py                # clean    : 可选：xi(W)（门 L1）
 python3 $S/ensemble.py --pilot            # clean    : 只测速，不产生任何结果数字
-python3 $S/ensemble.py --jobs 8           # ensemble : G(W, config)，可恢复
+python3 $S/ensemble.py --jobs 4           # ensemble : G(W, config)，可恢复
 python3 $S/regime_run.py                  # 新 UCF platform：冻结的固定横截面 Ohmic 长度诊断
 python3 $S/stats.py plateau               # stats    : ⟨G⟩, Var(G), ΔG；平台/区间/精度分别判断
-python3 $S/stats.py sizes --jobs 8        # stats    : 强制内部固定长宽比尺寸收敛；论文数值曲线另做 T5 对照
+python3 $S/stats.py sizes --jobs 4        # stats    : 强制内部固定长宽比尺寸收敛；论文数值曲线另做 T5 对照
 python3 $S/predict.py rmt                 # predict  : UCF 预言 vs 实测
 python3 $S/predict.py wd                  # predict  : P(s) 的 KS 分类
-python3 $S/scan.py --jobs 8               # ensemble : 可选：spec/axes.json 的多轴扫描（门 X1）
+python3 $S/scan.py --jobs 4               # ensemble : 可选：spec/axes.json 的多轴扫描（门 X1）
 python3 $S/anchors_check.py               # stats    : 注册锚点 vs 测量
 python3 $S/report.py                      # report   : REPORT.md + numbers.json + 图
 python3 $S/audit.py --target report       # 准入：全绿才算签收

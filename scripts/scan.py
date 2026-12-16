@@ -178,7 +178,8 @@ def run(ctx, nconf=None, jobs=None, resume=True):
             fn = D.make_disorder(kind, float(W), rng, op)
             return g * float(rgf.transmission(blocks, ef, disorder=fn))
 
-        nj = jobs or min(8, len(tasks))
+        from ensemble import bounded_jobs
+        nj = bounded_jobs(jobs, len(tasks))
         vals = Parallel(n_jobs=nj, verbose=0)(
             delayed(one)(ef, blocks, W, seeds_for(seed_base, pi, wi, ci))
             for pi, wi, W, ci, ef, blocks in tasks)

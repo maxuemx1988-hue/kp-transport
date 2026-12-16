@@ -198,7 +198,7 @@ def collect(ctx: Ctx) -> dict:
         # The staircase gate needs band_width/(2 nE) < wire_step_rel, i.e. an energy
         # grid finer than ~1000 points for a wide ribbon, so the sweep is parallelised
         # over the energy grid (WIRE_JOBS, default 1 keeps the old behaviour).
-        _nJ = int(os.environ.get("WIRE_JOBS", "1"))
+        _nJ = min(4, int(os.environ.get("WIRE_JOBS", "1")))
         if _nJ > 1:
             from joblib import Parallel, delayed
             Tg = np.array(Parallel(n_jobs=_nJ, verbose=0)(

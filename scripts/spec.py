@@ -269,6 +269,27 @@ def parse_expr(expr: str, spec: dict, extra: dict | None = None) -> sp.Expr:
     return e
 
 
+def hopping_matrix(raw, params, dim, ops=None):
+    """Normalize reviewed Route A matrices before S4, compilation and reload."""
+    ns = dict(ops or {})
+    ns.update({name: psym(name) for name in params})
+    value = sp.sympify(raw, locals=ns)
+    if isinstance(value, (list, tuple)):
+        if len(value) != dim or any(not isinstance(row, (list, tuple)) or len(row) != dim for row in value):
+            raise ValueError(f'hopping must be a {dim}x{dim} matrix')
+        value = sp.Matrix(value)
+    if dim == 1 and isinstance(value, sp.Expr):
+        value = sp.Matrix([[value]])
+    if not isinstance(value, sp.MatrixBase) or value.shape != (dim, dim):
+        raise ValueError(f'hopping must be a {dim}x{dim} matrix')
+    unknown = value.free_symbols - {psym(k) for k in params}
+    if unknown:
+        raise ValueError(f'undeclared hopping symbols: {sorted(map(str, unknown))}')
+    if any(not isinstance(x, sp.Expr) or x.has(sp.nan, sp.zoo, sp.oo, -sp.oo) for x in value):
+        raise ValueError('invalid hopping entry')
+    return value
+
+
 def parameters(spec: dict) -> dict[str, float]:
     """`{M0: {value: 0.2, unit: eV}}` and the bare `{M0: 0.2}` both work: a number
     must stay a number when the unit is dimensionless (see meta.units)."""
@@ -432,8 +453,7 @@ def validate_spec(spec: dict) -> list[tuple[str, str, str]]:
     # route A: the parameters also live in the explicit hopping expressions
     for it in (ham.get("hoppings") or []):
         try:
-            e = sp.sympify(it.get("expr", ""),
-                           locals={k: psym(k) for k in params})
+            e = hopping_matrix(it.get('expr', ''), params, dim, operators(spec))
             used |= {s.name for s in e.free_symbols if s.name in params}
         except Exception as exc:
             bad("S4", f"hopping R={it.get('R')} does not parse: {exc}")

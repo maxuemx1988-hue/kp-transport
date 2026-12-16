@@ -35,16 +35,19 @@ def _write(path,d):
 def _lock(path):
     p=Path(path).with_suffix(Path(path).suffix+'.lock');p.parent.mkdir(parents=True,exist_ok=True);return p.open('a+')
 
+def _total(d):
+    return sum(float(x['amount']) for x in d['reservations'].values() if x['state'] in ('reserved','committed'))
+
 def total(path):
-    return sum(float(x['amount']) for x in _load(path)['reservations'].values() if x['state'] in ('reserved','committed'))
+    return _total(_load(path))
 
 def snapshot(path):
-    d=_load(path);used=total(path)
+    d=_load(path);used=_total(d)
     if used>d['cap']:raise ValueError('budget account overcommitted')
     return {'cap':d['cap'],'used':used,'remaining':d['cap']-used,'reservations':{k:dict(v) for k,v in sorted(d['reservations'].items())}}
 
 def audit(path):
-    d=_load(path);used=total(path)
+    d=_load(path);used=_total(d)
     if used>d['cap']:raise ValueError('budget account overcommitted')
     return {'valid':True,'cap':d['cap'],'used':used,'available':d['cap']-used,'ids':sorted(d['reservations'])}
 

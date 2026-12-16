@@ -25,6 +25,15 @@ import spec as S
 from common import Ctx, FAIL, PASS, jdump, jload, sha_file
 
 
+def bounded_jobs(request, count):
+    import os
+    if request is not None and (type(request) is not int or request < 1):
+        raise ValueError('jobs must be a positive integer')
+    if os.environ.get('JOBLIB_MULTIPROCESSING') == '0':
+        return 1
+    return max(1, min(4, count, request or 4))
+
+
 def seeds_for(seed_base: int, w_index: int, nconf: int) -> list[int]:
     """Deterministic, documented, and independent of the order tasks are run in."""
     base = int(seed_base) % (2 ** 32)
@@ -205,6 +214,7 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
 
     t0 = time.time()
     run_wall_s = 0.0
+    n_jobs = 1
     if tasks:
         from joblib import Parallel, delayed
 
@@ -215,7 +225,7 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
             # G = g * T: g counts the degeneracy outside the spinor (see solve.clean)
             return g * float(transmit(blocks, EF, disorder=fn))
 
-        n_jobs = jobs or min(8, len(tasks))
+        n_jobs = bounded_jobs(jobs, len(tasks))
         batch_size = min(32,len(tasks)) if store else len(tasks)
         for offset in range(0,len(tasks),batch_size):
             batch=tasks[offset:offset+batch_size]
@@ -245,7 +255,7 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
                                     "pilot_s_per_config": round(per_config_s, 4),
                                     "projected_cpuh": bget["projected_cpuh"],
                                     "wall_s": round(data["wall_s"], 2),
-                                    "run_wall_s": round(run_wall_s, 2)})
+                                    "run_wall_s": run_wall_s, "worker_limit": n_jobs})
     ctx.log(f"ensemble{(' ' + label) if label else ''}: {len(tasks)} new, "
             f"{nconf} conf x {len(w_grid)} W at EF={EF}, "
             f"{data['wall_s']:.1f}s", tag="[ensemble] ")

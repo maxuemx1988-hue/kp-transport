@@ -235,6 +235,14 @@ def register(ctx, force=False):
             problems.append(f"decision {d.get('id')}: no why")
 
     budget = jload(ctx.spec("budget.json"), {}) or {}
+    if 'entry_hard_cap_cpuh' in budget:
+        import math
+        cap=budget['entry_hard_cap_cpuh']
+        estimate=(budget.get('estimate') or {}).get('total_cpuh')
+        factor=(budget.get('caps') or {}).get('factor',2.)
+        if (not all(type(v) in (float,int) and math.isfinite(v) and v>0 for v in (cap,estimate,factor))
+                or estimate*factor>cap):
+            problems.append('budget.json: estimate times factor exceeds entry cap or is invalid')
     if not (budget.get("estimate") or {}).get("total_cpuh"):
         problems.append("budget.json: estimate.total_cpuh is not registered (R6)")
 

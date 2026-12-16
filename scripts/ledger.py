@@ -122,9 +122,17 @@ def of(ctx, kind: str) -> list[dict]:
     return [e for e in entries(ctx) if e["kind"] == kind]
 
 
-def ensemble_wall_s(ctx) -> float:
+def charged_seconds(elapsed, workers):
+    import math
+    if type(workers) is not int or not 1 <= workers <= 4 or not math.isfinite(elapsed) or elapsed < 0:
+        raise ValueError('invalid elapsed time or worker count')
+    return elapsed * workers
+
+
+def ensemble_wall_s(ctx, *, weighted=True) -> float:
     """Sum invocation costs; infer legacy cumulative checkpoint increments.
 
+    Charge new runs in worker-seconds. Use weighted=False for wall-clock overhead only.
     New events carry run_wall_s. For old producers, wall_s is cumulative per
     artifact; same-generation checkpoints contribute only their increase. A
     changed model/code fingerprint or a decreasing counter starts a new run.
@@ -138,7 +146,7 @@ def ensemble_wall_s(ctx) -> float:
         if event.get('phase') in ('ensemble','sizes','regime','web_validate') and event.get('returncode')!=0 and event.get('disposition')!='complete_refusal' and event.get('execution_receipt'):
             import run_control
             receipt=run_control.verify_receipt(ctx.root,event['execution_receipt'],event['execution_receipt_sha256'])
-            total+=max(0.,float(receipt.get('elapsed_s',0)))
+            total+=charged_seconds(float(receipt['elapsed_s']),receipt.get('worker_limit',1) if weighted else 1)
     total += sum(max(0., float(e.get('run_overhead_s', 0))) for e in of(ctx, 'web_validation'))
     for event in of(ctx, 'ensemble'):
         key = event.get('file', event.get('label', 'ensemble'))
@@ -146,7 +154,7 @@ def ensemble_wall_s(ctx) -> float:
         wall = max(0.0, float(event.get('wall_s') or 0.0))
         prior = previous.get(key)
         if 'run_wall_s' in event:
-            total += max(0.0, float(event['run_wall_s']))
+            total += charged_seconds(float(event['run_wall_s']), event.get('worker_limit',1) if weighted else 1)
         elif event.get('n_new') == 0:
             pass
         elif prior is None or prior[0] != generation or wall < prior[1]:

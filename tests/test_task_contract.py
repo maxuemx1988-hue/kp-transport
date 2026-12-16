@@ -24,7 +24,11 @@ def configure_size_protocol(ctx):
     sizes['rungs'] = make_internal_rungs(sp, factors)
     jdump(ctx.spec('sizes.json'), sizes)
     budget=json.loads(ctx.spec('budget.json').read_text())
+    # Synthetic fixture historically allowed 10000 x 2 for the full ladder.
+    # Pin both values explicitly rather than inheriting the production defaults.
     budget['estimate']['total_cpuh']=10000
+    budget['caps']['factor']=2
+    budget['entry_hard_cap_cpuh']=20000
     jdump(ctx.spec('budget.json'),budget)
     return sizes
 

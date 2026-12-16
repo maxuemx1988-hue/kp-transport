@@ -133,6 +133,16 @@ def execute(ctx, phase, decision_n, command_args, timeout=3600):
         prefix=(ctx.reports_dir/'ledger.jsonl').read_bytes()
         (stage/'ledger-prefix.bin').write_bytes(prefix)
         env=dict(os.environ,KP_MODEL_DECISION=str(decision_n),KP_MODEL_PHASE=phase,KP_ROOT=str(stage),KP_CASE_ROOT=str(ctx.root))
+        if phase in ('ensemble','sizes','regime','web_validate') and os.getenv('KP_RECOVERY_JOBS','4')=='4' and jload(ctx.spec('budget.json'),{}).get('jobs')==4:
+            budget=jload(ctx.spec('budget.json'))
+            cap=float(budget['estimate']['total_cpuh'])*float(budget['caps']['factor'])
+            remaining=cap*3600-ledger.ensemble_wall_s(ctx)
+            import math
+            if not math.isfinite(remaining) or remaining <= 40:
+                raise ValueError('no parallel stage time left in registered budget')
+            timeout=min(timeout, remaining/4-10)
+            env.update(JOBLIB_MULTIPROCESSING='1', LOKY_MAX_CPU_COUNT='4', OPENBLAS_NUM_THREADS='1',
+                       OMP_NUM_THREADS='1', MKL_NUM_THREADS='1', NUMEXPR_NUM_THREADS='1', VECLIB_MAXIMUM_THREADS='1')
         argv=[sys.executable,str(HERE/command_args[0]),*command_args[1:],'--root',str(stage)]
         result=run_control.supervised(ctx.root,argv,cwd=stage,env=env,timeout=timeout,lease_fd=lease_fd)
         staged_ctx=Ctx(stage)

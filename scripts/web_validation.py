@@ -470,7 +470,7 @@ def _publish(ctx, plan, execution, evaluation, local, reason=None, timing=None):
               'ensembles': {k: {'file': v, 'sha256': sha_file(ctx.root/v)} for k, v in local.items()},
               'semantics': 'trusted local validation replay, not an official remote execution receipt'}
     jdump(ctx.root/RESULT, result)
-    overhead = max(0., time.monotonic()-timing[0]-(ledger.ensemble_wall_s(ctx)-timing[1])) if timing else 0.
+    overhead = max(0., time.monotonic()-timing[0]-(ledger.ensemble_wall_s(ctx, weighted=False)-timing[1])) if timing else 0.
     ledger.append(ctx, 'web_validation', {'file': RESULT, 'execution': execution, 'run_overhead_s': overhead,
                   'agreement': (evaluation or {}).get('agreement'), 'plan_sha256': result['plan_sha256']})
     return result
@@ -480,7 +480,7 @@ def run(ctx):
     _, active = policy(ctx)
     if not active:
         return {'execution': 'NOT_REQUESTED'}
-    timing = (time.monotonic(), ledger.ensemble_wall_s(ctx))
+    timing = (time.monotonic(), ledger.ensemble_wall_s(ctx, weighted=False))
     plan = prepare_plan(ctx)
     if _base(ctx) != plan['base']:
         raise ValueError('validation plan is stale')

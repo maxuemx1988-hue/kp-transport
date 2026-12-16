@@ -73,6 +73,8 @@ def supervised(root, argv, cwd=None, env=None, timeout=3600, lease_fd=None):
               "cwd": str(Path(cwd or root).resolve()), "timeout_s": timeout,
               "started_at": time.time(), "state": "starting",
               "phase": (env or {}).get("KP_MODEL_PHASE", "diagnostic")}
+    if record['phase'] in ('ensemble','sizes','regime','web_validate'):
+        record['worker_limit'] = 4 if (env or {}).get('JOBLIB_MULTIPROCESSING') == '1' else 1
     jdump(directory / "state.json", record)
     with (directory/"stdout.log").open("wb") as out, (directory/"stderr.log").open("wb") as err:
         proc = None

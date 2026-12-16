@@ -22,7 +22,7 @@ Configuration (spec/targets.ef_sweep; disabled or absent -> gate S1 is NA):
 
     targets:
       ef_sweep: {enabled: true, w: [0.0, 1.4, 2.8, 4.2, 5.6],
-                 EF: [0.05, 0.25], nE: 41, nconf: 16, n_jobs: 16}
+                 EF: [0.05, 0.25], nE: 41, nconf: 16, n_jobs: 4}
 
     python3 scripts/ef_sweep.py --root .
 """
@@ -90,7 +90,7 @@ def run(ctx: Ctx):
         for ci in range(nconf):
             tasks.append((wi, W, ci, sd[ci]))
     t0 = time.time()
-    res = Parallel(n_jobs=cfg["n_jobs"], verbose=0)(delayed(one)(*t) for t in tasks)
+    res = Parallel(n_jobs=E.bounded_jobs(cfg['n_jobs'], len(tasks)), verbose=0)(delayed(one)(*t) for t in tasks)
 
     per_w: dict = {}
     for (wi, W, ci, _), gs in zip(tasks, res):

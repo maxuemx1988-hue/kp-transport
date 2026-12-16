@@ -150,11 +150,13 @@ def compile_model(spec: dict, ctx: Ctx, write=True) -> dict:   # noqa: C901
 
     hoppings = spec["hamiltonian"].get("hoppings") or []
     if hoppings:
-        # route A: hoppings are already real-space; expressions may use params only
+        # Resolve basis aliases once. Store symbolic matrices so parameter sweeps
+        # still work without carrying the input operator namespace into runtime.
+        ops = specmod.operators(spec) if spec['basis'].get('tensor') or spec['basis'].get('operators') or dim <= 2 else None
         out_terms = []
         for item in hoppings:
             r = [int(x) for x in item["R"]]
-            expr = sp.sympify(item["expr"], locals={k: specmod.psym(k) for k in params})
+            expr = specmod.hopping_matrix(item['expr'], params, dim, ops)
             out_terms.append((r, expr, dim))
         h = None
         mono_json = []
@@ -256,14 +258,13 @@ def compile_model(spec: dict, ctx: Ctx, write=True) -> dict:   # noqa: C901
         # matrices with source rows misassigned bonds whenever axes are permuted.
         idx = [AXIS_NAMES.index(ax) for ax in axes]
         remapped = []
-        for item in hoppings:
-            r = [int(x) for x in np.atleast_1d(item['R'])]
+        for r, expr, _ in out_terms:
             full = r + [0] * (3 - len(r))
             dead = [AXIS_NAMES[i] for i, value in enumerate(full)
                     if i not in idx and value]
             if dead:
                 raise SystemExit(f'crystal hopping R={r} runs along unused axes {dead}')
-            remapped.append({'R':[full[i] for i in idx], 'expr':item['expr']})
+            remapped.append({'R':[full[i] for i in idx], 'expr':str(expr)})
         model["hoppings"] = remapped
     model["case_id"] = (spec.get("meta") or {}).get("id")
     model["units"] = (spec.get("meta") or {}).get("units")
@@ -344,7 +345,7 @@ class Model:
             sub = {specmod.psym(k): v for k, v in p.items()}
             acc: dict[tuple, np.ndarray] = {}
             for item in self.data["hoppings"]:
-                expr = sp.sympify(item["expr"], locals={k: specmod.psym(k) for k in p})
+                expr = specmod.hopping_matrix(item['expr'], p, self.dim)
                 mat = np.asarray([[complex(sp.N(expr[i, j].subs(sub), 25))
                                    for j in range(self.dim)] for i in range(self.dim)])
                 r = tuple(int(x) for x in item["R"])

@@ -373,7 +373,6 @@ def _reserve_registration(ctx):
         budget_reservations.require_model2_inheritance(ctx,account,reservation_id,amount)
         return None
     row=budget_reservations.reserve(account,reservation_id,amount,owner)
-    row=budget_reservations.reserve(account,reservation_id,amount,owner)
     if row['state']!='reserved':raise ValueError('registration budget already committed')
     return account,reservation_id,owner
 

@@ -711,7 +711,7 @@ def e3(ctx):
     if cap <= 0:
         return INCOMPLETE, "no cap registered", {}
     return (PASS if meas <= cap * factor else FAIL), \
-        (f"cumulative wall {meas:.3g} CPU-h over {len(ensembles)} ensemble event(s) "
+        (f"cumulative worker time {meas:.3g} CPU-h over {len(ensembles)} ensemble event(s) "
          f"vs cap {cap:.3g} x factor {factor:g}"), {}
 
 
