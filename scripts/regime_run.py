@@ -31,7 +31,7 @@ def run(ctx):
                 'results/ensemble.json')
             if (data.get('geometry') != base.to_json()
                     or data.get('model_sha') != sha_file(ctx.build_dir/'model.json')
-                    or data.get('physics_sha') != __import__('common').physics_sha()
+                    or not __import__('common').compatible_physics_sha(data)
                     or data.get('EF') != float(sp['targets']['energies']['EF'])
                     or data.get('g') != int(sp['basis']['degeneracy']['g'])
                     or data.get('nconf') != int(sp['targets']['ensemble']['nconf'])

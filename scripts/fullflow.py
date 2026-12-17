@@ -13,7 +13,7 @@ import math
 from pathlib import Path
 import shutil
 import numpy as np
-from common import Ctx, PASS, FAIL, INCOMPLETE, jload, jdump, sha_file, physics_sha
+from common import Ctx, PASS, FAIL, INCOMPLETE, jload, jdump, sha_file, physics_sha, compatible_physics_sha
 import ledger
 
 
@@ -37,7 +37,7 @@ def measurements(ctx):
         sp=S.load(ctx.root);data=jload(ctx.results_dir/'ensemble.json',{}) or {};st=jload(ctx.results_dir/'stats.json',{}) or {}
         if not data or not st:return {'available':False,'reason':'ensemble or fluctuation statistics missing'}
         __import__('sample_evidence').verify(ctx.results_dir/'ensemble.json',ctx.reports_dir/'ledger.jsonl','results/ensemble.json')
-        if data.get('model_sha')!=sha_file(ctx.build_dir/'model.json') or data.get('physics_sha')!=physics_sha():raise ValueError('ensemble model/physics identity is stale')
+        if data.get('model_sha')!=sha_file(ctx.build_dir/'model.json') or not compatible_physics_sha(data):raise ValueError('ensemble model/physics identity is stale')
         if data.get('EF')!=sp['targets']['energies']['EF'] or data.get('g')!=sp['basis']['degeneracy']['g']:raise ValueError('ensemble energy/degeneracy differs from task')
         if dimensions(data.get('geometry'))!=dimensions(sp['targets']['geometry']):raise ValueError('ensemble geometry differs from task')
         if st.get('sha_ensemble')!=sha_file(ctx.results_dir/'ensemble.json'):raise ValueError('statistics refer to different raw samples')

@@ -14,7 +14,7 @@
     "paper_comparison": false,
     "geometry": {"mode": "auto", "family":"auto", "transverse_bc": "", "min_cells": 8, "max_base_sites": 20000},
     "window_selection": {"kind":"preregistered", "basis":""},
-    "web_validation": {"schema": 1, "enabled": true, "agreement_required": false, "tolerance_rel": 0.3, "tolerance_abs": 0.01, "max_cases": 16, "max_replay_sites": 500000, "max_samples": 1000000},
+    "web_validation": {"schema": 1, "enabled": false, "agreement_required": false, "tolerance_rel": 0.3, "tolerance_abs": 0.01, "max_cases": 16, "max_replay_sites": 500000, "max_samples": 1000000},
     "regime": {"method":"ohmic_length", "ensembles":[], "resistance_residual_rel":0.1, "max_ell_over_L":0.2},
     "acceptance": {        "min_mean_G": 5.0, "max_clean_fraction": 0.25,
       "variance_flat_rel": 0.25, "max_variance_ci_rel": 0.2,

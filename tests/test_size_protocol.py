@@ -197,6 +197,9 @@ def test_size_runner_expands_until_source_convergence_or_limit(
     assert out['computed_internal_rungs']==expected_count
     assert len(out['unused_registered_rungs'])==7-expected_count
     assert [x['n_rungs'] for x in out['adaptive_history']]==list(range(4,expected_count+1))
+    # Bounded completion (converged, max rung reached, or budget cap) returns exit 0 from CLI.
+    monkeypatch.setattr(stats,'sizes',lambda *a,**k:(status,out))
+    assert stats.main(['sizes','--root',str(ctx.root)])==0
     # The production loop and independent audit must agree on a converged prefix.
     assert checks.t4(ctx)[0]==expected_status
     if expected_status=='PASS':

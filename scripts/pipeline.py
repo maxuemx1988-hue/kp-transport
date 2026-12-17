@@ -67,12 +67,20 @@ def enabled(ctx):
 
 
 def snapshot(ctx):
-    """Full input/evidence hashes: checkpoint approval expires after any change."""
+    """Full input/evidence hashes: checkpoint approval expires after any change.
+
+    Exclude previous `model_decision_*.json` and `model_execution_*.json` metadata
+    files from `results/` so that recording a decision or unrelated stage receipt
+    does not invalidate an unconsumed approval when physical inputs/results are unchanged.
+    """
     result = {}
     for folder in ('spec', 'build', 'results', 'sources'):
         for path in sorted((ctx.root / folder).rglob('*')):
-            if path.is_file() and path.name != 'key' and '__pycache__' not in path.parts:
-                result[str(path.relative_to(ctx.root))] = sha_file(path)
+            if not path.is_file() or path.name == 'key' or '__pycache__' in path.parts:
+                continue
+            if folder == 'results' and (path.name.startswith('model_decision_') or path.name.startswith('model_execution_')):
+                continue
+            result[str(path.relative_to(ctx.root))] = sha_file(path)
     return result
 
 
@@ -262,6 +270,16 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
         if ctx.root not in p.parents or p.parts[-1] == 'key' or p.suffix not in ('.md', '.txt', '.json'):
             raise ValueError('context must be a CASE text artifact, never a key/config file')
         evidence['context'] = p.read_text()[:24000]
+    dependency = approval_dependencies(ctx, phase) if phase in ('source', 'design') else None
+    prior_same_phase = [e for e in ledger.entries(ctx) if e['kind'] == 'model_decision' and e.get('phase') == phase]
+    if dependency is not None:
+        prior_dep = prior_same_phase[-1].get('approval_dependencies') if prior_same_phase else None
+        evidence['phase_dependency_status'] = {
+            'phase': phase,
+            'current_dependency_sha256': sha_obj(dependency),
+            'updated_since_last_decision': (prior_dep is not None and prior_dep != dependency),
+            'prior_decisions_for_phase': len(prior_same_phase),
+        }
     messages = [
         {'role': 'system', 'content': (
             'You are the configured '+role+', the decision model for this complete kp-transport workflow. '
@@ -305,7 +323,6 @@ def checkpoint(ctx, phase, context=None, config_path=None, max_tokens=None):
     decision = validate_decision(reply['content'])
     if snapshot(ctx) != before:
         raise ValueError('CASE evidence changed during model call; discard approval and retry')
-    dependency=approval_dependencies(ctx,phase) if phase in ('source','design') and (role=='model2' or __import__('feasibility').active(ctx)) else None
     data = {'phase': phase, 'model': reply['model'], 'primary': cfg['primary'],
             **({'approval_dependencies':dependency} if dependency is not None else {}),
             'decision_role':role,'configured_model1':original_cfg['primary'],'configured_model2':original_cfg['fallback'],
@@ -343,8 +360,9 @@ def authorize(ctx, phase, n):
     if event['phase'] != phase or event['decision']['action'] != 'proceed':
         raise ValueError('model 1 has not approved this phase')
     current = snapshot(ctx)
-    current.pop(event['artifact_file'], None)
-    if current != event['evidence_hashes']:
+    expected = {k: v for k, v in (event.get('evidence_hashes') or {}).items()
+                if not (k.startswith('results/model_decision_') or k.startswith('results/model_execution_'))}
+    if current != expected:
         raise ValueError('checkpoint approval stale: evidence changed; ask model 1 again')
     if any(e['kind'] == 'model_execution' and e.get('decision_n') == n for e in ledger.entries(ctx)):
         raise ValueError('checkpoint already consumed')

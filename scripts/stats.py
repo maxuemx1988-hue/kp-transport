@@ -376,7 +376,17 @@ def main(argv=None):
         p = out["plateau"]
         print(f"  <dG>={p['delta_mean']:.4f}  expect={p['expect']}  rel_err={p['rel_err']}  "
               f"spread={p['delta_spread_rel']:.3f}  <G>min={p['mean_G_min']:.2f}")
-    return 0 if status == PASS else 1
+        return 0 if status == PASS else 1
+    # For `sizes`, numerical execution is complete when the registered schedule
+    # either converged or reached an explicit bounded stop reason (`maximum_registered_size_reached`
+    # or `budget_exhausted`) with all executed internal rungs complete. Scientific
+    # non-convergence remains recorded in `scaling.json['status']` and gate `T4`.
+    bounded_complete = (status == PASS or (
+        out.get("stop_reason") in ("converged", "maximum_registered_size_reached", "budget_exhausted")
+        and out.get("computed_internal_rungs", 0) >= 4
+        and all(r.get("status") == PASS for r in out.get("rows", []) if "internal" in r.get("roles", []))
+    ))
+    return 0 if bounded_complete else 1
 
 
 if __name__ == "__main__":

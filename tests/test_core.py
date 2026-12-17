@@ -66,6 +66,10 @@ def test_physics_sha_ignores_report_code_but_not_solvers():
     assert h.hexdigest() == common.physics_sha()
     assert "report.py" not in common.PHYSICS
     assert "rgf.py" in common.PHYSICS
+    assert "study.py" not in common.SOLVER_PRODUCERS
+    assert "rgf.py" in common.SOLVER_PRODUCERS
+    assert common.compatible_physics_sha({"physics_sha": "stale", "solver_sha": common.solver_sha()})
+    assert not common.compatible_physics_sha({"physics_sha": "stale", "solver_sha": "wrong"})
 
 
 # ---------------------------------------------------------------- discretize

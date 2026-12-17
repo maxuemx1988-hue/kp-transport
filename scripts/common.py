@@ -29,6 +29,11 @@ PRODUCERS = ("common.py", "spec.py", "model.py", "lattice_geometry.py", "princip
 PHYSICS = ("common.py", "spec.py", "model.py", "lattice_geometry.py", "principal_layer.py", "discretize.py", "device.py", "leads.py",
            "rgf.py", "solve.py", "ensemble.py", "ensemble_records.py", "stats.py", "uncertainty.py", "predict.py", "size_protocol.py", "study.py", "regime.py", "atomic_gaussian.py", "window_selection.py", "sample_evidence.py", "feasibility.py", "design_screen.py")
 
+# Narrow fingerprint for raw transport solver outputs (G realizations and H00/H01 blocks).
+# Modifying post-processing/screening/window scripts must not invalidate raw G samples.
+SOLVER_PRODUCERS = ("spec.py", "model.py", "lattice_geometry.py", "principal_layer.py", "discretize.py",
+                    "device.py", "leads.py", "rgf.py", "solve.py", "atomic_gaussian.py")
+
 HERE = Path(__file__).resolve().parent
 SKILL_DIR = HERE.parent
 
@@ -85,6 +90,27 @@ def physics_sha() -> str:
             h.update(name.encode())
             h.update(p.read_bytes())
     return h.hexdigest()
+
+
+def solver_sha() -> str:
+    """Fingerprint of core transport/Hamiltonian solver files only."""
+    h = hashlib.sha256()
+    for name in SOLVER_PRODUCERS:
+        p = HERE / name
+        if p.exists():
+            h.update(name.encode())
+            h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def compatible_physics_sha(data: dict | None) -> bool:
+    """True if data matches either the full physics_sha or the narrow solver_sha."""
+    if not isinstance(data, dict):
+        return False
+    if data.get("physics_sha") == physics_sha():
+        return True
+    s_sha = data.get("solver_sha")
+    return bool(isinstance(s_sha, str) and s_sha and s_sha == solver_sha())
 
 
 def code_sha() -> str:

@@ -55,17 +55,27 @@ def active(ctx):
     return study.platform(ctx) and (study.policy(ctx) or {}).get('screening') is not None
 
 
-def preview(ctx,sp,acceptance,limit=512):
-    import model,device,solve,size_protocol
+def preview(ctx,sp,acceptance,limit=4096):
+    import model,device,solve,size_protocol,rgf
     geo=device.geometry_from_spec(sp); period=size_protocol.block_period(ctx)
-    if geo.n_transverse*period*sp['basis']['dim']>limit:
+    block_dim=geo.n_transverse*period*sp['basis']['dim']
+    if block_dim>limit:
         raise ValueError('preview block exceeds resource limit')
     m=model.Model(model.compile_model(sp,ctx,write=False))
     # A disposable count only; never an H1 certificate or a production transmission.
     block=device.build_blocks(m,geo,require_certificate=False)
     E=float(sp['targets']['energies']['EF']);nk=integer(sp['targets']['ensemble']['nk_modes'])
     if not 3<=nk<=4001:raise ValueError('preview nk outside bounded range')
-    l,a=solve.count_for(block,m,E,nk);lf,af=solve.count_for(block,m,E,nk*2)
+    if block_dim>512:
+        nk_coarse=min(nk,101)
+        def _sparse_pair(nk_val):
+            dev=rgf.count_modes_sparse(block.H0,block.V,E,p=block.p,a=m.a[0],nk=nk_val)
+            if block.lead is None:return dev,dev
+            ld=rgf.count_modes_sparse(block.lead['H0'],block.lead['V'],block.lead['EF'],p=block.p,a=m.a[0],nk=nk_val)
+            return ld,dev
+        l,a=_sparse_pair(nk_coarse);lf,af=_sparse_pair(min(4001,nk_coarse*2))
+    else:
+        l,a=solve.count_for(block,m,E,nk);lf,af=solve.count_for(block,m,E,nk*2)
     counts=[integer(float(x['n_modes'])) for x in (l,a,lf,af)]
     n,nd,nf,ndf=counts;g=sp['basis']['degeneracy']['g']
     th=jload(ctx.spec('thresholds.json')); margin=min(float(x['margin_E']) for x in (l,a,lf,af))

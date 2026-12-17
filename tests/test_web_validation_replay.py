@@ -23,7 +23,7 @@ def ready(tmp_path,monkeypatch,request):
     task['study']['geometry']['mode']='explicit'
     task['model_routing']={'required':False,'pdf_required':False}
     task['assurance']={'schema':1,'diagnostics':False,'references':False,'runtime':False,'records':True,'statistics':False}
-    task['study']['web_validation'].update(nconf=8,max_cases=12)
+    task['study']['web_validation'].update(enabled=True,nconf=8,max_cases=12)
     task['study']['web_validation'].update(getattr(request,'param',{}).get('policy',{}))
     jdump(ctx.spec('task.json'),task)
     sp=yaml.safe_load(ctx.spec('model.yaml').read_text())
@@ -212,7 +212,24 @@ def test_missing_reference_metric_prevents_strict_agreement(ready,monkeypatch):
 def test_legacy_child_policy_is_not_retroactively_required():
     assert W.config_errors({'study':{'web_validation':{'enabled':False}}})==[]
     assert W.config_errors({'study':{'web_validation':{'enabled':True}}})==[]
-    assert W.config_errors({'study':{'web_validation':{'schema':1,'nconf':1}}})
+    assert W.config_errors({'study':{'web_validation':{'schema':1,'nconf':1}}})==[]
+    assert W.config_errors({'study':{'web_validation':{'schema':1,'enabled':True,'nconf':1}}})
+
+
+def test_web_validation_optional_and_skipped_when_no_web_reference_group(ready,monkeypatch,tmp_path):
+    import task_contract
+    ctx,calls=ready
+    # 1. Default template has web_validation disabled (optional by default)
+    fresh=scaffold(tmp_path/'fresh')
+    assert jload(fresh.spec('task.json'))['study']['web_validation']['enabled'] is False
+    # 2. Even if enabled=True in task.json, if no web reference snapshot/receipt is provided,
+    # policy(ctx)[1] is False and the module is skipped directly with W2=NOT_APPLICABLE.
+    (ctx.root/'sources/web-inputs-only.json').unlink()
+    assert W.policy(ctx)[1] is False
+    assert checks.w2(ctx)[0]=='NOT_APPLICABLE'
+    assert 'web_validate' not in fullflow.planned_phases(ctx)
+    assert W.run(ctx)['execution']=='NOT_REQUESTED'
+    assert calls==[]
 
 
 def test_mismatch_automatically_opens_bounded_review_without_parameter_fitting(ready,monkeypatch,tmp_path):

@@ -17,12 +17,12 @@ def evaluate(ctx,data,window):
         return {'status':INCOMPLETE,'reason':'clean/model evidence missing'}
     EF=float(sp['targets']['energies']['EF'])
     rows=[r for r in clean.get('rows',[]) if abs(float(r.get('E',EF))-EF)<1e-9]
-    from common import physics_sha
+    from common import compatible_physics_sha
     from consistency import dimensions
     clean_geometry=clean.get('geometry') or {}
     active_geometry=sp['targets']['geometry']
     if (clean.get('model_sha')!=data.get('model_sha') or data.get('model_sha')!=sha_file(ctx.build_dir/'model.json')
-            or data.get('physics_sha')!=physics_sha() or dimensions(clean_geometry)!=dimensions(active_geometry)):
+            or not compatible_physics_sha(data) or dimensions(clean_geometry)!=dimensions(active_geometry)):
         return {'status':FAIL,'reason':'clean/ensemble geometry or model/physics identity differs from active inputs'}
     gN=rows[0].get('gN') if len(rows)==1 else None
     if len(rows)==1 and rows[0].get('n_modes_bound') is not None:
@@ -49,7 +49,7 @@ def evaluate(ctx,data,window):
         d=jload(p);geo=d.get('geometry') or {}
         try:__import__('sample_evidence').verify(p,ctx.reports_dir/'ledger.jsonl',ref['file'])
         except (ValueError,OSError) as exc:return dict(base,status=FAIL,reason=str(exc))
-        if d.get('model_sha')!=data.get('model_sha') or d.get('physics_sha')!=data.get('physics_sha') or d.get('EF')!=data.get('EF') or d.get('g')!=data.get('g'):
+        if d.get('model_sha')!=data.get('model_sha') or not (d.get('physics_sha')==data.get('physics_sha') or (d.get('solver_sha') and d.get('solver_sha')==data.get('solver_sha'))) or d.get('EF')!=data.get('EF') or d.get('g')!=data.get('g'):
             return dict(base,status=FAIL,reason='length diagnostic model/physics/EF/g differs from confirmation ensemble')
         if geo.get('W')!=(data.get('geometry') or {}).get('W') or geo.get('transverse_bc')!=(data.get('geometry') or {}).get('transverse_bc'):
             return dict(base,status=FAIL,reason='Ohmic diagnostic must fix transverse widths and boundaries')

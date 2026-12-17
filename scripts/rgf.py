@@ -173,6 +173,35 @@ def count_modes(H0, V, E, p=1, a=1.0, nk=401, return_bands=False):
     return out
 
 
+def count_modes_sparse(H0, V, E, p=1, a=1.0, nk=45, k_eigs=48):
+    """Chunked batched mode counter for large principal-layer blocks (512 < N <= 4096).
+
+    Computes exact ordered subband eigenvalues in memory-bounded k-chunks without
+    materializing the full (nk, N, N) tensor at once, preserving exact sign-change
+    crossings and band-edge margin for double-grid stability checks.
+    """
+    H0 = _dense(H0)
+    V = _dense(V)
+    N = H0.shape[0]
+    ks = np.linspace(0.0, 2 * np.pi / (p * a), nk, endpoint=False)
+    ph = np.exp(1j * ks * p * a)[:, None, None]
+    sign = np.empty((nk, N), dtype=np.int8)
+    margin = np.inf
+    chunk = max(1, min(16, 4096 // max(1, N)))
+    for start in range(0, nk, chunk):
+        stop = min(nk, start + chunk)
+        phs = ph[start:stop]
+        Hk = H0[None, :, :] + V[None, :, :] * phs + V.conj().T[None, :, :] * phs.conj()
+        ev = np.linalg.eigvalsh(Hk) - float(E)
+        s = np.where(ev < 0.0, -1, 1).astype(np.int8)
+        sign[start:stop] = s
+        margin = min(margin, float(np.min(np.abs(ev))))
+    crossings = int(np.sum(sign[:-1] != sign[1:]))
+    crossings += int(np.sum(sign[-1] != sign[0]))
+    return {"n_modes": crossings / 2.0, "crossings": crossings,
+            "margin_E": margin, "nk": nk, "p": p, "a": a, "method": "chunked_batched"}
+
+
 def band_range(H0, V, p=1, a=1.0, nk=401):
     H0 = _dense(H0)
     V = _dense(V)

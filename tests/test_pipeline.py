@@ -122,7 +122,11 @@ def test_main_stages_always_use_model_one_and_stale_approval_is_rejected(routed)
     ctx=routed
     e=P.checkpoint(ctx,'source')
     assert e['model']=='model-one'
+    assert 'approval_dependencies' in e
+    # Writing another model_decision_* receipt into results/ must not invalidate an unconsumed approval
+    e_design=P.checkpoint(ctx,'design')
     P.authorize(ctx,'source',e['n'])
+    P.authorize(ctx,'design',e_design['n'])
     ctx.spec('model.yaml').write_text(ctx.spec('model.yaml').read_text()+'\n# changed\n')
     with pytest.raises(ValueError,match='stale'):
         P.authorize(ctx,'source',e['n'])

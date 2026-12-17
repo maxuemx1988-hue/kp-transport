@@ -1,10 +1,15 @@
 # Webpage validation: local replays, held-out comparison and W2
 
-This stage applies only to new measuring tasks (`ucf` or `conductance_curve`) with
-`model_routing.acquisition.mode: structured_web` and
-`study.web_validation.schema: 1, enabled: true`. Pure derivation, solver validation,
-disabled policies and historical policies without this child schema do not require
-W2 or its result file. No historical task is rewritten to opt in.
+This stage is **optional** (default `enabled: false` in `templates/spec/task.json`).
+It applies only to measuring tasks (`ucf` or `conductance_curve`) that explicitly opt in
+with `study.web_validation: {schema: 1, enabled: true}` **and** provide a valid webpage
+reference group (`model_routing.acquisition.mode: structured_web` with verified
+`sources/web-inputs-only.json` and `sources/web-input-receipt.json`). If no webpage
+reference group is provided, if `enabled` is `false`, or if the webpage contains zero
+validation cases (`SKIPPED_NO_WEB_CASES`), the module is skipped directly (`web_validate`
+is omitted from the pipeline plan and `W2` evaluates to `NOT_APPLICABLE`). Pure derivation,
+solver validation, disabled policies and historical policies without this child schema do
+not require W2 or its result file. No historical task is rewritten to opt in.
 
 ## Timing and execution
 

@@ -1,7 +1,7 @@
 ---
 name: kp-transport
 description: 从论文的低能有效哈密顿量（k·p 多项式 / 紧束缚参数）推导可计算的紧束缚格点模型，再求解量子输运电导（透射、量子化台阶、无序系综 ⟨G⟩(W)）与电导涨落（UCF 振幅 δG、P(s)、平台与尺寸收敛），并以门禁保证每个数字可核验、可追溯。当任务涉及「把 k·p 参数映射成 TB 模型」「RGF/Kwant 求解电导与台阶」「无序系综与 UCF 涨落」「结果对不上要归因」时使用。入口 A（已有 tb 模型）与入口 B（只有 k·p 多项式）都覆盖；不适用于纯解析推导或实验数据处理。
-version: 3.0.0-rc1
+version: 3.0.0
 ---
 
 # kp-transport
@@ -45,9 +45,9 @@ version: 3.0.0-rc1
 
 当原任务的完整系综/统计输出缺失且 task 明确结束时，model2 在干净 sibling CASE 从 source/design 重新决策并运行全流程，使用model2作为阶段决策模型，保留原失败记录与预算，不继承数值结果/审批/注册，不递归重跑。显式零涨落是数值结果，不因零值自动接管；有限数值已生成但平台验收FAIL时独立保留科学失败。详见 `references/16-model2-fullflow-takeover.md`。
 
-## v2.9.1 网页验证修复
+## v2.9.1 网页验证（可选模块，无网页对照组直接跳过）
 
-新 measuring CASE 的 `study.web_validation.schema: 1` 启用独立本地验证重放：先完成当前 sealed ensemble/stats，之后才抓取所选网页协议、冻结 posthoc plan、经阶段审批运行各验证几何/EF/W网格的独立样本，最后读取期望值比较。纯推导、solver_validation、disabled及无子schema的旧任务不要求 W2。执行完成、覆盖率、条件可比性和数值一致性分别报告；未知协议不猜参。W2 离线重算样本/残差，缺证据不联网补造。可比数值偏差自动进入既有有界RSI诊断，须审核判别测试并归档停止原因，不能据曲线调物理参数或抽样直到通过。支持范围、预算和绑定协议见 [`references/17-web-validation-replay.md`](references/17-web-validation-replay.md)。
+网页验证为**可选模块**（新任务模板默认 `study.web_validation.enabled: false`）。只有当任务显式启用 `study.web_validation: {schema: 1, enabled: true}` **且**提供了有效网页对照组快照/回执（`sources/web-inputs-only.json` 与 `sources/web-input-receipt.json`）时，才会在完成当前 sealed ensemble/stats 后运行 `web_validate` 阶段与 `W2` 门禁。若未启用、未提供网页对照组，或网页端无任何对照 case，系统直接跳过该模块（不排入流水线阶段，`W2` 记为 `NOT_APPLICABLE`），不影响主流程完成验收。启用且存在对照组时，执行完成、覆盖率、条件可比性和数值一致性分别报告；未知协议不猜参。W2 离线重算样本/残差，缺证据不联网补造。支持范围、预算和绑定协议见 [`references/17-web-validation-replay.md`](references/17-web-validation-replay.md)。
 
 新任务默认每篇累计 500 CPUh，最多 4 个数值进程，每进程 BLAS 单线程。按所有分支共享账户扣除历史、预留和在途消耗。注册的 total_cpuh × factor 不能超过净额。并行系综以进程上限乘运行时间保守计费，旧 CASE 仍按其原版本核算。Route A 显式跃迁支持已声明算符表达式、方阵列表和 Matrix 方阵，位移按原始晶轴填写。
 

@@ -22,7 +22,7 @@ import spec as S
 import stats
 import study
 import web_validation_source as source
-from common import Ctx, PASS, FAIL, INCOMPLETE, NA, BLOCKED, jload, jdump, sha_file, sha_obj, physics_sha
+from common import Ctx, PASS, FAIL, INCOMPLETE, NA, BLOCKED, jload, jdump, sha_file, sha_obj, physics_sha, compatible_physics_sha
 
 HOST = '10.200.69.244:31037'
 PREFIX = 'http://' + HOST + '/validation/'
@@ -49,6 +49,21 @@ def _request(url, api=False):
     return raw
 
 
+def _has_web_reference_group(ctx, route):
+    if (route.get('acquisition') or {}).get('mode') != 'structured_web':
+        return False
+    snap_path = ctx.root / 'sources/web-inputs-only.json'
+    receipt_path = ctx.root / 'sources/web-input-receipt.json'
+    if not snap_path.is_file() or not receipt_path.is_file():
+        return False
+    snap = jload(snap_path, {}) or {}
+    items = snap.get('items') if isinstance(snap, dict) else None
+    if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict):
+        return False
+    item = items[0]
+    return bool(item.get('entry_id') and str(item.get('url') or '').startswith(PREFIX))
+
+
 def policy(ctx):
     task = jload(ctx.spec('task.json'), {}) or {}
     cfg = (task.get('study') or {}).get('web_validation') or {}
@@ -56,8 +71,8 @@ def policy(ctx):
         return {}, False
     route = task.get('model_routing') or {}
     applicable = (task.get('mode') in ('ucf', 'conductance_curve') and
-                  (route.get('acquisition') or {}).get('mode') == 'structured_web' and
-                  cfg.get('schema') == 1 and cfg.get('enabled', True) is True)
+                  cfg.get('schema') == 1 and cfg.get('enabled', False) is True and
+                  _has_web_reference_group(ctx, route))
     return cfg, applicable
 
 
@@ -67,10 +82,10 @@ def config_errors(task):
         return []  # Registered legacy tasks are never retroactively widened.
     if not isinstance(cfg, dict) or cfg.get('schema') != 1:
         return ['web_validation requires schema=1']
-    if cfg.get('enabled', True) is False:
+    if cfg.get('enabled', False) is False:
         return []
     errors = []
-    for key, default in (('enabled', True), ('agreement_required', False)):
+    for key, default in (('enabled', False), ('agreement_required', False)):
         if type(cfg.get(key, default)) is not bool:
             errors.append('web_validation.' + key + ' must be boolean')
     for key, default in (('tolerance_rel', .3), ('tolerance_abs', .01)):
@@ -374,7 +389,7 @@ def _sample(ctx, case, filename):
         raise ValueError('validation ensemble escaped CASE')
     __import__('sample_evidence').verify(path, ctx.reports_dir/'ledger.jsonl', filename)
     d = jload(path)
-    if (d.get('model_sha') != sha_file(ctx.build_dir/'model.json') or d.get('physics_sha') != physics_sha()
+    if (d.get('model_sha') != sha_file(ctx.build_dir/'model.json') or not compatible_physics_sha(d)
             or d.get('EF') != case['EF'] or d.get('seed_base') != case['seed_base']
             or d.get('geometry') != case['geometry'] or d.get('nconf') != case['nconf'] or d.get('w') != case['w']):
         raise ValueError('local validation sample identity differs from approved case')
@@ -479,11 +494,17 @@ def _publish(ctx, plan, execution, evaluation, local, reason=None, timing=None):
 def run(ctx):
     _, active = policy(ctx)
     if not active:
-        return {'execution': 'NOT_REQUESTED'}
+        return {'execution': 'NOT_REQUESTED', 'reason': 'no webpage reference group provided or web validation disabled'}
     timing = (time.monotonic(), ledger.ensemble_wall_s(ctx, weighted=False))
     plan = prepare_plan(ctx)
     if _base(ctx) != plan['base']:
         raise ValueError('validation plan is stale')
+    if not plan['cases']:
+        return _publish(ctx, plan, 'SKIPPED_NO_WEB_CASES',
+                        {'agreement': 'NOT_APPLICABLE', 'cases': [],
+                         'coverage': {'listed': 0, 'executed': 0, 'comparable': 0, 'agreed': 0},
+                         'tolerances': {}, 'limits': ['No webpage validation reference cases provided; module skipped.']},
+                        {}, 'no webpage validation reference cases provided', timing)
     if _estimate(ctx, plan['cases'])['status'] != PASS:
         return _publish(ctx, plan, 'BUDGET_EXHAUSTED', None, {}, 'registered remaining budget insufficient', timing)
     local = {}
@@ -497,7 +518,7 @@ def run(ctx):
 def verify_result(ctx):
     cfg, active = policy(ctx)
     if not active:
-        return NA, 'web validation does not apply to this task', {}
+        return NA, 'web validation skipped (disabled or no webpage reference group provided)', {}
     path = ctx.root/RESULT
     if not path.is_file():
         return INCOMPLETE, 'web_validate not yet executed', {}
@@ -512,6 +533,8 @@ def verify_result(ctx):
                 or sha_file(ctx.root/PAGE) != plan['page_sha256']
                 or sha_file(ctx.root/API) != plan['protocol_sha256']):
             raise ValueError('validation evidence hashes/base identity differ')
+        if result.get('execution') == 'SKIPPED_NO_WEB_CASES' and plan['case_count'] == 0:
+            return NA, 'no webpage validation reference cases provided; skipped', result
         if result.get('execution') != 'COMPLETED':
             return INCOMPLETE, 'validation replay stopped: ' + str(result.get('reason')), result
         local = {}
@@ -578,7 +601,7 @@ def main(argv=None):
     pipeline.guard(ctx, 'web_validate')
     result = run(ctx)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get('execution') in ('COMPLETED', 'NOT_REQUESTED') else 1
+    return 0 if result.get('execution') in ('COMPLETED', 'NOT_REQUESTED', 'SKIPPED_NO_WEB_CASES') else 1
 
 
 if __name__ == '__main__':

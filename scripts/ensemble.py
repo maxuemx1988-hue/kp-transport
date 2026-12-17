@@ -86,6 +86,7 @@ def sample_identity(ctx, geometry, energy, label, w_list, nconf, seed_base):
     solver = sp['targets'].get('solver') or {}
     return {'EF': float(energy), 'g': int(sp['basis']['degeneracy']['g']), 'label': label,
             'model_sha': sha_file(ctx.build_dir/'model.json'), 'physics_sha': __import__('common').physics_sha(),
+            'solver_sha': __import__('common').solver_sha(),
             'geometry': geometry.to_json(), 'solver': {'backend': solver.get('backend','rgf'), 'eta': float(solver.get('eta',1e-8))},
             'seed_base': int(seed_base), 'w': list(map(float,w_list)), 'nconf': int(nconf),
             'disorder': sp['targets'].get('disorder') or {}}
@@ -95,16 +96,17 @@ def cached_samples(ctx, identity):
     """Verify partial immutable checkpoints without creating any evidence."""
     import ensemble_records
     from common import sha_obj
-    generation = sha_obj({'schema': ensemble_records.SCHEMA, 'identity': identity})
-    root = ctx.runs_dir/'ensembles'/generation
-    path = root/'manifest.json'
-    if not path.is_file():
-        return {}
-    manifest = jload(path)
-    if manifest != {'schema': ensemble_records.SCHEMA, 'generation': generation, 'identity': identity}:
-        raise ValueError('immutable cached sample identity differs')
-    seeds = [seeds_for(identity['seed_base'],i,identity['nconf']) for i in range(len(identity['w']))]
-    return ensemble_records.Store(ctx, root, manifest).load(seeds)
+    for cand in (identity, {k: v for k, v in identity.items() if k != 'solver_sha'}):
+        generation = sha_obj({'schema': ensemble_records.SCHEMA, 'identity': cand})
+        root = ctx.runs_dir/'ensembles'/generation
+        path = root/'manifest.json'
+        if path.is_file():
+            manifest = jload(path)
+            if manifest != {'schema': ensemble_records.SCHEMA, 'generation': generation, 'identity': cand}:
+                raise ValueError('immutable cached sample identity differs')
+            seeds = [seeds_for(cand['seed_base'],i,cand['nconf']) for i in range(len(cand['w']))]
+            return ensemble_records.Store(ctx, root, manifest).load(seeds)
+    return {}
 
 
 def run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometry=None, pilot=False, seed_base=None, energy=None):
@@ -153,8 +155,8 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
         # Resume is only legal for the *same physics*: cached G values were produced by
         # a particular solver+model, and re-labelling them with today's fingerprint is
         # how a stale number becomes a fresh one (R7).
-        from common import physics_sha
-        same = (data.get("physics_sha") == physics_sha()
+        from common import compatible_physics_sha
+        same = (compatible_physics_sha(data)
                 and data.get("model_sha") == sha_file(ctx.build_dir / "model.json"))
         if not same:
             ctx.log(f"resume refused for {path.name}: results were computed with a "
@@ -170,6 +172,7 @@ def _run(ctx, w_list=None, nconf=None, resume=True, jobs=None, label="", geometr
                 "solver": {"backend": backend, "eta": eta},
                 "code_sha": __import__("common").code_sha(),
                 "physics_sha": __import__("common").physics_sha(),
+                "solver_sha": __import__("common").solver_sha(),
                 "hamiltonian_sha": model.data['sha256'],
                 "disorder_protocol_sha": __import__('common').sha_obj(dis),
                 "model_sha": sha_file(ctx.build_dir / "model.json")}

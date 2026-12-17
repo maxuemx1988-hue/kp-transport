@@ -36,6 +36,12 @@ def test_preview_no_write(tmp_path):
     out=F.preview(c,sp,A)
     assert out['status']=='EMPTY_RANGE' and out['clean_capacity']==9
     assert not (c.build_dir/'model.json').exists() and not ledger.entries(c)
+    # Large transverse cross-section (>512 block dim) uses sparse mode counter up to 4096.
+    sp_large=copy.deepcopy(sp)
+    sp_large['targets']['geometry']['W']=260
+    sp_large['targets']['ensemble']['nk_modes']=15
+    out_large=F.preview(c,sp_large,A)
+    assert out_large['clean_capacity']>0
 
 def test_real_clean_binding(tmp_path):
     import solve

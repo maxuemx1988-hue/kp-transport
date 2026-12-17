@@ -844,9 +844,9 @@ def t4(ctx):
         data = jload(path)
         if row.get('label') != rung['label'] or data.get('nconf') != expected_n or dimensions(data.get('geometry')) != dimensions(rung):
             return FAIL, 'size ensemble does not match registered geometry/sample count', {}
-        from common import physics_sha
+        from common import compatible_physics_sha
         if (data.get('model_sha') != sha_file(ctx.build_dir / 'model.json') or
-                data.get('physics_sha') != physics_sha() or
+                not compatible_physics_sha(data) or
                 data.get('EF') != spec['targets']['energies']['EF'] or
                 data.get('g') != spec['basis']['degeneracy']['g']):
             return FAIL, 'size ensemble physics/model/EF/degeneracy does not match active inputs', {}

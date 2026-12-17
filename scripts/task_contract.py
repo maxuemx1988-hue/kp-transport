@@ -352,7 +352,7 @@ def completion(ctx, audit):
     # added as PASS gates: a vacuous NA does not satisfy them.
     extra = set()
     if __import__('web_validation').policy(ctx)[1]:
-        extra.add('W2')
+        required.add('W2')
     if task['mode'] in MEASURING_MODES:
         window = (jload(ctx.spec('plateau.json'), {}) or {}).get('items') or []
         if any(isinstance(i, dict) and (i.get('expect') or {}).get('delta_G') is not None

@@ -50,7 +50,7 @@ def verify(ctx,data):
     same_hamiltonian=(bool(d.get('hamiltonian_sha')) and d.get('hamiltonian_sha')==data.get('hamiltonian_sha')) or (bool(d.get('model_sha')) and d.get('model_sha')==data.get('model_sha'))
     if not same_hamiltonian or d.get('EF')!=data.get('EF') or d.get('geometry')!=data.get('geometry'):
         return {'status':FAIL,'reason':'exploration and confirmation Hamiltonian/EF/geometry differ'}
-    if d.get('physics_sha')!=data.get('physics_sha') or (d.get('disorder_protocol_sha')!=data.get('disorder_protocol_sha')):
+    if not (d.get('physics_sha')==data.get('physics_sha') or (d.get('solver_sha') and d.get('solver_sha')==data.get('solver_sha'))) or (d.get('disorder_protocol_sha')!=data.get('disorder_protocol_sha')):
         return {'status':FAIL,'reason':'exploration and confirmation numerical/disorder protocol differs'}
     if d.get('solver')!=data.get('solver') or d.get('disorder')!=data.get('disorder') or d.get('g')!=data.get('g'):
         return {'status':FAIL,'reason':'exploration and confirmation physics differ'}
