@@ -42,9 +42,14 @@ kp-transport status --root /path/to/CASE --json
 `kp-transport` 的做法是把这些"事后自由"全部**在第一个结果数字之前冻结**（pre-registration），
 然后做阶段准入；门禁数量由 `python3 scripts/facts.py` 输出（不在此手写）。红了不许往下走，`INCOMPLETE`（没查过）不等于通过。
 
-## v3.0.0-rc1 候选版：研究预筛与原子预算
+## v3.0.0 正式版：可选网页验证、求解器指纹解耦、大截面预筛与统一命令入口
 
-新增可选洁净通道可行性预筛、显式候选器件设计、共享预算预约与model2接管范围保护、Kwant二维/三维有限子集及二维原子级高斯K0无序。筛查只证明必要条件，不代表扩散或UCF平台。新schema为opt-in；老CASE/阈值与封印历史不迁移。程序范围与限制见 [rc1 release说明](releases/v3.0.0-rc1.md)。此版本是本地release candidate，尚未远程推送，也未据此恢复12项队列。
+- **网页验证可选化（无网页对照组直接跳过）**：模板默认 `study.web_validation.enabled: false`；仅在显式开启 `enabled: true` **且**提供有效网页对照组（`sources/web-inputs-only.json` + `sources/web-input-receipt.json`）时执行 `web_validate` 与 `W2`。若未启用、未提供网页对照组或页面无对照曲线，直接跳过该模块（`W2` 判 `NOT_APPLICABLE`）。
+- **`solver_sha` 与 `physics_sha` 解耦**：新增仅覆盖 10 个核心求解脚本的 `solver_sha()` 与 `compatible_physics_sha()`，修改外围统计、预筛、窗口或研究计划代码不再作废已算好的 `ensemble` 构型样本。
+- **大截面通道预筛（`512 < N ≤ 4096`）**：`rgf.count_modes_sparse` 支持内存受控的分块批量本征计数，`feasibility.preview` 块维度上限从 `512` 提升至 `4096`。
+- **尺寸阶梯退出码与 `T4` 物理门禁解耦**：`stats.py sizes` 在完成预注册阶梯或到达有界停止（`converged` / `maximum_registered_size_reached` / `budget_exhausted`）后返回 `0`，保证后续 `anchors` 与 `report` 阶段正常出报告，物理未收敛结论原样保留在 `T4` 门禁中。
+- **审批快照隔离与增量证据追踪**：`pipeline.snapshot` 排除 `results/model_decision_*` 与 `model_execution_*` 元数据文件，并在 `source`/`design` 决策中记录和提示 `approval_dependencies` 更新状态。
+- **研究预筛、原子高斯无序与共享预算**：支持可选洁净通道可行性预筛、显式候选器件设计、每篇 500 CPUh 共享预算预约（最多 4 数值进程、BLAS 单线程）、model2 接管范围保护、Kwant 二维/三维有限子集及二维原子级高斯 $K_0$ 无序。老 CASE/阈值与封印历史保持只读不迁移。完整版本说明见 [v3.0.0 release 说明](releases/v3.0.0.md)（历史 RC 说明见 [v3.0.0-rc1](releases/v3.0.0-rc1.md)）。
 
 ## 核心主张
 
@@ -74,12 +79,14 @@ python3 $S/symmetry_check.py              # symmetry : 声明的对称类 == H(k
 python3 $S/wire.py                        # wire     : 准一维子能带 + 电导台阶
 python3 $S/solve.py clean                 # clean    : T = g·N_modes 必须精确成立
 python3 $S/ensemble.py --pilot            # clean    : 只测速，不产生任何结果数字
-python3 $S/ensemble.py --jobs 8           # ensemble : G(W, config)，可恢复
-python3 $S/stats.py plateau               # stats    : ⟨G⟩, ΔG 与四个判定
-python3 $S/stats.py sizes --jobs 8        # stats    : 必做内部固定长宽比尺寸收敛；论文曲线另做 T5
+python3 $S/ensemble.py --jobs 4           # ensemble : G(W, config)，可恢复
+python3 $S/regime_run.py                  # ensemble : 可选/平台：固定横截面 Ohmic 长度诊断
+python3 $S/stats.py plateau               # stats    : ⟨G⟩, Var(G), ΔG 与平台/精度判定
+python3 $S/stats.py sizes --jobs 4        # stats    : 必做内部固定长宽比尺寸收敛；论文曲线另做 T5
 python3 $S/predict.py rmt                 # predict  : UCF 预言 vs 实测
 python3 $S/predict.py wd                  # predict  : P(s) 的 KS 分类
 python3 $S/anchors_check.py               # stats    : 注册锚点 vs 测量
+python3 $S/web_validation.py              # report   : 可选：提供网页对照组时执行本地重放与 W2 对照
 python3 $S/report.py                      # report   : REPORT.md + numbers.json + 图
 python3 $S/audit.py --target report       # 准入    : 全绿才算签收
 python3 $S/review_html.py --root .        # 可选    : 给专家的自包含 HTML（图内嵌、原文对照）

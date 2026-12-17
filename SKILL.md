@@ -45,9 +45,14 @@ version: 3.0.0
 
 当原任务的完整系综/统计输出缺失且 task 明确结束时，model2 在干净 sibling CASE 从 source/design 重新决策并运行全流程，使用model2作为阶段决策模型，保留原失败记录与预算，不继承数值结果/审批/注册，不递归重跑。显式零涨落是数值结果，不因零值自动接管；有限数值已生成但平台验收FAIL时独立保留科学失败。详见 `references/16-model2-fullflow-takeover.md`。
 
-## v2.9.1 网页验证（可选模块，无网页对照组直接跳过）
+## v3.0.0 正式版优化与可选网页验证
 
-网页验证为**可选模块**（新任务模板默认 `study.web_validation.enabled: false`）。只有当任务显式启用 `study.web_validation: {schema: 1, enabled: true}` **且**提供了有效网页对照组快照/回执（`sources/web-inputs-only.json` 与 `sources/web-input-receipt.json`）时，才会在完成当前 sealed ensemble/stats 后运行 `web_validate` 阶段与 `W2` 门禁。若未启用、未提供网页对照组，或网页端无任何对照 case，系统直接跳过该模块（不排入流水线阶段，`W2` 记为 `NOT_APPLICABLE`），不影响主流程完成验收。启用且存在对照组时，执行完成、覆盖率、条件可比性和数值一致性分别报告；未知协议不猜参。W2 离线重算样本/残差，缺证据不联网补造。支持范围、预算和绑定协议见 [`references/17-web-validation-replay.md`](references/17-web-validation-replay.md)。
+- **网页验证改为可选模块（无网页对照组直接跳过）**：新任务模板默认 `study.web_validation.enabled: false`。只有当任务显式启用 `study.web_validation: {schema: 1, enabled: true}` **且**提供了有效网页对照组快照/回执（`sources/web-inputs-only.json` 与 `sources/web-input-receipt.json`）时，才会在完成当前 sealed ensemble/stats 后运行 `web_validate` 阶段与 `W2` 门禁。若未启用、未提供网页对照组，或网页端无任何对照 case，系统直接跳过该模块（不排入流水线阶段，`W2` 记为 `NOT_APPLICABLE`），不影响主流程完成验收。启用且存在对照组时，执行完成、覆盖率、条件可比性和数值一致性分别报告；未知协议不猜参。W2 离线重算样本/残差，缺证据不联网补造。支持范围、预算和绑定协议见 [`references/17-web-validation-replay.md`](references/17-web-validation-replay.md)。
+- **`solver_sha` 与 `physics_sha` 解耦**：新增仅覆盖 10 个核心求解器脚本的 `solver_sha()` 与 `compatible_physics_sha()`，调整统计/预筛/窗口脚本不再使已算好的 `ensemble` 构型样本变为 stale。
+- **大截面通道预筛（`512 < N ≤ 4096`）**：`rgf.count_modes_sparse` 支持内存受控的分块批量本征计数，`feasibility.preview` 块维度上限从 `512` 提升至 `4096`。
+- **尺寸收敛退出码与 `T4` 物理门禁解耦**：`stats.py sizes` 在完成预注册阶梯或到达有界停止（`converged` / `maximum_registered_size_reached` / `budget_exhausted`）后返回 `0`，保证后续 `anchors` 与 `report` 阶段正常生成报告；物理未收敛结论仍如实保留在 `T4` 门禁中。
+- **审批快照隔离与增量证据追踪**：`pipeline.snapshot` 排除 `results/model_decision_*` 与 `model_execution_*` 元数据文件，并在 `source`/`design` 决策中记录和提示 `approval_dependencies` 更新状态。
+- **完整版本说明**：见 [`releases/v3.0.0.md`](releases/v3.0.0.md)。
 
 新任务默认每篇累计 500 CPUh，最多 4 个数值进程，每进程 BLAS 单线程。按所有分支共享账户扣除历史、预留和在途消耗。注册的 total_cpuh × factor 不能超过净额。并行系综以进程上限乘运行时间保守计费，旧 CASE 仍按其原版本核算。Route A 显式跃迁支持已声明算符表达式、方阵列表和 Matrix 方阵，位移按原始晶轴填写。
 
