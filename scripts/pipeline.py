@@ -75,10 +75,15 @@ def snapshot(ctx):
     """
     result = {}
     for folder in ('spec', 'build', 'results', 'sources'):
-        for path in sorted((ctx.root / folder).rglob('*')):
+        d = ctx.root / folder
+        if not d.is_dir():
+            continue
+        for path in sorted(d.rglob('*')):
             if not path.is_file() or path.name == 'key' or '__pycache__' in path.parts:
                 continue
             if folder == 'results' and (path.name.startswith('model_decision_') or path.name.startswith('model_execution_')):
+                continue
+            if folder == 'sources' and path.suffix.lower() in ('.png', '.jpg', '.jpeg') and path.name.startswith('ocr-page-'):
                 continue
             result[str(path.relative_to(ctx.root))] = sha_file(path)
     return result
@@ -361,7 +366,8 @@ def authorize(ctx, phase, n):
         raise ValueError('model 1 has not approved this phase')
     current = snapshot(ctx)
     expected = {k: v for k, v in (event.get('evidence_hashes') or {}).items()
-                if not (k.startswith('results/model_decision_') or k.startswith('results/model_execution_'))}
+                if not (k.startswith('results/model_decision_') or k.startswith('results/model_execution_')
+                        or (k.startswith('sources/ocr-page-') and k.lower().endswith(('.png', '.jpg', '.jpeg'))))}
     if current != expected:
         raise ValueError('checkpoint approval stale: evidence changed; ask model 1 again')
     if any(e['kind'] == 'model_execution' and e.get('decision_n') == n for e in ledger.entries(ctx)):

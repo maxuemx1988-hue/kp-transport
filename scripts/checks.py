@@ -966,7 +966,11 @@ def f4(ctx):
 @gate("F1", "every number in REPORT.md came from a results file (R7)", "report", "R7")
 def f1(ctx):
     import provenance
-    errors = provenance.verify(ctx)
+    errors = getattr(ctx, "_run_all_provenance_errors", None)
+    if errors is None:
+        errors = provenance.verify(ctx)
+        if getattr(ctx, "_run_all_gate_statuses", None) is not None:
+            ctx._run_all_provenance_errors = errors
     return (FAIL if errors else PASS), "; ".join(errors), {"errors": errors}
 
 
@@ -1035,9 +1039,10 @@ def f2(ctx):
     rendered = dict(re.findall(r"^\|\s*([A-Z]\d[bB]?)\s*\|[^|]*\|\s*([A-Z_]+)\s*\|", text, re.M))
     if rendered != stored:
         return FAIL, "rendered gate statuses differ from stored snapshot", {}
+    memo = getattr(ctx, "_run_all_gate_statuses", None)
     changed = [g.code for g in GATES if g.code != "F2" and
                g.stage in STAGES[:STAGES.index(reached(ctx)) + 1] and
-               stored.get(g.code) != g.run(ctx)[0]]
+               stored.get(g.code) != (memo[g.code] if isinstance(memo, dict) and g.code in memo else g.run(ctx)[0])]
     if changed:
         return FAIL, "gate snapshot stale: " + ", ".join(changed), {}
     return PASS, f"all {len(want)} gates and current statuses listed", {}
@@ -1067,9 +1072,12 @@ def f3(ctx):
     rep = ctx.reports_dir / "REPORT.md"
     if not rep.exists():
         return INCOMPLETE, "no report", {}
-    text = rep.read_text(encoding="utf-8")
     import provenance
-    errors = provenance.verify(ctx)
+    errors = getattr(ctx, "_run_all_provenance_errors", None)
+    if errors is None:
+        errors = provenance.verify(ctx)
+        if getattr(ctx, "_run_all_gate_statuses", None) is not None:
+            ctx._run_all_provenance_errors = errors
     return (FAIL if errors else PASS), ("; ".join(errors) if errors else "all numeric occurrences bind exact fields and sealed ledger events"), {}
 
 
@@ -1101,18 +1109,30 @@ def run_all(ctx, stage=None):
     stage = stage or reached(ctx)
     si = STAGES.index(stage) if stage in STAGES else -1
     rows = []
-    for g in GATES:
-        gi = STAGES.index(g.stage)
-        if gi > si:
-            # "not reached" is INCOMPLETE, never NA: NA means "checked, not applicable",
-            # and admitting an unchecked stage was exactly the hole this closes.
-            rows.append({"code": g.code, "title": g.title, "stage": g.stage, "rule": g.rule,
-                         "status": INCOMPLETE,
-                         "detail": f"not reached (stage {g.stage} > {stage})"})
-            continue
-        status, detail, ev = g.run(ctx)
-        rows.append({"code": g.code, "title": g.title, "stage": g.stage, "rule": g.rule,
-                     "status": status, "detail": detail, "evidence": ev})
+    memo = {}
+    ctx._run_all_gate_statuses = memo
+    try:
+        # Evaluate F2 after all other gates so that F1/F3/F5 are already in `memo`
+        # and are not evaluated twice during a full report audit.
+        ordered = [g for g in GATES if g.code != "F2"] + [g for g in GATES if g.code == "F2"]
+        by_code = {}
+        for g in ordered:
+            gi = STAGES.index(g.stage)
+            if gi > si:
+                # "not reached" is INCOMPLETE, never NA: NA means "checked, not applicable",
+                # and admitting an unchecked stage was exactly the hole this closes.
+                by_code[g.code] = {"code": g.code, "title": g.title, "stage": g.stage, "rule": g.rule,
+                                   "status": INCOMPLETE,
+                                   "detail": f"not reached (stage {g.stage} > {stage})"}
+                continue
+            status, detail, ev = g.run(ctx)
+            memo[g.code] = status
+            by_code[g.code] = {"code": g.code, "title": g.title, "stage": g.stage, "rule": g.rule,
+                               "status": status, "detail": detail, "evidence": ev}
+        rows = [by_code[g.code] for g in GATES]
+    finally:
+        ctx._run_all_gate_statuses = None
+        ctx._run_all_provenance_errors = None
     counts = {}
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
